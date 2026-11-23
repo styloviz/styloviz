@@ -1,5 +1,6 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -15,6 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SvSelectDropdownComponent, type SelectOption, type SelectSize } from '@styloviz/select-dropdown';
@@ -123,7 +125,7 @@ export class SvAudioDeviceSelectComponent {
   readonly meter = input<boolean>(true);
 
   /** Disable both lists and every button. @default false */
-  readonly disabled = input<boolean>(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   /** Size of the lists. @default 'md' */
   readonly size = input<SelectSize>('md');
@@ -224,6 +226,7 @@ export class SvAudioDeviceSelectComponent {
   );
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/audio-device-select]');
     this.destroyRef.onDestroy(() => {
       this.destroyed = true;
       this.closeSource();

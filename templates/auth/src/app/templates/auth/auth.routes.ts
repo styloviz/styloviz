@@ -15,12 +15,8 @@ import { AUTH_ICONS } from './auth.icons';
  *       import('./templates/auth/auth.routes').then(m => m.AUTH_ROUTES),
  *   }
  *
- * ★ The store template keeps its own `auth-login` / `auth-register` /
- *   `auth-otp` pages, skinned for that storefront. They are deliberately NOT
- *   shared: a template has to pack standalone, so cross-template imports are
- *   rejected by `check:template-escapes`. What is shared is the reasoning —
- *   both sets refuse to enumerate accounts, and both derive their password
- *   rules from one policy object.
+ * No page reveals whether an account exists, and every password rule comes
+ * from one policy object (`AUTH_PASSWORD_POLICY` in `auth.config.ts`).
  */
 export const AUTH_ROUTES: Routes = [
   {

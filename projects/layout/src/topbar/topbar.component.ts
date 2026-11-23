@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { SvIconComponent } from '@styloviz/icons/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { ThemeService } from '@styloviz/core/services';
 import { SV_SHELL_CONTEXT } from '@styloviz/layout/sidebar';
@@ -70,6 +71,10 @@ export class SvTopbarComponent {
 
   /** @internal The collapsed state in force — the shell's, or the input's. */
   readonly isCollapsed = computed(() => this.shell?.collapsed() ?? this.sidebarCollapsed());
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/topbar]');
+  }
 
   /** @internal */
   protected onToggleSidebar(): void {

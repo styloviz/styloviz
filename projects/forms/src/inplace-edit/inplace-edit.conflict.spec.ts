@@ -85,7 +85,7 @@ describe('SvInplaceEditComponent — focus through a conflict', () => {
     await userEvent.keyboard(' again{Enter}');
     fixture.detectChanges();
     await flush();
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Edit Project');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /Edit Project$/ }));
 
     host.conflict.set({ theirs: 'Ingestion v2' });
     fixture.detectChanges();
@@ -102,7 +102,7 @@ describe('SvInplaceEditComponent — focus through a conflict', () => {
     fixture.detectChanges();
     await flush();
     expect(host.value()).toBe('Ingestion v2');
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('Edit Project');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /Edit Project$/ }));
   });
 
   it('does not pull focus back from a field the user moved to', async () => {

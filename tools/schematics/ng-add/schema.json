@@ -6,6 +6,7 @@
   "properties": {
     "project": { "type": "string", "description": "The application to set up. Defaults to the first application in angular.json.", "$default": { "$source": "projectName" } },
     "demo": { "type": "boolean", "default": true, "description": "Add a demo page at /styloviz." },
-    "skipInstall": { "type": "boolean", "default": false, "description": "Do not run the package manager." }
+    "skipInstall": { "type": "boolean", "default": false, "description": "Do not run the package manager." },
+    "sources": { "type": "boolean", "default": true, "description": "Point Tailwind at only the kit files the app uses (ng g @styloviz/core:sources). false keeps the broad @source lines that scan every installed kit package." }
   }
 }

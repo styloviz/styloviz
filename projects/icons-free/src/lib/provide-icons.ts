@@ -22,10 +22,18 @@ import type { IconNode } from './icon.types';
  *    with {@link provideSvIcons}. The full set is an explicit opt-in:
  *    `provideSvIcons(svAllIcons)`.
  *
- * ★ TWO SETS, ONE REGISTRY. A Pro definition (`pro: true`) is visible only to
- *   `<sv-icon-pro>`, which falls back to the free set; `<sv-icon>` sees only the
- *   free set and the app's own glyphs — so registering a Pro glyph can never
- *   change what a free icon draws.
+ * ★ TWO SETS, ONE REGISTRY, EACH RENDERER PREFERS ITS OWN. `<sv-icon-pro>`
+ *   draws the Pro glyph of a name and falls back to the free set. `<sv-icon>`
+ *   draws the free glyph and falls back to a registered Pro one — so a free
+ *   glyph, and its silhouette, is never replaced by a Pro definition, and
+ *   registering a Pro glyph cannot change what a free icon draws.
+ *
+ * ★ WHY `<sv-icon>` FALLS BACK AT ALL. It read the free set only, and every
+ *   free component draws its `icon` input with it: `<sv-button
+ *   icon="folder-plus">` in a Pro app drew nothing although the app had
+ *   registered the glyph, and nothing said why. A Pro definition exists only in
+ *   an app that installed the Pro package, so the fallback gives nothing away.
+ *   The kit's own free packages still name free glyphs only (`check:icons`).
  */
 
 /** One glyph, as a registrable value: its name, primitives and optional solid silhouette. */
@@ -35,7 +43,7 @@ export interface SvIconDef {
   readonly nodes?: readonly IconNode[];
   /** Filled silhouette for the `solid` weight. */
   readonly solid?: readonly IconNode[] | null;
-  /** A Pro glyph — resolved by `<sv-icon-pro>` only. */
+  /** A Pro glyph. `<sv-icon-pro>` prefers it; `<sv-icon>` draws it where the free set has no glyph of that name. */
   readonly pro?: boolean;
 }
 
@@ -82,10 +90,17 @@ export class SvIconRegistry {
     if (changed) this.version.update((v) => v + 1);
   }
 
-  /** The line primitives for `name`: the app's own, then (for `pro`) the Pro set, then the free set. */
+  /**
+   * The line primitives for `name`: the app's own, then the renderer's own set
+   * (`tier`), then the other set.
+   */
   nodes(name: string, tier: 'free' | 'pro' = 'free'): readonly IconNode[] | null {
     this.version();
-    return this.own.get(name) ?? (tier === 'pro' ? this.pro.get(name)?.nodes : null) ?? this.free.get(name)?.nodes ?? null;
+    const own = this.own.get(name);
+    if (own) return own;
+    const free = this.free.get(name)?.nodes ?? null;
+    const pro = this.pro.get(name)?.nodes ?? null;
+    return tier === 'pro' ? (pro ?? free) : (free ?? pro);
   }
 
   /**
@@ -95,9 +110,16 @@ export class SvIconRegistry {
   solid(name: string, tier: 'free' | 'pro' = 'free'): readonly IconNode[] | null {
     this.version();
     if (this.own.has(name)) return null;
-    const own = tier === 'pro' ? this.pro.get(name) : undefined;
-    if (own) return own.solid ?? (own.nodes ? null : (this.free.get(name)?.solid ?? null));
-    return this.free.get(name)?.solid ?? null;
+    const free = this.free.get(name);
+    const pro = this.pro.get(name);
+    if (tier === 'pro') {
+      if (pro) return pro.solid ?? (pro.nodes ? null : (free?.solid ?? null));
+      return free?.solid ?? null;
+    }
+    // A Pro definition under a free glyph's name may be a silhouette only: the
+    // free renderer takes a Pro silhouette just where the line glyph is Pro too.
+    if (!free?.nodes && pro?.nodes) return pro.solid ?? null;
+    return free?.solid ?? null;
   }
 }
 

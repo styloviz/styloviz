@@ -1,0 +1,275 @@
+{
+  "note": "Read by `ng g @styloviz/core:sources`. A part is imported, in this order, when any of its tokens (or prefixes) appears in the app or in a kit file it uses; `always` parts are imported by every app.",
+  "parts": [
+    {
+      "name": "tokens",
+      "file": "parts/tokens.css",
+      "always": true,
+      "tokens": [],
+      "prefixes": []
+    },
+    {
+      "name": "preset-material",
+      "file": "parts/preset-material.css",
+      "always": false,
+      "tokens": [
+        "sv-theme-material"
+      ],
+      "prefixes": [
+        "sv-theme-"
+      ]
+    },
+    {
+      "name": "preset-fluent",
+      "file": "parts/preset-fluent.css",
+      "always": false,
+      "tokens": [
+        "sv-theme-fluent"
+      ],
+      "prefixes": [
+        "sv-theme-"
+      ]
+    },
+    {
+      "name": "preset-paper",
+      "file": "parts/preset-paper.css",
+      "always": false,
+      "tokens": [
+        "sv-theme-paper"
+      ],
+      "prefixes": [
+        "sv-theme-"
+      ]
+    },
+    {
+      "name": "preset-high-contrast",
+      "file": "parts/preset-high-contrast.css",
+      "always": false,
+      "tokens": [
+        "sv-theme-high-contrast"
+      ],
+      "prefixes": [
+        "sv-theme-"
+      ]
+    },
+    {
+      "name": "base",
+      "file": "parts/base.css",
+      "always": true,
+      "tokens": [],
+      "prefixes": []
+    },
+    {
+      "name": "target",
+      "file": "parts/target.css",
+      "always": false,
+      "tokens": [
+        "sv-target"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "sticky",
+      "file": "parts/sticky.css",
+      "always": false,
+      "tokens": [
+        "data-sv-sticky",
+        "data-sv-sticky-reach"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "date-input",
+      "file": "parts/date-input.css",
+      "always": true,
+      "tokens": [],
+      "prefixes": []
+    },
+    {
+      "name": "toast",
+      "file": "parts/toast.css",
+      "always": false,
+      "tokens": [
+        "toast-progress",
+        "toast-progress-alt"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "modal",
+      "file": "parts/modal.css",
+      "always": false,
+      "tokens": [
+        "modal-backdrop",
+        "modal-backdrop-in",
+        "modal-in",
+        "modal-in-up",
+        "modal-panel",
+        "modal-panel--up"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "chart-bar",
+      "file": "parts/chart-bar.css",
+      "always": false,
+      "tokens": [
+        "bc-bar-h",
+        "bc-bar-hr",
+        "bc-bar-v",
+        "bc-cap",
+        "bc-grow-h",
+        "bc-grow-hr",
+        "bc-grow-v",
+        "bc-range-h",
+        "bc-range-v",
+        "bc-scale-in"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "chart-line",
+      "file": "parts/chart-line.css",
+      "always": false,
+      "tokens": [
+        "lc-draw",
+        "lc-fade",
+        "lc-line"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "skeleton",
+      "file": "parts/skeleton.css",
+      "always": false,
+      "tokens": [
+        "skeleton-shimmer",
+        "skeleton-wave"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "chart-other",
+      "file": "parts/chart-other.css",
+      "always": false,
+      "tokens": [
+        "bc-bar-v2",
+        "bc-bubble",
+        "bc-bubble-in",
+        "bc-fade",
+        "bc-fade-in",
+        "bc-funnel-seg",
+        "bc-pyramid-seg",
+        "bc-seg-in"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "chart-pie",
+      "file": "parts/chart-pie.css",
+      "always": false,
+      "tokens": [
+        "bc-pie-connector",
+        "bc-pie-connector-in",
+        "bc-pie-label",
+        "bc-pie-label-in",
+        "bc-pie-slice",
+        "bc-pie-slice-in"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "chart-waterfall",
+      "file": "parts/chart-waterfall.css",
+      "always": false,
+      "tokens": [
+        "bc-wf-down",
+        "bc-wf-grow-h",
+        "bc-wf-grow-v",
+        "bc-wf-left",
+        "bc-wf-right",
+        "bc-wf-up"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "chart-trigger",
+      "file": "parts/chart-trigger.css",
+      "always": false,
+      "tokens": [
+        "bc-bar-h",
+        "bc-bar-hr",
+        "bc-bar-v",
+        "bc-bar-v2",
+        "bc-bubble",
+        "bc-cap",
+        "bc-fade-in",
+        "bc-funnel-seg",
+        "bc-pie-connector",
+        "bc-pie-label",
+        "bc-pie-slice",
+        "bc-pyramid-seg",
+        "bc-range-h",
+        "bc-range-v",
+        "bc-wf-down",
+        "bc-wf-left",
+        "bc-wf-right",
+        "bc-wf-up",
+        "lc-fade",
+        "lc-line"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "command-palette",
+      "file": "parts/command-palette.css",
+      "always": false,
+      "tokens": [
+        "cp-panel",
+        "cp-panel-in",
+        "kb-col-scroll"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "speed-dial",
+      "file": "parts/speed-dial.css",
+      "always": false,
+      "tokens": [
+        "speed-dial-item",
+        "speedDialIn"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "reveal",
+      "file": "parts/reveal.css",
+      "always": false,
+      "tokens": [
+        "data-sv-reveal"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "glow",
+      "file": "parts/glow.css",
+      "always": false,
+      "tokens": [
+        "sv-glow",
+        "sv-glow-2xl",
+        "sv-glow-rect",
+        "sv-glow-xl"
+      ],
+      "prefixes": []
+    },
+    {
+      "name": "offscreen",
+      "file": "parts/offscreen.css",
+      "always": false,
+      "tokens": [
+        "data-sv-offscreen"
+      ],
+      "prefixes": []
+    }
+  ]
+}

@@ -18,7 +18,7 @@
 
 <div class="flex flex-col items-center gap-3" [class]="customClass()">
   @if (title()) {
-    <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
+    <h3 data-sv-chart-title class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
   }
 
   <div class="relative">
@@ -123,7 +123,7 @@
          [attr.aria-label]="emphasis.legendLabel"
          [attr.aria-describedby]="legendHintId">
       @for (s of series(); track s.name; let i = $index) {
-        <button type="button"
+        <button data-sv-legend-item type="button"
                 class="inline-flex min-h-6 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-500 dark:text-gray-400 dark:hover:bg-gray-800"
                 [attr.aria-pressed]="!emphasis.isHidden(s.name)"
                 [attr.tabindex]="emphasis.tabIndex(i)"
@@ -134,7 +134,7 @@
                 (blur)="emphasis.emphasize(null)"
                 (mouseenter)="emphasis.emphasize(s.name)"
                 (mouseleave)="emphasis.emphasize(null)">
-          <span aria-hidden="true"
+          <span data-sv-legend-swatch aria-hidden="true"
                 class="h-2.5 w-5 rounded-full border-2"
                 [style.border-color]="s.color"
                 [style.background]="emphasis.isHidden(s.name) ? 'transparent' : s.color"></span>
@@ -146,8 +146,8 @@
   } @else {
     <div class="flex flex-wrap items-center gap-4">
       @for (s of series(); track s.name) {
-        <div class="flex items-center gap-1.5">
-          <span class="h-2.5 w-5 rounded-full" [style.background]="s.color"></span>
+        <div data-sv-legend-item class="flex items-center gap-1.5">
+          <span data-sv-legend-swatch class="h-2.5 w-5 rounded-full" [style.background]="s.color"></span>
           <span class="text-[11px] font-medium text-gray-600 dark:text-gray-400">{{ s.name }}</span>
         </div>
       }

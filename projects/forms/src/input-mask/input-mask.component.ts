@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -10,6 +11,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import {
   SvFieldErrorComponent,
   createCompositionGuard,
@@ -416,7 +418,7 @@ export class SvInputMaskComponent implements ControlValueAccessor {
   /** Visual variant. @default 'default' */
   variant     = input<InputMaskVariant>('default');
   /** Disable the field. @default false */
-  disabled    = input<boolean>(false);
+  disabled    = input(false, { transform: booleanAttribute });
   /** Visible field label rendered above the input. @default '' */
   label       = input<string>('');
   /**
@@ -450,7 +452,7 @@ export class SvInputMaskComponent implements ControlValueAccessor {
   /** Placeholder override. Empty uses the mask's own underscores. @default '' */
   placeholder = input<string>('');
   /** Mark the field required (native `required` + `aria-required`). @default false */
-  required    = input<boolean>(false);
+  required    = input(false, { transform: booleanAttribute });
   /** The `name` the input submits under in a native form. @default '' */
   name        = input<string>('');
   /**
@@ -488,6 +490,10 @@ export class SvInputMaskComponent implements ControlValueAccessor {
   private readonly _formDisabled = signal(false);
   /** Merged disabled — the `[disabled]` input OR a disabled parent FormControl. */
   readonly resolvedDisabled = computed(() => this.disabled() || this._formDisabled());
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/input-mask]');
+  }
 
   /**
    * ★★ A FORM-WRITTEN VALUE TAKES THE SAME PATH AS A TYPED ONE. This read

@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvLabelPipe, injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { type SvSensitiveCopyEvent } from '@styloviz/core/security';
 import { SV_DISPLAY_LABELS } from '@styloviz/display/labels';
@@ -95,7 +96,14 @@ export class SvJsonViewerComponent {
 
   // ── Inputs ────────────────────────────────────────────────────────────────
 
-  /** The value to show. Anything at all — this is not restricted to parsed JSON. */
+  /**
+   * The value to show. Anything at all — this is not restricted to parsed JSON.
+   *
+   * `undefined` at the root means there is nothing to show yet (unbound, or data
+   * still on its way), and the viewer says so rather than drawing a tree whose
+   * one row reads `root: undefined`. Inside a value, `undefined` is a fact and is
+   * shown as itself. @default undefined
+   */
   readonly value = input<unknown>(undefined);
 
   /** Name of the root node. @default 'root' */
@@ -264,6 +272,8 @@ export class SvJsonViewerComponent {
    * pushed on the way down and popped on the way out.
    */
   protected readonly rows = computed<JsonRow[]>(() => {
+    // m-12: no value is an empty state, not a one-row tree reading "undefined".
+    if (this.value() === undefined) return [];
     const out: JsonRow[] = [];
     const cap = Math.max(1, this.maxChildren());
     const ceiling = Math.max(1, this.maxRows());
@@ -406,6 +416,10 @@ export class SvJsonViewerComponent {
     const i = rows.findIndex((r) => r.path === this.focusedPath());
     return i >= 0 ? i : 0;
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/json-viewer]');
+  }
 
   protected isFocused(path: string): boolean {
     return this.focusable()[this.focusedIndex()]?.path === path;

@@ -16,7 +16,7 @@ import {
 import { DOCUMENT, NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SvLiveAnnouncer, svAnnouncePriorityFor } from '@styloviz/core/a11y';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SvOverlayStackService, createPortalHost, createSheetMode, type SvPortalHost } from '@styloviz/core/overlay';
@@ -222,6 +222,7 @@ export class SvToastHostComponent {
   private readonly _registry = inject(SvToastHostRegistry);
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/toast]');
     inject(DestroyRef).onDestroy(() => {
       this._unportal();
       this._layer.release();

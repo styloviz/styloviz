@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -25,6 +26,7 @@ import {
 import { isPlatformBrowser, NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { SvFieldErrorComponent, createFieldError, svDescribedBy, type SvServerError } from '@styloviz/core/forms';
 import { injectSvLabels, svLocale } from '@styloviz/core/i18n';
@@ -318,7 +320,7 @@ export class SvFileUploadComponent implements OnDestroy, ControlValueAccessor, V
    */
   accept       = input<string>('');          // e.g. "image/*,.pdf"
   /** Allow selecting multiple files. @default true */
-  multiple     = input(true);
+  multiple     = input(true, { transform: booleanAttribute });
   /** Maximum number of files. @default 10 */
   maxFiles     = input(10);
   /**
@@ -331,7 +333,7 @@ export class SvFileUploadComponent implements OnDestroy, ControlValueAccessor, V
   /** Per-file size limit in MB. @default 10 */
   maxSizeMb    = input(10);                  // per-file max in MB
   /** Disable the uploader. @default false */
-  disabled     = input(false);
+  disabled     = input(false, { transform: booleanAttribute });
   /**
    * The function that actually sends a file. Without one the component only
    * collects files — it has no way to store them, and `autoUpload` does nothing.
@@ -398,7 +400,7 @@ export class SvFileUploadComponent implements OnDestroy, ControlValueAccessor, V
    * for "an attachment, already there or new" use `[minFiles]="1"`, which
    * counts them. @default false
    */
-  readonly required = input(false);
+  readonly required = input(false, { transform: booleanAttribute });
   /** The control needs at least this many usable files (`{ minFiles }`). @default 0 */
   readonly minFiles = input(0);
   /** Per-file minimum in MB; a smaller file is refused at intake. 0 sets none. @default 0 */
@@ -527,6 +529,7 @@ export class SvFileUploadComponent implements OnDestroy, ControlValueAccessor, V
   registerOnValidatorChange(fn: () => void): void { this._onValidatorChange = fn; }
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/file-upload]');
     // A change of the rules re-validates the control; a change of the list
     // already does, through the value.
     effect(() => {

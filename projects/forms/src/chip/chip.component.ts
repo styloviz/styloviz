@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   Component,
   input,
   output,
@@ -10,6 +11,7 @@ import {
   ElementRef
 } from '@angular/core';
 import { SvIconComponent } from '@styloviz/icons/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
 import { SV_FORMS_LABELS } from '@styloviz/forms/labels';
 
@@ -142,7 +144,7 @@ export class SvChipComponent {
   removable = input<boolean>(false);
 
   /** Disable interaction. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
 
   // ── Outputs ───────────────────────────────────────────────────────────────
   // Note: the `selected` model already emits `selectedChange` automatically.
@@ -261,6 +263,10 @@ export class SvChipComponent {
     return this.group.isTabStop(this) ? 0 : -1;
   });
 
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/chip]');
+  }
+
   /** Move focus here. Called by the group when the arrows point at this chip. */
   focus(): void {
     const target = this.removeIsRovingTarget() ? this.removeRef() : this.rootRef();
@@ -374,42 +380,45 @@ export class SvChipComponent {
       default: {
         filled:  { base: 'bg-gray-700 text-white dark:bg-gray-600',            active: 'bg-gray-900 dark:bg-gray-500' },
         soft:    { base: 'bg-gray-100 text-gray-700 ring-1 ring-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-700', active: 'bg-gray-200 dark:bg-gray-700' },
-        outline: { base: 'bg-transparent text-gray-700 ring-1 ring-gray-300 dark:text-gray-300 dark:ring-gray-600', active: 'bg-gray-100 dark:bg-gray-800' },
+        outline: { base: 'text-gray-700 ring-1 ring-gray-300 dark:text-gray-300 dark:ring-gray-600', active: 'bg-gray-100 dark:bg-gray-800' },
       },
       primary: {
-        filled:  { base: 'bg-primary-600 text-white',                          active: 'bg-primary-700' },
-        soft:    { base: 'bg-primary-50 text-primary-700 ring-1 ring-primary-200 dark:bg-primary-950/60 dark:text-primary-300 dark:ring-primary-800', active: 'bg-primary-100 dark:bg-primary-900/60' },
-        outline: { base: 'bg-transparent text-primary-700 ring-1 ring-primary-400 dark:text-primary-400 dark:ring-primary-700', active: 'bg-primary-50 dark:bg-primary-950/40' },
+        filled:  { base: 'sv-tone-primary bg-tone-600 text-white',                          active: 'sv-tone-primary bg-tone-700' },
+        soft:    { base: 'sv-tone-primary bg-tone-50 text-tone-700 ring-1 ring-tone-200 dark:bg-tone-950/60 dark:text-tone-300 dark:ring-tone-800', active: 'sv-tone-primary bg-tone-100 dark:bg-tone-900/60' },
+        outline: { base: 'sv-tone-primary text-tone-700 ring-1 ring-tone-400 dark:text-tone-400 dark:ring-tone-700', active: 'sv-tone-primary bg-tone-50 dark:bg-tone-950/40' },
       },
       success: {
-        filled:  { base: 'bg-accent-700 text-white',                          active: 'bg-accent-800' },
-        soft:    { base: 'bg-accent-50 text-accent-700 ring-1 ring-accent-200 dark:bg-accent-950/60 dark:text-accent-300 dark:ring-accent-800', active: 'bg-accent-100 dark:bg-accent-900/60' },
-        outline: { base: 'bg-transparent text-accent-700 ring-1 ring-accent-400 dark:text-accent-400 dark:ring-accent-700', active: 'bg-accent-50 dark:bg-accent-950/40' },
+        filled:  { base: 'sv-tone-accent bg-tone-700 text-white',                          active: 'sv-tone-accent bg-tone-800' },
+        soft:    { base: 'sv-tone-accent bg-tone-50 text-tone-700 ring-1 ring-tone-200 dark:bg-tone-950/60 dark:text-tone-300 dark:ring-tone-800', active: 'sv-tone-accent bg-tone-100 dark:bg-tone-900/60' },
+        outline: { base: 'sv-tone-accent text-tone-700 ring-1 ring-tone-400 dark:text-tone-400 dark:ring-tone-700', active: 'sv-tone-accent bg-tone-50 dark:bg-tone-950/40' },
       },
       warning: {
-        filled:  { base: 'bg-warning-500 text-gray-900',                         active: 'bg-warning-600' },
-        soft:    { base: 'bg-warning-50 text-warning-700 ring-1 ring-warning-200 dark:bg-warning-950/60 dark:text-warning-300 dark:ring-warning-800', active: 'bg-warning-100 dark:bg-warning-900/60' },
-        outline: { base: 'bg-transparent text-warning-700 ring-1 ring-warning-400 dark:text-warning-400 dark:ring-warning-700', active: 'bg-warning-50 dark:bg-warning-950/40' },
+        filled:  { base: 'sv-tone-warning bg-tone-500 text-gray-900',                         active: 'sv-tone-warning bg-tone-600' },
+        soft:    { base: 'sv-tone-warning bg-tone-50 text-tone-700 ring-1 ring-tone-200 dark:bg-tone-950/60 dark:text-tone-300 dark:ring-tone-800', active: 'sv-tone-warning bg-tone-100 dark:bg-tone-900/60' },
+        outline: { base: 'sv-tone-warning text-tone-700 ring-1 ring-tone-400 dark:text-tone-400 dark:ring-tone-700', active: 'sv-tone-warning bg-tone-50 dark:bg-tone-950/40' },
       },
       danger: {
-        filled:  { base: 'bg-danger-600 text-white',                              active: 'bg-danger-700' },
-        soft:    { base: 'bg-danger-50 text-danger-700 ring-1 ring-danger-200 dark:bg-danger-950/60 dark:text-danger-300 dark:ring-danger-800', active: 'bg-danger-100 dark:bg-danger-900/60' },
-        outline: { base: 'bg-transparent text-danger-700 ring-1 ring-danger-400 dark:text-danger-400 dark:ring-danger-700', active: 'bg-danger-50 dark:bg-danger-950/40' },
+        filled:  { base: 'sv-tone-danger bg-tone-600 text-white',                              active: 'sv-tone-danger bg-tone-700' },
+        soft:    { base: 'sv-tone-danger bg-tone-50 text-tone-700 ring-1 ring-tone-200 dark:bg-tone-950/60 dark:text-tone-300 dark:ring-tone-800', active: 'sv-tone-danger bg-tone-100 dark:bg-tone-900/60' },
+        outline: { base: 'sv-tone-danger text-tone-700 ring-1 ring-tone-400 dark:text-tone-400 dark:ring-tone-700', active: 'sv-tone-danger bg-tone-50 dark:bg-tone-950/40' },
       },
       info: {
-        filled:  { base: 'bg-info-700 text-white',                              active: 'bg-info-800' },
-        soft:    { base: 'bg-info-50 text-info-700 ring-1 ring-info-200 dark:bg-info-950/60 dark:text-info-300 dark:ring-info-800', active: 'bg-info-100 dark:bg-info-900/60' },
-        outline: { base: 'bg-transparent text-info-700 ring-1 ring-info-400 dark:text-info-400 dark:ring-info-700', active: 'bg-info-50 dark:bg-info-950/40' },
+        filled:  { base: 'sv-tone-info bg-tone-700 text-white',                              active: 'sv-tone-info bg-tone-800' },
+        soft:    { base: 'sv-tone-info bg-tone-50 text-tone-700 ring-1 ring-tone-200 dark:bg-tone-950/60 dark:text-tone-300 dark:ring-tone-800', active: 'sv-tone-info bg-tone-100 dark:bg-tone-900/60' },
+        outline: { base: 'sv-tone-info text-tone-700 ring-1 ring-tone-400 dark:text-tone-400 dark:ring-tone-700', active: 'sv-tone-info bg-tone-50 dark:bg-tone-950/40' },
       },
       purple: {
         filled:  { base: 'bg-brand-600 text-white',                           active: 'bg-brand-700' },
         soft:    { base: 'bg-brand-50 text-brand-700 ring-1 ring-brand-200 dark:bg-brand-950/60 dark:text-brand-300 dark:ring-brand-800', active: 'bg-brand-100 dark:bg-brand-900/60' },
-        outline: { base: 'bg-transparent text-brand-700 ring-1 ring-brand-400 dark:text-brand-400 dark:ring-brand-700', active: 'bg-brand-50 dark:bg-brand-950/40' },
+        outline: { base: 'text-brand-700 ring-1 ring-brand-400 dark:text-brand-400 dark:ring-brand-700', active: 'bg-brand-50 dark:bg-brand-950/40' },
       },
     };
 
     const entry = map[v][s];
-    const colorClasses = sel ? `${entry.base} ${entry.active}` : entry.base;
+    // ★ The outline's clear fill is the idle state only. Written beside the active
+    //   fill, `bg-transparent` won by Tailwind's name order over every family but
+    //   warning, so a selected outline chip showed no fill (m-38).
+    const colorClasses = sel ? `${entry.base} ${entry.active}` : s === 'outline' ? `${entry.base} bg-transparent` : entry.base;
 
     return [
       'inline-flex items-center rounded-md font-medium select-none transition-all duration-150',

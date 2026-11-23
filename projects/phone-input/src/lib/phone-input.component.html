@@ -28,12 +28,13 @@
   <div class="flex items-start gap-0">
     <div class="relative shrink-0">
       <!--
-        Country picker. Names itself with a single accessible name that
-        combines the shared field label and the selected country, so the
-        picker does not inherit the "Phone number" label meant for the field
-        beside it. Using `aria-label` (not `aria-labelledby`) on the button
-        itself — `aria-labelledby` would win over `aria-label` and lose the
-        country information.
+        Country picker. Its name is what it SHOWS — dial code and ISO code —
+        then the shared field label and the country in words: "+1 US Phone
+        number: United States (+1)". The visible part comes first so voice
+        control reaches it by what is on screen (WCAG 2.5.3, m-35); the rest
+        stops the picker inheriting the "Phone number" label meant for the
+        field beside it. One `aria-labelledby` over the two visible spans and a
+        hidden span carries all three.
 
         The radius and border match `sv-input-mask` (`rounded-md`,
         `border-gray-200`, `dark:border-gray-700 dark:bg-gray-800`,
@@ -47,7 +48,7 @@
         <button type="button"
           [id]="buttonId"
           [ngClass]="buttonSizeClass()"
-          [attr.aria-label]="pickerAriaLabel()"
+          [attr.aria-labelledby]="buttonId + '-dial ' + buttonId + '-code ' + buttonId + '-name'"
           #pickerBtn
           class="flex items-center gap-1.5 rounded-s-md rounded-e-none border border-e-0 border-gray-200
                  bg-white px-2.5 text-gray-700 outline-none transition-colors
@@ -67,8 +68,9 @@
                one place that is visible when the picker is closed.
           -->
           <sv-phone-flag aria-hidden="true" [code]="activeCountry().code" class="block h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px]" />
-          <span class="tabular-nums">{{ activeCountry().dialCode }}</span>
-          <span class="text-[10px] font-semibold text-gray-500 dark:text-gray-400">{{ activeCountry().code }}</span>
+          <span [id]="buttonId + '-dial'" class="tabular-nums">{{ activeCountry().dialCode }}</span>
+          <span [id]="buttonId + '-code'" class="text-[10px] font-semibold text-gray-500 dark:text-gray-400">{{ activeCountry().code }}</span>
+          <span [id]="buttonId + '-name'" hidden>{{ pickerAriaLabel() }}</span>
           <sv-icon name="chevron-down"
                    cssClass="h-3 w-3 text-gray-500 dark:text-gray-400"
                    [strokeWidth]="2" />

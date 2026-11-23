@@ -11,11 +11,8 @@ beside the form that does it.
 
 ## Why a separate template
 
-The store template ships its own `auth-login`, `auth-register` and `auth-otp`
-inside `src/app/templates/store/pages/auth`, bundled with a storefront that has
-accounts to sign into. This template is the same job for any other product: the
-full set of pre-session screens on its own, for buyers who want just this piece
-next to whatever app they already have.
+The full set of pre-session screens on its own, for products that want just
+this piece next to whatever app they already have.
 
 ## What's inside
 

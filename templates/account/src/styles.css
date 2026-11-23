@@ -32,9 +32,7 @@
    breaks offline/air-gapped production builds (Angular inlines
    fonts at build time by fetching them), and adds a third-party
    request that many buyers cannot clear under their CSP or
-   privacy review. See src/index.html for the matching preload,
-   and scripts/check-ui-invariants.mjs (no-external-resource)
-   for the rule that keeps it that way.
+   privacy review. See src/index.html for the matching preload.
 
    One variable file per unicode subset covers weights 200–800;
    the unicode-range means a browser downloads only the subsets
@@ -113,14 +111,7 @@
    inside a light page). The admin invoice also opts in transiently while
    printing (see the invoice print block below) so it prints as a white sheet.
    Otherwise no element carries `.sv-force-light`, so this is a no-op. */
-/* ★ `>>> kit-css` / `<<< kit-css` markers: everything between a pair is ALSO
-     shipped to npm as `@styloviz/core/styles/styloviz.css` — the stylesheet a
-     consumer imports so the components look the way they do here. It is
-     generated from this file (scripts/generate-kit-stylesheet.mjs) and kept in
-     step by `check:generated`; edit the CSS here, never the copy. */
-/* >>> kit-css: dark-variant */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.sv-force-light, .sv-force-light *)));
-/* <<< kit-css: dark-variant */
 
 /* ============================================================
    Theme Tokens
@@ -178,18 +169,9 @@
        `color-mix(in oklab, <c> 13%, transparent)`, which also
        accepts the `rgb()` and named colours those inputs always
        claimed to allow
-
-   Those exemptions live in scripts/theme-literal.allow.json with
-   a written reason each; `check:ui` fails on an unexplained one.
    ============================================================ */
 
-/* >>> kit-css: theme */
 @theme {
-  /* >>> kit-css-exclude: site-only */
-  /* Site-only tokens (the showcase's font, shell metrics and landing-page
-     motion) are excluded from the kit stylesheet: a consumer keeps their own
-     font. ONE @theme block on purpose — the Theme Builder spec, the token-usage
-     generator and check:contrast all read the first @theme block in this file. */
   /* ---- Font Family ---- */
   --font-sans: "Manrope", "Avenir Next", "Segoe UI", ui-sans-serif, sans-serif;
 
@@ -207,7 +189,6 @@
   --animate-gs-sheen: gs-sheen 2.4s ease-in-out infinite;
   --animate-gs-swap: gs-swap 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-gs-swap-right: gs-swap-right 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  /* <<< kit-css-exclude: site-only */
 
   /* ---- Primary — interactive ---- */
   --color-primary-50: #eff6ff;
@@ -245,13 +226,14 @@
   --color-accent-950: #002c22;
 
   /* ============================================================
-     Admin Template — Brand Accent
+     Brand Accent
      ============================================================
-     The admin template (src/app/templates/admin) uses these two
-     token families for ALL of its accent styling instead of a
-     hardcoded Tailwind colour. To rebrand the entire admin shell
-     to your own colour, change the values below — every button,
-     link, ring, gradient and highlight updates in one place.
+     Every template uses these two token families for ALL of its
+     accent styling instead of a hard-coded Tailwind colour. A
+     template's `.tpl-<id>` block further down restates the values
+     for that template; these are the defaults everywhere else.
+     Change the values — every button, link, ring, gradient and
+     highlight updates in one place.
 
        brand        = primary accent (default: violet)
        brandaccent  = gradient partner / secondary (default: indigo)
@@ -332,7 +314,94 @@
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
 }
-/* <<< kit-css: theme */
+
+/* ---- Tone: one class set for every colour of a variant ----
+   A component that offers the same treatment in several colours writes it ONCE,
+   in `tone` utilities, and names the colour beside them in the same class string:
+     'sv-tone-danger bg-tone-600 text-white'   'sv-tone-accent bg-tone-600 text-white'
+   Tailwind then emits `bg-tone-600` once instead of once per colour. `sv-tone-<family>`
+   points the tone steps at a family; `inline` makes each utility read the variable
+   where it is used, so a `.tpl-<id>` remap of a family still applies.
+   ★ One family per element: two `sv-tone-*` classes on one element resolve by CSS
+     order, not by intent. */
+@theme inline {
+  --color-tone-50: var(--sv-tone-50);
+  --color-tone-100: var(--sv-tone-100);
+  --color-tone-200: var(--sv-tone-200);
+  --color-tone-300: var(--sv-tone-300);
+  --color-tone-400: var(--sv-tone-400);
+  --color-tone-500: var(--sv-tone-500);
+  --color-tone-600: var(--sv-tone-600);
+  --color-tone-700: var(--sv-tone-700);
+  --color-tone-800: var(--sv-tone-800);
+  --color-tone-900: var(--sv-tone-900);
+  --color-tone-950: var(--sv-tone-950);
+}
+@utility sv-tone-primary {
+  --sv-tone-50: var(--color-primary-50);
+  --sv-tone-100: var(--color-primary-100);
+  --sv-tone-200: var(--color-primary-200);
+  --sv-tone-300: var(--color-primary-300);
+  --sv-tone-400: var(--color-primary-400);
+  --sv-tone-500: var(--color-primary-500);
+  --sv-tone-600: var(--color-primary-600);
+  --sv-tone-700: var(--color-primary-700);
+  --sv-tone-800: var(--color-primary-800);
+  --sv-tone-900: var(--color-primary-900);
+  --sv-tone-950: var(--color-primary-950);
+}
+@utility sv-tone-accent {
+  --sv-tone-50: var(--color-accent-50);
+  --sv-tone-100: var(--color-accent-100);
+  --sv-tone-200: var(--color-accent-200);
+  --sv-tone-300: var(--color-accent-300);
+  --sv-tone-400: var(--color-accent-400);
+  --sv-tone-500: var(--color-accent-500);
+  --sv-tone-600: var(--color-accent-600);
+  --sv-tone-700: var(--color-accent-700);
+  --sv-tone-800: var(--color-accent-800);
+  --sv-tone-900: var(--color-accent-900);
+  --sv-tone-950: var(--color-accent-950);
+}
+@utility sv-tone-warning {
+  --sv-tone-50: var(--color-warning-50);
+  --sv-tone-100: var(--color-warning-100);
+  --sv-tone-200: var(--color-warning-200);
+  --sv-tone-300: var(--color-warning-300);
+  --sv-tone-400: var(--color-warning-400);
+  --sv-tone-500: var(--color-warning-500);
+  --sv-tone-600: var(--color-warning-600);
+  --sv-tone-700: var(--color-warning-700);
+  --sv-tone-800: var(--color-warning-800);
+  --sv-tone-900: var(--color-warning-900);
+  --sv-tone-950: var(--color-warning-950);
+}
+@utility sv-tone-danger {
+  --sv-tone-50: var(--color-danger-50);
+  --sv-tone-100: var(--color-danger-100);
+  --sv-tone-200: var(--color-danger-200);
+  --sv-tone-300: var(--color-danger-300);
+  --sv-tone-400: var(--color-danger-400);
+  --sv-tone-500: var(--color-danger-500);
+  --sv-tone-600: var(--color-danger-600);
+  --sv-tone-700: var(--color-danger-700);
+  --sv-tone-800: var(--color-danger-800);
+  --sv-tone-900: var(--color-danger-900);
+  --sv-tone-950: var(--color-danger-950);
+}
+@utility sv-tone-info {
+  --sv-tone-50: var(--color-info-50);
+  --sv-tone-100: var(--color-info-100);
+  --sv-tone-200: var(--color-info-200);
+  --sv-tone-300: var(--color-info-300);
+  --sv-tone-400: var(--color-info-400);
+  --sv-tone-500: var(--color-info-500);
+  --sv-tone-600: var(--color-info-600);
+  --sv-tone-700: var(--color-info-700);
+  --sv-tone-800: var(--color-info-800);
+  --sv-tone-900: var(--color-info-900);
+  --sv-tone-950: var(--color-info-950);
+}
 
 
 /* ============================================================
@@ -354,12 +423,8 @@
    Ramps derive from the default ones: each step keeps the default
    step's OKLCH lightness, so the kit's 600-is-the-text-stop and
    500-is-the-indicator contract holds in every preset.
-   `check:contrast` scores the whole kit once per preset — the
-   `>>> theme-preset:` markers are how it finds them, so keep them.
    ============================================================ */
 
-/* >>> kit-css: presets */
-/* >>> theme-preset: material */
 .sv-theme-material {
   /* Material 3-like: the baseline tonal purple, softly tinted neutrals and
      M3's shape scale (8 / 12 / 16 / 28 px). Roboto when the visitor has it. */
@@ -394,9 +459,7 @@
   --radius-2xl: 1.75rem;
   --radius-3xl: 2rem;
 }
-/* <<< theme-preset: material */
 
-/* >>> theme-preset: fluent */
 .sv-theme-fluent {
   /* Fluent 2-like: the communication blue, true (untinted) greys and small
      corners (2 / 4 / 6 / 8 px). Segoe UI Variable where Windows has it.
@@ -434,9 +497,7 @@
   --radius-2xl: 0.5rem;
   --radius-3xl: 0.75rem;
 }
-/* <<< theme-preset: fluent */
 
-/* >>> theme-preset: paper */
 .sv-theme-paper {
   /* Paper: ink-blue on a cream canvas, warm greys, a book serif and nearly
      square corners. Cards stay white: `--color-white` is also `text-white`,
@@ -475,9 +536,7 @@
   --radius-2xl: 0.5rem;
   --radius-3xl: 0.625rem;
 }
-/* <<< theme-preset: paper */
 
-/* >>> theme-preset: high-contrast */
 .sv-theme-high-contrast {
   /* High contrast: every family pushed away from the surfaces it sits on, in
      both modes at once. 600–950 are darker (light-mode text and fills, and
@@ -574,8 +633,6 @@
   --color-gray-900: #091120;
   --color-gray-950: #01040e;
 }
-/* <<< theme-preset: high-contrast */
-/* <<< kit-css: presets */
 
 
 /* ============================================================
@@ -593,11 +650,6 @@
    utilities for tokens declared in @theme); these scopes only
    override the VALUES, so template markup never changes when you
    rebrand.
-
-   The `>>> template-tokens: <id>` / `<<< template-tokens: <id>`
-   markers delimit each block so `scripts/pack-template.mjs` can
-   extract the right palette into the template's source download —
-   keep them intact.
    ============================================================ */
 
 
@@ -612,8 +664,8 @@
        INDICATOR stop (borders, rings, dots) that never carries any. At their
        stock stops these hues miss AA as text on white, so pasting the stock
        ramp in makes `text-brand-600` unreadable while looking perfectly
-       reasonable in the file. `check:contrast`'s palette-contract arm now
-       fails on exactly that, which is how these were found. */
+       reasonable in the file. Measure any replacement 600 against white
+       before you ship it; it needs 4.5:1. */
   /* ---- primary → teal ----
      `sv-tabs`, `sv-input-field`, `sv-toggle-switch`, `sv-password-strength`
      and `sv-progress-bar` all reach for the `primary-*` family for their
@@ -672,7 +724,6 @@
    Base Layer Overrides
    ============================================================ */
 
-/* >>> kit-css: base */
 /* Tailwind v4 draws a bare `border` in `currentColor`; every component in the
    kit was designed against this gray default instead. Layered as `base`, so any
    `border-*` utility still wins. */
@@ -680,8 +731,13 @@
   * {
     @apply border-gray-200 dark:border-gray-800;
   }
+  /* The kit stylesheet is on the page. svCheckStyles (development only) reads
+     this before it blames an unscanned kit file, so a unit test without the
+     stylesheet stays quiet. */
+  :root {
+    --sv-kit: 1;
+  }
 }
-/* <<< kit-css: base */
 
 @layer base {
   html {
@@ -800,16 +856,15 @@
        .my-theme sv-rich-text-editor .rte-content ul { … }
    ──────────────────────────────────────────────────────────────────────────── */
 
-/* >>> kit-css: components */
 /* ============================================================
    Target size — `.sv-target` (WCAG 2.2 SC 2.5.8)
    ============================================================
    A control drawn smaller than 24×24 CSS px keeps its look and gets an
    invisible hit area of at least 24×24, centred on it: an ::after that
-   takes clicks and taps for the element it belongs to. `check:ui`
-   (`target-size-minimum`) requires it on every control a template pins
-   below 24 px, and rejects it where it cannot work — on an element that
-   clips its own ::after (`overflow-hidden`) or already uses one (`after:`).
+   takes clicks and taps for the element it belongs to. Use it on every
+   control you pin below 24 px, and never where it cannot work — on an
+   element that clips its own ::after (`overflow-hidden`) or already uses
+   one (`after:`).
    An <input> cannot carry it; wrap the input in a <label class="sv-target">.
 
    Neighbours still need room: two hit areas that overlap share the
@@ -1427,7 +1482,7 @@ html:has([data-sv-sticky='page-top'][data-sv-sticky-reach='taller']) {
    THERE: no grow, no draw, no fade. The base state of each class is
    already the drawn one, except `.lc-fade` (starts transparent) and
    `.lc-line` (carries the draw dash), which are restored explicitly.
-   `check:reduced-motion` fails any keyframe rule this block misses. */
+   A new keyframe class needs its line here too. */
 @media (prefers-reduced-motion: reduce) {
   .bc-bar-v,
   .bc-bar-h,
@@ -1578,7 +1633,6 @@ html:has([data-sv-sticky='page-top'][data-sv-sticky-reach='taller']) {
     transform: none;
   }
 }
-/* >>> generated: sv-glow (scripts/generate-glow-css.mjs) */
 /* ============================================================
    Glow — `.sv-glow` / `.sv-glow-rect`
    ============================================================
@@ -1599,9 +1653,8 @@ html:has([data-sv-sticky='page-top'][data-sv-sticky-reach='taller']) {
    The element stops painting itself (visibility: hidden — a child that sets
    visible still renders) and becomes a size container; ::before extends 3σ
    past it, inherits the background, and is masked with the profile the blur
-   would have produced. The models and their measured accuracy are documented
-   in scripts/generate-glow-css.mjs. GENERATED — edit the script, not this.
-   Without CSS math (exp, atan2, container units) the original filter stays.
+   would have produced. Without CSS math (exp, atan2, container units) the
+   original filter stays.
    ============================================================ */
 @property --sv-glow-rho { syntax: '<number>'; inherits: false; initial-value: 2.25; }
 @property --sv-glow-c { syntax: '<number>'; inherits: false; initial-value: 2.2; }
@@ -1637,7 +1690,7 @@ html:has([data-sv-sticky='page-top'][data-sv-sticky-reach='taller']) {
       filter: none;
       container-type: size;
       /* ★ ::before reaches 3σ past the box. Without layout containment that is
-           SCROLLABLE overflow — a glow near the page edge widened /templates/dev
+           SCROLLABLE overflow — a glow near the page edge widened the page
            by 100px. A filter's spill is ink overflow; containment makes this
            the same. */
       contain: layout;
@@ -1783,7 +1836,6 @@ html:has([data-sv-sticky='page-top'][data-sv-sticky-reach='taller']) {
     }
   }
 }
-/* <<< generated: sv-glow */
 
 /* ============================================================
    Pause off-screen — SvPauseOffscreenDirective (@styloviz/core)
@@ -1802,7 +1854,6 @@ html:has([data-sv-sticky='page-top'][data-sv-sticky-reach='taller']) {
   animation-play-state: paused !important;
 }
 
-/* <<< kit-css: components */
 
 /* ============================================================
    Get Started page — motion keyframes

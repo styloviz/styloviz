@@ -40,6 +40,11 @@ export interface SvFileUploadTriggerLabels {
   readonly blockedCount: string;
   readonly failedCount: string;
   readonly clearAll: string;
+  /**
+   * @deprecated since 2.1, removed in 3.0. Use `clearAll` instead: the Clear-all
+   * button is named by its visible text, so voice control reaches it by the
+   * words it shows (WCAG 2.5.3). Not rendered; kept so an override compiles.
+   */
   readonly clearAllLabel: string;
   readonly uploadAll: string;
   readonly cancelAll: string;

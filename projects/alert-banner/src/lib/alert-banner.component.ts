@@ -17,7 +17,7 @@ import {
 import { isPlatformBrowser, NgClass } from '@angular/common';
 import { SvLiveAnnouncer, svAnnouncePriorityFor, prefersReducedMotion } from '@styloviz/core/a11y';
 import { svPersistedStore, svWarnRestoreRefused, type SvRestoreSpec } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { SvBannerStackService, type SvBannerHandle, type SvBannerSlot } from '@styloviz/core/feedback';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { createFocusScope } from '@styloviz/core/overlay';
@@ -374,6 +374,7 @@ export class SvAlertBannerComponent implements AfterViewInit, OnDestroy {
   });
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/alert-banner]');
     // Read the remembered dismissal — before the first render, so a banner the
     // user closed never paints, announces or takes a stack slot — and again
     // when the key or the version changes.
@@ -752,10 +753,10 @@ export class SvAlertBannerComponent implements AfterViewInit, OnDestroy {
 
     const styleMap: Record<string, string> = {
       // ── soft ──
-      'soft:info':    'bg-info-50 text-info-900 dark:bg-info-900/30 dark:text-info-200',
-      'soft:success': 'bg-accent-50 text-accent-900 dark:bg-accent-900/30 dark:text-accent-200',
-      'soft:warning': 'bg-warning-50 text-warning-900 dark:bg-warning-900/30 dark:text-warning-200',
-      'soft:danger':  'bg-danger-50 text-danger-900 dark:bg-danger-900/30 dark:text-danger-200',
+      'soft:info':    'sv-tone-info bg-tone-50 text-tone-900 dark:bg-tone-900/30 dark:text-tone-200',
+      'soft:success': 'sv-tone-accent bg-tone-50 text-tone-900 dark:bg-tone-900/30 dark:text-tone-200',
+      'soft:warning': 'sv-tone-warning bg-tone-50 text-tone-900 dark:bg-tone-900/30 dark:text-tone-200',
+      'soft:danger':  'sv-tone-danger bg-tone-50 text-tone-900 dark:bg-tone-900/30 dark:text-tone-200',
       'soft:neutral': 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
 
       // ── solid ──
@@ -772,31 +773,31 @@ export class SvAlertBannerComponent implements AfterViewInit, OnDestroy {
       //    but it inverts if a buyer picks a dark warning colour, and no gate
       //    catches that: `check:contrast` measures the token's default value.
       //    A buyer changing `warning` needs to re-check this one pair.
-      'solid:info':    'bg-info-700 text-white',
-      'solid:success': 'bg-accent-700 text-white',
-      'solid:warning': 'bg-warning-500 text-gray-900',
-      'solid:danger':  'bg-danger-700 text-white',
+      'solid:info':    'sv-tone-info bg-tone-700 text-white',
+      'solid:success': 'sv-tone-accent bg-tone-700 text-white',
+      'solid:warning': 'sv-tone-warning bg-tone-500 text-gray-900',
+      'solid:danger':  'sv-tone-danger bg-tone-700 text-white',
       'solid:neutral': 'bg-gray-700 text-white dark:bg-gray-600',
 
       // ── outline ──
-      'outline:info':    'border border-info-400 bg-info-50 text-info-800 dark:border-info-500 dark:bg-info-950/40 dark:text-info-300',
-      'outline:success': 'border border-accent-400 bg-accent-50 text-accent-800 dark:border-accent-500 dark:bg-accent-950/40 dark:text-accent-300',
-      'outline:warning': 'border border-warning-400 bg-warning-50 text-warning-800 dark:border-warning-500 dark:bg-warning-950/40 dark:text-warning-300',
-      'outline:danger':  'border border-danger-400 bg-danger-50 text-danger-800 dark:border-danger-500 dark:bg-danger-950/40 dark:text-danger-300',
+      'outline:info':    'sv-tone-info border border-tone-400 bg-tone-50 text-tone-800 dark:border-tone-500 dark:bg-tone-950/40 dark:text-tone-300',
+      'outline:success': 'sv-tone-accent border border-tone-400 bg-tone-50 text-tone-800 dark:border-tone-500 dark:bg-tone-950/40 dark:text-tone-300',
+      'outline:warning': 'sv-tone-warning border border-tone-400 bg-tone-50 text-tone-800 dark:border-tone-500 dark:bg-tone-950/40 dark:text-tone-300',
+      'outline:danger':  'sv-tone-danger border border-tone-400 bg-tone-50 text-tone-800 dark:border-tone-500 dark:bg-tone-950/40 dark:text-tone-300',
       'outline:neutral': 'border border-gray-300 bg-gray-50 text-gray-700 dark:border-gray-600 dark:bg-gray-800/60 dark:text-gray-300',
 
       // ── left-accent ──
-      'left-accent:info':    'border-s-4 border-info-500 bg-info-50 text-info-900 dark:bg-info-900/25 dark:text-info-200 rounded-e-lg',
-      'left-accent:success': 'border-s-4 border-accent-500 bg-accent-50 text-accent-900 dark:bg-accent-900/25 dark:text-accent-200 rounded-e-lg',
-      'left-accent:warning': 'border-s-4 border-warning-500 bg-warning-50 text-warning-900 dark:bg-warning-900/25 dark:text-warning-200 rounded-e-lg',
-      'left-accent:danger':  'border-s-4 border-danger-500 bg-danger-50 text-danger-900 dark:bg-danger-900/25 dark:text-danger-200 rounded-e-lg',
+      'left-accent:info':    'sv-tone-info border-s-4 border-tone-500 bg-tone-50 text-tone-900 dark:bg-tone-900/25 dark:text-tone-200 rounded-e-lg',
+      'left-accent:success': 'sv-tone-accent border-s-4 border-tone-500 bg-tone-50 text-tone-900 dark:bg-tone-900/25 dark:text-tone-200 rounded-e-lg',
+      'left-accent:warning': 'sv-tone-warning border-s-4 border-tone-500 bg-tone-50 text-tone-900 dark:bg-tone-900/25 dark:text-tone-200 rounded-e-lg',
+      'left-accent:danger':  'sv-tone-danger border-s-4 border-tone-500 bg-tone-50 text-tone-900 dark:bg-tone-900/25 dark:text-tone-200 rounded-e-lg',
       'left-accent:neutral': 'border-s-4 border-gray-400 bg-gray-100 text-gray-800 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-200 rounded-e-lg',
 
       // ── top-accent ──
-      'top-accent:info':    'border-t-4 border-info-500 bg-info-50 text-info-900 dark:bg-info-900/25 dark:text-info-200 rounded-b-lg',
-      'top-accent:success': 'border-t-4 border-accent-500 bg-accent-50 text-accent-900 dark:bg-accent-900/25 dark:text-accent-200 rounded-b-lg',
-      'top-accent:warning': 'border-t-4 border-warning-500 bg-warning-50 text-warning-900 dark:bg-warning-900/25 dark:text-warning-200 rounded-b-lg',
-      'top-accent:danger':  'border-t-4 border-danger-500 bg-danger-50 text-danger-900 dark:bg-danger-900/25 dark:text-danger-200 rounded-b-lg',
+      'top-accent:info':    'sv-tone-info border-t-4 border-tone-500 bg-tone-50 text-tone-900 dark:bg-tone-900/25 dark:text-tone-200 rounded-b-lg',
+      'top-accent:success': 'sv-tone-accent border-t-4 border-tone-500 bg-tone-50 text-tone-900 dark:bg-tone-900/25 dark:text-tone-200 rounded-b-lg',
+      'top-accent:warning': 'sv-tone-warning border-t-4 border-tone-500 bg-tone-50 text-tone-900 dark:bg-tone-900/25 dark:text-tone-200 rounded-b-lg',
+      'top-accent:danger':  'sv-tone-danger border-t-4 border-tone-500 bg-tone-50 text-tone-900 dark:bg-tone-900/25 dark:text-tone-200 rounded-b-lg',
       'top-accent:neutral': 'border-t-4 border-gray-400 bg-gray-100 text-gray-800 dark:border-gray-500 dark:bg-gray-800 dark:text-gray-200 rounded-b-lg',
     };
 
@@ -822,10 +823,10 @@ export class SvAlertBannerComponent implements AfterViewInit, OnDestroy {
     // is 1.98:1 on the amber fill, under the 3:1 bar for a glyph.
     if (isSolid) return this.solidFillIsLight() ? 'text-gray-900/90' : 'text-white/90';
     const map: Record<AlertVariant, string> = {
-      info:    'text-info-500 dark:text-info-400',
-      success: 'text-accent-500 dark:text-accent-400',
-      warning: 'text-warning-500 dark:text-warning-400',
-      danger:  'text-danger-500 dark:text-danger-400',
+      info:    'sv-tone-info text-tone-500 dark:text-tone-400',
+      success: 'sv-tone-accent text-tone-500 dark:text-tone-400',
+      warning: 'sv-tone-warning text-tone-500 dark:text-tone-400',
+      danger:  'sv-tone-danger text-tone-500 dark:text-tone-400',
       neutral: 'text-gray-500 dark:text-gray-400',
     };
     return map[this.variant()];
@@ -873,10 +874,10 @@ export class SvAlertBannerComponent implements AfterViewInit, OnDestroy {
         : 'inline-flex items-center rounded-lg bg-black/20 px-3 py-1 text-xs font-semibold text-white ring-1 ring-inset ring-white/30 hover:bg-black/30 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white';
     }
     const map: Record<AlertVariant, string> = {
-      info:    'text-info-800 bg-info-100 hover:bg-info-200 dark:text-info-200 dark:bg-info-800/50 dark:hover:bg-info-700/60',
-      success: 'text-accent-800 bg-accent-100 hover:bg-accent-200 dark:text-accent-200 dark:bg-accent-800/50 dark:hover:bg-accent-700/60',
-      warning: 'text-warning-800 bg-warning-100 hover:bg-warning-200 dark:text-warning-200 dark:bg-warning-800/50 dark:hover:bg-warning-700/60',
-      danger:  'text-danger-800 bg-danger-100 hover:bg-danger-200 dark:text-danger-200 dark:bg-danger-800/50 dark:hover:bg-danger-700/60',
+      info:    'sv-tone-info text-tone-800 bg-tone-100 hover:bg-tone-200 dark:text-tone-200 dark:bg-tone-800/50 dark:hover:bg-tone-700/60',
+      success: 'sv-tone-accent text-tone-800 bg-tone-100 hover:bg-tone-200 dark:text-tone-200 dark:bg-tone-800/50 dark:hover:bg-tone-700/60',
+      warning: 'sv-tone-warning text-tone-800 bg-tone-100 hover:bg-tone-200 dark:text-tone-200 dark:bg-tone-800/50 dark:hover:bg-tone-700/60',
+      danger:  'sv-tone-danger text-tone-800 bg-tone-100 hover:bg-tone-200 dark:text-tone-200 dark:bg-tone-800/50 dark:hover:bg-tone-700/60',
       neutral: 'text-gray-800 bg-gray-200 hover:bg-gray-300 dark:text-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600',
     };
     return `inline-flex items-center rounded-lg px-3 py-1 text-xs font-semibold transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-current ${map[this.variant()]}`;
@@ -959,10 +960,10 @@ export class SvAlertBannerComponent implements AfterViewInit, OnDestroy {
       // ★ 700-step stops (600 for danger's lead): the strip's text is white,
       //   and the old 500/600 sweeps put it at 2.13:1 on amber and 3.60:1 on
       //   cyan. Worst stop now: danger-600 at 4.77:1.
-      info:    'bg-gradient-to-r from-info-700 via-indigo-700 to-violet-700',
-      success: 'bg-gradient-to-r from-accent-700 via-teal-700 to-cyan-700',
-      warning: 'bg-gradient-to-r from-warning-700 via-orange-700 to-rose-700',
-      danger:  'bg-gradient-to-r from-danger-600 via-danger-700 to-orange-700',
+      info:    'sv-tone-info bg-gradient-to-r from-tone-700 via-indigo-700 to-violet-700',
+      success: 'sv-tone-accent bg-gradient-to-r from-tone-700 via-teal-700 to-cyan-700',
+      warning: 'sv-tone-warning bg-gradient-to-r from-tone-700 via-orange-700 to-rose-700',
+      danger:  'sv-tone-danger bg-gradient-to-r from-tone-600 via-tone-700 to-orange-700',
       neutral: 'bg-gradient-to-r from-gray-800 via-gray-900 to-gray-800',
     };
     // ★ Forced colours drop the gradient (a background-image) and the strip's

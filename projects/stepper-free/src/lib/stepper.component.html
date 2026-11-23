@@ -206,7 +206,7 @@
           [attr.aria-label]="stepAriaLabel(step)"
           [attr.aria-current]="step.index === clampedActiveIndex() ? 'step' : null"
           [attr.aria-disabled]="!isClickable(step)"
-          [attr.tabindex]="step.index === clampedActiveIndex() ? 0 : -1"
+          [attr.tabindex]="stepTabIndexes()[step.index]"
           (click)="onSelect(step)"
           (keydown)="onStepKeydown($event, step)"
         >
@@ -274,7 +274,7 @@
           [attr.aria-label]="stepAriaLabel(step)"
           [attr.aria-current]="step.index === clampedActiveIndex() ? 'step' : null"
           [attr.aria-disabled]="!isClickable(step)"
-          [attr.tabindex]="step.index === clampedActiveIndex() ? 0 : -1"
+          [attr.tabindex]="stepTabIndexes()[step.index]"
           (click)="onSelect(step)"
           (keydown)="onStepKeydown($event, step)"
         >

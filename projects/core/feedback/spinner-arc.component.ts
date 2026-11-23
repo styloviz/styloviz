@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 
 /**
  * The kit's one spinning-arc indicator.
@@ -81,4 +82,8 @@ export class SvSpinnerArcComponent {
   protected readonly svgClass = computed(() =>
     ('animate-spin shrink-0 ' + this.cssClass()).trim(),
   );
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/core/feedback]');
+  }
 }

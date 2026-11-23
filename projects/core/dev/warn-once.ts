@@ -21,6 +21,12 @@ export interface SvDiagnosticsConfig {
    * `Error` from a failed export, for instance).
    */
   readonly handler?: (level: SvDiagnosticLevel, message: string, detail: readonly unknown[]) => void;
+  /**
+   * The development check that warns when Tailwind did not scan a kit file an
+   * app renders (`svCheckStyles`). Turn it off only when the kit's classes
+   * reach your stylesheet some other way. @default true
+   */
+  readonly styleCheck?: boolean;
 }
 
 /**
@@ -49,6 +55,12 @@ export function svSetDiagnostics(next: SvDiagnosticsConfig): void {
  */
 export function provideSvDiagnostics(next: SvDiagnosticsConfig): EnvironmentProviders {
   return makeEnvironmentProviders([provideEnvironmentInitializer(() => svSetDiagnostics(next))]);
+}
+
+/** Whether `svCheckStyles` runs. Not part of the public API. */
+export function svStyleCheckEnabled(): boolean {
+  const { silent, styleCheck } = config();
+  return !silent && styleCheck !== false;
 }
 
 function report(level: SvDiagnosticLevel, message: string, detail: readonly unknown[]): void {

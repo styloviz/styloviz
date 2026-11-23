@@ -25,6 +25,7 @@ import {
 } from '@angular/core';
 import { svIsRtl, svUniqueId, SvRevealFocusDirective } from '@styloviz/core/a11y';
 import { createDebouncer, SvErrorShellComponent, SvStaleDirective, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { createCreateFlow, type SvCreateRequest } from '@styloviz/core/forms';
 import {
@@ -141,7 +142,7 @@ export class SvAutocompleteComponent implements OnInit, OnDestroy, ControlValueA
   /** Visual variant. @default 'default' */
   variant       = input<AutocompleteVariant>('default');
   /** Disable the field. @default false */
-  disabled      = input<boolean>(false);
+  disabled      = input(false, { transform: booleanAttribute });
   /** Accessible label for the field. */
   label         = input<string>('');
   /** Show a clear (×) button when a value is selected. @default true */
@@ -590,6 +591,7 @@ export class SvAutocompleteComponent implements OnInit, OnDestroy, ControlValueA
   }
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/autocomplete]');
     // Keep the highlighted option in view while ↑↓/Home/End move it — focus
     // stays in the input, so the browser will not scroll the list for us.
     // `nearest` scrolls only the listbox, and the `scroll-pb-9` the list gets

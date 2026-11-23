@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { NgClass, DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { SvErrorShellComponent, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale, svFormatCompact } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SvSparklineComponent } from '@styloviz/sparkline';
@@ -347,4 +348,8 @@ export class SvStatCardComponent {
       default:     return 'text-gray-500 dark:text-gray-400';
     }
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/stat-card]');
+  }
 }

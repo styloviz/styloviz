@@ -165,11 +165,9 @@
               </div>
               <div class="flex gap-2">
                 <!--
-                  ★ "Upload photo", not "Upload". The files template's Upload
-                  sends documents to a drive and wears `cloud-upload`; this one
-                  replaces an avatar. Two actions that share a label but not a
-                  glyph is the drift `check:ui` flags — and the honest fix is
-                  the label, because they really are different actions.
+                  ★ "Upload photo", not "Upload": this replaces an avatar, and a
+                  bare "Upload" reads as sending a document somewhere. Two
+                  different actions should not share a label.
                 -->
                 <sv-button variant="secondary" size="sm" label="Upload photo" icon="upload"
                   [loading]="isPending('avatar')" (clicked)="pickAvatar()" />

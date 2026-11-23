@@ -22,7 +22,7 @@ import {
 } from '@angular/core';
 import { svIsRtl, svUniqueId } from '@styloviz/core/a11y';
 import { SvErrorShellComponent, SvSkeletonShellComponent, type SvDataError } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_FLOATING_ORDER, svElementSize, svFloatingRegion, type SvFloatingAnchor } from '@styloviz/core/layout';
 import {
@@ -331,6 +331,10 @@ export class SvToolbarComponent implements OnDestroy {
     const ids = this.busyIds();
     return ids instanceof Set ? ids : new Set(ids as readonly string[]);
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/toolbar]');
+  }
 
   /** Whether this action has a request in flight. */
   isBusy(id: string): boolean {

@@ -24,7 +24,7 @@ const tick = (): void => TestBed.inject(ApplicationRef).tick();
 // the country: `"<label>: <name> (<dial>)"` — `SR-03`. The trigger helper
 // matches any country (this file's tests vary the countries input).
 const trigger = (): HTMLElement =>
-  screen.getByRole('button', { name: /^\s*Phone number:/ });
+  screen.getByRole('button', { name: /Phone number:/ });
 const listbox = (): HTMLElement | null => screen.queryByRole('listbox');
 const activeName = (): string => {
   const id = listbox()!.getAttribute('aria-activedescendant')!;
@@ -234,7 +234,8 @@ describe('sv-phone-input — degenerate host inputs', () => {
     // Country button's accessible name combines the field label with the
     // country so a screen reader announces the picker as part of the field
     // — `SR-03`. Default label is "Phone number".
-    expect(trigger().getAttribute('aria-label')).toBe('Phone number: United Kingdom (+44)');
+    // m-35: what the button shows comes first, so voice control can say it.
+    expect(screen.getByRole('button', { name: '+44 GB Phone number: United Kingdom (+44)' })).toBe(trigger());
   });
 
   it('a host plan with no grouping gets one ungrouped run of its longest length', async () => {

@@ -109,13 +109,22 @@ describe('SvProductTourComponent — the focus trap', () => {
    * tour is `active` but nothing is in the document yet. A Tab arriving then
    * has nothing to wrap to — it must be swallowed rather than escaping into the
    * page behind the tour that is about to appear.
+   *
+   * ★ The handler is called directly, not through `document.dispatchEvent`.
+   *   Zone.js runs pending microtasks after EACH listener of a dispatched
+   *   event, so any other `keydown` listener on `document` — one a spec file
+   *   earlier in the same worker left behind is enough — attached the card
+   *   before the tour's listener ran, and the window this test is about was
+   *   gone. It then failed or passed by which files shared its worker.
    */
   it('swallows Tab in the window before the card is in the document', async () => {
     const { fixture } = await setup();
     fixture.componentInstance.active.set(true);
     fixture.detectChanges();
+    expect(dialog()).toBeNull();
 
-    const event = tab();
+    const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    fixture.componentInstance.onKeydown(event);
 
     expect(event.defaultPrevented).toBe(true);
     await until(() => dialog() !== null, { label: 'the card to arrive' });

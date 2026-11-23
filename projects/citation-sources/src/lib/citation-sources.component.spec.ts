@@ -1,3 +1,4 @@
+import { labelInNameViolations } from '@testing/label-in-name';
 import { TestBed } from '@angular/core/testing';
 import { render } from '@testing-library/angular';
 import {
@@ -45,6 +46,13 @@ const q = (f: { nativeElement: HTMLElement }, sel: string) => f.nativeElement.qu
 const all = (f: { nativeElement: HTMLElement }, sel: string) =>
   Array.from(f.nativeElement.querySelectorAll<HTMLElement>(sel));
 const text = (el: Element | null | undefined) => el?.textContent?.trim() ?? '';
+/** What an element SHOWS — its text without the visually hidden part. */
+const shown = (el: Element | null | undefined): string => {
+  if (!el) return '';
+  const copy = el.cloneNode(true) as Element;
+  copy.querySelectorAll('.sr-only').forEach((n) => n.remove());
+  return copy.textContent?.trim() ?? '';
+};
 
 const ANSWER = 'Refunds run for thirty days. We usually stretch that for good customers. Escalate to billing.';
 
@@ -58,7 +66,7 @@ describe('SvCitationSourcesComponent — chips', () => {
 
     expect(text(q(f, '[data-sv-cited]'))).toBe('Refunds run for thirty days');
     expect(all(f, '[data-sv-chip]')).toHaveLength(1);
-    expect(text(q(f, '[data-sv-chip]'))).toBe('[1]');
+    expect(shown(q(f, '[data-sv-chip]'))).toBe('[1]');
   });
 
   /**
@@ -77,7 +85,7 @@ describe('SvCitationSourcesComponent — chips', () => {
       sources: [source('policy')],
     });
 
-    expect(all(f, '[data-sv-chip]').map((n) => text(n))).toEqual(['[1]', '[1]', '[1]']);
+    expect(all(f, '[data-sv-chip]').map((n) => shown(n))).toEqual(['[1]', '[1]', '[1]']);
     expect(all(f, '[data-sv-source]')).toHaveLength(1);
     expect(text(q(f, '[data-sv-source-spans]'))).toBe('×3');
   });
@@ -132,9 +140,12 @@ describe('SvCitationSourcesComponent — chips', () => {
       sources: [source('policy', { title: 'Refunds policy', locator: 'p.4' })],
     });
 
-    expect(q(f, '[data-sv-chip]')?.getAttribute('aria-label')).toBe(
-      'Cited from Refunds policy · p.4',
-    );
+    // m-35: the chip shows "[1]", so its name starts with that and says the
+    // source after it (visually hidden) — voice control can say what it sees.
+    const chip = q(f, '[data-sv-chip]') as HTMLButtonElement;
+    expect(chip.hasAttribute('aria-label')).toBe(false);
+    expect(chip.querySelector('.sr-only')?.textContent?.trim()).toBe('Cited from Refunds policy · p.4');
+    expect(labelInNameViolations(f.nativeElement as HTMLElement)).toEqual([]);
   });
 });
 

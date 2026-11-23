@@ -9,6 +9,7 @@ import {
 import { NgClass } from '@angular/common';
 import { type SvDataSummary, svUniqueId } from '@styloviz/core/a11y';
 import { SvChartFrameComponent, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvChartAnimDirective } from '@styloviz/core/directives';
 import { svFormatLabel, svLocale, injectSvLabels } from '@styloviz/core/i18n';
 import { DEFAULT_COLORS, formatChartValue, niceMax, gridTicks } from '@styloviz/charts/bar-chart';
@@ -213,6 +214,10 @@ export class SvDateTimeCategoryChartComponent {
   showGrid     = computed(() => this.options().showGrid   ?? true);
   showLegend   = computed(() => this.options().showLegend ?? true);
   showArea     = computed(() => this.options().showArea   ?? true);
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/other-chart]');
+  }
 
   /** Whether a series is drawn with an area fill: its own `fill`, else `options.showArea`. */
   protected filled(s: DateTimeSeries): boolean {

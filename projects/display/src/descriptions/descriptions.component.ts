@@ -17,6 +17,7 @@ import {
   SvSkeletonShellComponent,
   type SvDataError,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_DISPLAY_LABELS } from '@styloviz/display/labels';
 
@@ -313,6 +314,10 @@ export class SvDescriptionsComponent {
       .filter(Boolean)
       .join(' ');
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/descriptions]');
+  }
 
   /**
    * Stacked below the breakpoint, side by side above it.

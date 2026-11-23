@@ -2,7 +2,6 @@
   [ngClass]="rootClasses()"
   [attr.role]="clickable() ? 'button' : null"
   [attr.tabindex]="clickable() ? 0 : null"
-  [attr.aria-label]="clickable() ? (name() || alt() || labels.avatar) : null"
   (click)="onClick($event)"
   (keydown.enter)="onClick($event)"
   (keydown.space)="onClick($event)"
@@ -120,5 +119,13 @@
   <!-- ── The presence state, in words ────────────────────────────────── -->
   @if (statusTextVisible()) {
     <span class="text-xs font-medium text-gray-700 dark:text-gray-300">{{ statusText() }}</span>
+  }
+  <!-- A clickable avatar is a `button` named by its content — the image's
+       `alt` or the initials' name, then the status and verified marks — so the
+       status is heard (a button's children are presentational) and every word
+       it shows is in its name (WCAG 2.5.3, m-35). With no name at all, the
+       line below says what it is (last, so the inner markup is unchanged). -->
+  @if (clickable() && !name() && !(showImage() && alt())) {
+    <span class="sr-only">{{ alt() || labels.avatar }}</span>
   }
 </span>

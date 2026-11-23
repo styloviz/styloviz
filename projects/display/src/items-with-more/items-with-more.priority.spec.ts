@@ -6,6 +6,13 @@ import {
   type ItemsWithMoreItem,
 } from './items-with-more.component';
 
+/** The text of what `aria-describedby` names — m-35 moved "Show N more items: …" there. */
+const describedText = (el: Element): string | null => {
+  const id = el.getAttribute('aria-describedby');
+  return id ? (el.ownerDocument.getElementById(id)?.textContent?.trim() ?? null) : null;
+};
+
+
 /**
  * Which items survive the collapse, and where focus goes when the control that
  * did the collapsing stops existing.
@@ -97,7 +104,7 @@ describe('SvItemsWithMoreComponent — the label names what is hidden', () => {
     const { fixture } = await setup({ items: many, maxVisible: 1 });
     // Seven hidden. A label that reads out all seven is one nobody listens to
     // the end of, so five are named and the rest are counted.
-    expect(trigger(fixture)!.getAttribute('aria-label')).toBe(
+    expect(describedText(trigger(fixture)!)).toBe(
       'Show 7 more items: b, c, d, e, f, and 2 others',
     );
   });

@@ -20,6 +20,7 @@ import {
   SvSkeletonShellComponent,
   type SvDataError,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
 import { SV_DISPLAY_LABELS } from '@styloviz/display/labels';
 import { RouterLink } from '@angular/router';
@@ -282,6 +283,7 @@ export class SvCarouselComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/carousel]');
     if (isPlatformBrowser(this.platformId)) {
       const el = this.host.nativeElement;
       el.addEventListener('click', this._onClickCapture, true);

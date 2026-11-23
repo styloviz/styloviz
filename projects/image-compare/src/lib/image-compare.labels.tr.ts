@@ -31,5 +31,7 @@ export const SV_IMAGE_COMPARE_LABELS_TR: { readonly imageCompare: SvImageCompare
     positionMix: '%{afterPercent} {after}, %{beforePercent} {before}.',
     loadingImages: 'Karşılaştırılacak görseller yükleniyor…',
     imageFailed: '{name} yüklenemedi, karşılaştırılacak bir şey yok.',
+    noImages: 'Henüz karşılaştırılacak görsel yok.',
+    imageMissing: '{name} henüz eklenmedi, karşılaştırılacak bir şey yok.',
   },
 };

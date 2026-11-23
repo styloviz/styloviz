@@ -21,6 +21,7 @@ import {
   svPositionLabel,
 } from './image-compare.geometry';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_IMAGE_COMPARE_LABELS } from './image-compare.labels';
 
@@ -44,6 +45,9 @@ export type ImageCompareVariant =
  * and beside it in the other proves the frames do not match.
  */
 export type ImageCompareLandmarks = 'none' | 'crosshair' | 'thirds' | 'grid';
+
+/** Where one image of the pair is: not supplied, loading, loaded, or failed. */
+export type SvImageLoadState = 'empty' | 'loading' | 'loaded' | 'error';
 
 /**
  * `<sv-image-compare>` — a before/after wipe that admits when it is not one.
@@ -141,15 +145,22 @@ export class SvImageCompareComponent {
   //    picture with a blank. Each image's state re-arms when its `src` changes,
   //    the wipe stays covered until BOTH have loaded, and a failure says which.
 
-  /** `'loading' | 'loaded' | 'error'` for the before image, reset when `beforeSrc` changes. */
-  readonly beforeState = linkedSignal<string, 'loading' | 'loaded' | 'error'>({
+  //
+  // ★ m-12. An image with no `src` is NOT SUPPLIED, which is not a failure. The
+  //   first version called it an error and still rendered `<img src="">`: the
+  //   browser drew a broken-image icon, fired `error`, and `(loadError)` told the
+  //   host an image it never gave had failed to load. Unsupplied images are not
+  //   rendered at all, and the box says what is missing.
+
+  /** `'empty' | 'loading' | 'loaded' | 'error'` for the before image, reset when `beforeSrc` changes. */
+  readonly beforeState = linkedSignal<string, SvImageLoadState>({
     source: this.beforeSrc,
-    computation: (src) => (src ? 'loading' : 'error'),
+    computation: (src) => (src ? 'loading' : 'empty'),
   });
-  /** `'loading' | 'loaded' | 'error'` for the after image, reset when `afterSrc` changes. */
-  readonly afterState = linkedSignal<string, 'loading' | 'loaded' | 'error'>({
+  /** `'empty' | 'loading' | 'loaded' | 'error'` for the after image, reset when `afterSrc` changes. */
+  readonly afterState = linkedSignal<string, SvImageLoadState>({
     source: this.afterSrc,
-    computation: (src) => (src ? 'loading' : 'error'),
+    computation: (src) => (src ? 'loading' : 'empty'),
   });
 
   /** Both images are in: the wipe means something. */
@@ -160,14 +171,22 @@ export class SvImageCompareComponent {
    * Not `data-sv-state`: that is the page's async contract, and a page holding
    * an image compare would otherwise read as loading until both images land.
    */
-  readonly loadState = computed<'loading' | 'error' | null>(() => {
-    if (this.beforeState() === 'error' || this.afterState() === 'error') return 'error';
+  readonly loadState = computed<'empty' | 'loading' | 'error' | null>(() => {
+    const before = this.beforeState();
+    const after = this.afterState();
+    if (before === 'empty' || after === 'empty') return 'empty';
+    if (before === 'error' || after === 'error') return 'error';
     return this.ready() ? null : 'loading';
   });
 
   /** What the overlay says. */
   readonly loadMessage = computed(() => {
-    const failed = this.beforeState() === 'error' ? this.beforeAlt() : this.afterState() === 'error' ? this.afterAlt() : '';
+    const before = this.beforeState();
+    const after = this.afterState();
+    if (before === 'empty' && after === 'empty') return this.labels.noImages;
+    const missing = before === 'empty' ? this.beforeAlt() : after === 'empty' ? this.afterAlt() : '';
+    if (missing) return svFormatLabel(this.labels.imageMissing, { name: missing }, this.locale);
+    const failed = before === 'error' ? this.beforeAlt() : after === 'error' ? this.afterAlt() : '';
     if (failed) return svFormatLabel(this.labels.imageFailed, { name: failed }, this.locale);
     return this.ready() ? '' : this.labels.loadingImages;
   });
@@ -229,6 +248,10 @@ export class SvImageCompareComponent {
   );
 
   readonly showHandle = computed(() => this.variant() !== 'bare');
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/image-compare]');
+  }
 
   // ── Interactions ──────────────────────────────────────────────────────────
 

@@ -78,9 +78,47 @@ describe('SvImageCompareComponent — errors (DD-15-I3)', () => {
     expect(errors).toEqual(['after']);
   });
 
-  it('treats a missing source as a failure, not an endless load', async () => {
-    const { el } = await setup({ beforeSrc: '' });
-    expect(box(el).getAttribute('data-sv-media-state')).toBe('error');
+});
+
+/**
+ * m-12 — with no image supplied the component drew `<img src="">`: a broken-image
+ * icon, an `error` event, and a `(loadError)` for an image nobody gave it.
+ */
+describe('SvImageCompareComponent — images not supplied (m-12)', () => {
+  it('renders no image element and says there is nothing to compare yet', async () => {
+    const { el, errors } = await setup({ beforeSrc: '', afterSrc: '' });
+    expect(el.querySelector('img')).toBeNull();
+    expect(box(el).getAttribute('data-sv-media-state')).toBe('empty');
+    expect(box(el).getAttribute('aria-busy')).toBeNull();
+    expect(overlay(el)?.textContent?.trim()).toBe('No images to compare yet.');
+    expect(errors).toEqual([]);
+  });
+
+  it('names the one image that is missing, and still loads the other', async () => {
+    const { el, errors, fire } = await setup({ afterSrc: '' });
+    expect(el.querySelector('[data-sv-after]')).toBeNull();
+    fire('[data-sv-before]', 'load');
+    expect(box(el).getAttribute('data-sv-media-state')).toBe('empty');
+    expect(overlay(el)?.textContent?.trim()).toBe('the retouch has not been added yet, so there is nothing to compare.');
+    expect(errors).toEqual([]);
+  });
+
+  it('is not styled as an error', async () => {
+    const { el } = await setup({ beforeSrc: '', afterSrc: '' });
+    expect(overlay(el)?.querySelector('p')?.classList).not.toContain('text-danger-700');
+  });
+
+  it('keeps the slider inert until both images arrive, then works', async () => {
+    const { fixture, el, c, fire } = await setup({ beforeSrc: '', afterSrc: '' });
+    expect(handle(el).getAttribute('aria-disabled')).toBe('true');
+    fixture.componentRef.setInput('beforeSrc', '/a.png');
+    fixture.componentRef.setInput('afterSrc', '/b.png');
+    fixture.detectChanges();
+    expect(box(el).getAttribute('data-sv-media-state')).toBe('loading');
+    fire('[data-sv-before]', 'load');
+    fire('[data-sv-after]', 'load');
+    expect(c.ready()).toBe(true);
+    expect(overlay(el)).toBeNull();
   });
 });
 

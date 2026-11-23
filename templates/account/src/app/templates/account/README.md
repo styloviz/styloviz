@@ -3,8 +3,7 @@
 A standalone **profile / settings / team / billing** template — the part of an
 app every SaaS product needs and almost none should have to design from
 scratch. It is a **self-contained folder** you can copy into your own app: its
-own shell, theme, routes, and data wiring — no dependency on the
-marketing/showcase shell or on the admin/store templates.
+own shell, theme, routes, and data wiring — nothing outside its folder.
 
 Mounted at **`/templates/account`**, themed with a calm **teal / cyan** identity.
 
@@ -20,7 +19,7 @@ Mounted at **`/templates/account`**, themed with a calm **teal / cyan** identity
 check with a done flag; `profileCompleteness()` is the ticked fraction. The
 meter, the percentage and the checklist all read it, so they cannot disagree —
 a card that says "80% complete" over four ticked rows is undebuggable from the
-outside, and a test asserts the two can never drift.
+outside.
 
 **Unlimited is not a bar.** A rail is a promise there is a ceiling to run into.
 `quotaPercent()` returns `null` for an uncapped quota so the template renders

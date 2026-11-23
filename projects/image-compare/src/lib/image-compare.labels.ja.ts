@@ -31,5 +31,7 @@ export const SV_IMAGE_COMPARE_LABELS_JA: { readonly imageCompare: SvImageCompare
     positionMix: '{after} {afterPercent}%、{before} {beforePercent}%。',
     loadingImages: '比較する画像を読み込んでいます…',
     imageFailed: '{name} を読み込めなかったため、比較できません。',
+    noImages: '比較する画像はまだありません。',
+    imageMissing: '{name} がまだないため、比較できません。',
   },
 };

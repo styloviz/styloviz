@@ -21,7 +21,7 @@ import {
   type SvUnresolvedValue,
   svLocalStorage,
 } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { svNavParam, svNavRecorder, type SvNavIntent } from '@styloviz/core/nav';
 import { createCloseGuard, svRecoverFocus, type SvCloseReason } from '@styloviz/core/overlay';
@@ -47,6 +47,7 @@ import { SvIconComponent } from '@styloviz/icons/core';
 import { SV_STEPPER_LABELS } from './stepper-free.labels';
 
 import { registerStepperIcons } from './stepper.component.icons';
+import { svStepperKeyTarget } from './stepper.keys';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export type StepperOrientation = 'horizontal' | 'vertical';
@@ -731,6 +732,10 @@ export class SvStepperComponent {
 
   visibleItems = computed<StepperItem[]>(() => this.itemsForBranch(this.activeBranch()));
 
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/stepper]');
+  }
+
   /** The steps a given branch would show — `visibleItems` for any branch, not just the active one. */
   private itemsForBranch(branch: string | null): StepperItem[] {
     if (this.mode() !== 'branch') return this.items();
@@ -1152,6 +1157,14 @@ export class SvStepperComponent {
     if (item.status) return item.status;
     return svStepperPresentation(lifecycle, item.valid);
   }
+
+  /**
+   * Each step's tab stop. With hotkeys, the active step only — the arrows move
+   * between steps. Without them, every step a click would open, as in the Pro
+   * stepper, so the keyboard reaches what the mouse can (WCAG 2.1.1).
+   */
+  protected readonly stepTabIndexes = computed<readonly number[]>(() => this.normalizedSteps().map((s) =>
+    (this.enableHotkeys() ? s.index === this.clampedActiveIndex() : this.isClickable(s)) ? 0 : -1));
 
   isClickable(step: NormalizedStep): boolean {
     if (!this.interactive()) return false;
@@ -1637,31 +1650,14 @@ export class SvStepperComponent {
       return;
     }
 
-    const isVertical = this.orientation() === 'vertical';
-    // FL-J3-NV-01: a horizontal row mirrors under `dir="rtl"`, so the arrow
-    // that points at the NEXT step is ArrowLeft. Read from the host so a
-    // `dir="rtl"` ancestor (or a stylesheet `direction`) is followed.
-    const rtl = !isVertical && svIsRtl(this._host.nativeElement as HTMLElement);
-    const forwardKey = isVertical ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
-    const backKey = isVertical ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
-    let target: NormalizedStep | undefined;
-
-    if (key === forwardKey) {
-      target = list[Math.min(list.length - 1, step.index + 1)];
-    }
-
-    if (key === backKey) {
-      target = list[Math.max(0, step.index - 1)];
-    }
-
-    if (key === 'Home') target = list[0];
-    if (key === 'End') target = list[list.length - 1];
-
-    if (target) {
-      event.preventDefault();
-      this.onSelect(target);
-      this.focusStep(target.item.id);
-    }
+    const vertical = this.orientation() === 'vertical';
+    // Read from the host, so a `dir="rtl"` ancestor (or a stylesheet `direction`) is followed.
+    const rtl = !vertical && svIsRtl(this._host.nativeElement as HTMLElement);
+    const at = svStepperKeyTarget(key, step.index, list.length, { vertical, rtl });
+    if (at === null) return;
+    event.preventDefault();
+    this.onSelect(list[at]);
+    this.focusStep(list[at].item.id);
   }
 
   // ── Card and progress-bar (`SR-37`) ───────────────────────────────────────
@@ -1672,7 +1668,7 @@ export class SvStepperComponent {
       step,
       current: step.index === this.clampedActiveIndex(),
       clickable: this.isClickable(step),
-      tabIndex: step.index === this.clampedActiveIndex() ? 0 : -1,
+      tabIndex: this.stepTabIndexes()[step.index],
       indicator: this.indicatorClass(step),
       label: this.labelClass(step),
       description: this.descriptionClass(step),

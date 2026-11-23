@@ -524,6 +524,32 @@ describe('SvDataTableComponent — toolbar', () => {
     const { el } = await setup();
     expect(el.querySelector('h3')).toBeNull();
     expect(el.querySelector('input[aria-label="Search table"]')).toBeNull();
+    expect(el.querySelector('[data-sv-table-toolbar]')).toBeNull();
+  });
+
+  /**
+   * m-20: the strip is derived from "has content", and that test counted the
+   * title and the search box but not the controls, so `[exportable]="true"`
+   * alone rendered no Export control (nor did a lone density or Columns toggle).
+   */
+  it.each([
+    ['exportable', { exportable: true }],
+    ['showDensityToggle', { showDensityToggle: true }],
+    ['showColumnToggle', { showColumnToggle: true }],
+  ] as const)('appears for %s alone', async (_name, inputs) => {
+    const { el } = await setup(inputs);
+    expect(el.querySelector('[data-sv-table-toolbar]')).toBeTruthy();
+  });
+
+  it('shows the Export control for exportable alone', async () => {
+    const { el } = await setup({ exportable: true });
+    const buttons = [...el.querySelectorAll('[data-sv-table-toolbar] button')].map((b) => b.textContent?.trim());
+    expect(buttons).toContain('Export');
+  });
+
+  it('stays away for a forced-off toolbar even with controls bound', async () => {
+    const { el } = await setup({ exportable: true, showDensityToggle: true, showToolbar: false });
+    expect(el.querySelector('[data-sv-table-toolbar]')).toBeNull();
   });
 
   it('can be forced on as an empty spacer strip', async () => {

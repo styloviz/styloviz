@@ -17,6 +17,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { prefersReducedMotion } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svElementSize } from '@styloviz/core/layout';
 import { svRecoverFocus } from '@styloviz/core/overlay';
 
@@ -176,6 +177,7 @@ export class SvExpandComponent implements OnChanges, OnDestroy {
   private readonly doc = inject(DOCUMENT);
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/expand]');
     effect(() => {
       if (this.expanded()) {
         this.hasBeenOpened.set(true);

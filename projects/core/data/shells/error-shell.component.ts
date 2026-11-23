@@ -7,6 +7,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_CORE_LABELS } from '@styloviz/core/i18n';
 import { isRetryable } from '../errors';
@@ -121,6 +122,10 @@ export class SvErrorShellComponent {
   });
 
   protected readonly canRetry = computed(() => this.retryable() && isRetryable(this.normalized()));
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/core/data]');
+  }
 
   /**
    * Move focus to the retry button.

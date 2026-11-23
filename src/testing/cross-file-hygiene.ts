@@ -1,3 +1,8 @@
+import { svResetWarnOnce } from '@styloviz/core/dev';
+import { svResetBodyScrollLock } from '@styloviz/core/overlay';
+import { svResetIconWarnings } from '@styloviz/icons/core';
+import { svResetStyleCheck } from '../../projects/core/dev/style-check';
+
 /**
  * Give every spec file the environment the first one got.
  *
@@ -117,8 +122,13 @@ const OWNERS: readonly (readonly [owner: () => object, keys: readonly string[]])
 
 interface Snapshot {
   readonly href: string;
-  /** Own property descriptors as the first file found them; `undefined` = absent. */
-  readonly props: readonly { owner: object; key: string; descriptor: PropertyDescriptor | undefined }[];
+  /**
+   * Own property descriptors as the first file found them; `undefined` = absent. For an accessor,
+   * `value` is what its getter returned then: Vitest exposes the jsdom window's globals as
+   * getter/setter pairs, so `window.matchMedia = stub` goes through the setter and leaves the
+   * descriptor as it was — only the value tells that the global changed.
+   */
+  readonly props: readonly { owner: object; key: string; descriptor: PropertyDescriptor | undefined; value: unknown }[];
   readonly htmlAttrs: readonly (readonly [string, string])[];
   readonly bodyAttrs: readonly (readonly [string, string])[];
 }
@@ -132,10 +142,13 @@ export function recordPristineEnvironment(): Snapshot {
   const store = globalThis as unknown as Record<symbol, Snapshot | undefined>;
   const existing = store[KEY];
   if (existing) return existing;
-  const props: { owner: object; key: string; descriptor: PropertyDescriptor | undefined }[] = [];
+  const props: { owner: object; key: string; descriptor: PropertyDescriptor | undefined; value: unknown }[] = [];
   for (const [ownerOf, keys] of OWNERS) {
     const owner = ownerOf();
-    for (const key of keys) props.push({ owner, key, descriptor: Object.getOwnPropertyDescriptor(owner, key) });
+    for (const key of keys) {
+      const descriptor = Object.getOwnPropertyDescriptor(owner, key);
+      props.push({ owner, key, descriptor, value: descriptor?.get && descriptor.set ? descriptor.get.call(owner) : undefined });
+    }
   }
   const snapshot: Snapshot = { href: window.location.href, props, htmlAttrs: attrs(document.documentElement), bodyAttrs: attrs(document.body) };
   store[KEY] = snapshot;
@@ -151,7 +164,7 @@ function restoreAttrs(el: Element, pristine: readonly (readonly [string, string]
 
 /** Put the environment back the way {@link recordPristineEnvironment} found it. */
 export function restorePristineEnvironment(snapshot: Snapshot): void {
-  for (const { owner, key, descriptor } of snapshot.props) {
+  for (const { owner, key, descriptor, value } of snapshot.props) {
     const now = Object.getOwnPropertyDescriptor(owner, key);
     if (descriptor) {
       if (!sameDescriptor(now, descriptor)) {
@@ -159,6 +172,14 @@ export function restorePristineEnvironment(snapshot: Snapshot): void {
           Object.defineProperty(owner, key, descriptor);
         } catch {
           // A non-configurable property a spec could not have replaced either.
+        }
+      }
+      // An accessor keeps its descriptor when a spec assigns through it; put the value back.
+      if (descriptor.get && descriptor.set && descriptor.get.call(owner) !== value) {
+        try {
+          descriptor.set.call(owner, value);
+        } catch {
+          /* a setter that refuses the old value cannot have taken a new one either */
         }
       }
     } else if (now) {
@@ -187,9 +208,27 @@ function sameDescriptor(a: PropertyDescriptor | undefined, b: PropertyDescriptor
 }
 
 /**
+ * The kit's own page-wide development state, which lives in MODULES.
+ *
+ * ★ The files a worker runs share one copy of every module as well as one
+ *   jsdom. The kit reports each development warning once per page and keeps
+ *   what it has reported in module-level sets, so a spec asserting "this
+ *   warns" found the warning already used up by an earlier file — and passed
+ *   or failed by the order the files ran in. The 2.1.0 gate failed that way
+ *   three times. Each file starts with those sets empty now.
+ */
+function resetKitDevState(): void {
+  svResetWarnOnce();
+  svResetStyleCheck();
+  svResetIconWarnings();
+  svResetBodyScrollLock(document);
+}
+
+/**
  * Wire it into the setup file: record before the first spec, restore after
  * every file. Vitest's own state — fake timers, stubbed globals and envs,
- * `vi.spyOn` spies — is put back too, since it lives in the same shared world.
+ * `vi.spyOn` spies — is put back too, since it lives in the same shared world,
+ * and so is the kit's module-level development state.
  */
 export function installCrossFileHygiene(): void {
   const snapshot = recordPristineEnvironment();
@@ -199,5 +238,6 @@ export function installCrossFileHygiene(): void {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     restorePristineEnvironment(snapshot);
+    resetKitDevState();
   });
 }

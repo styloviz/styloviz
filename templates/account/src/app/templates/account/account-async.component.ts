@@ -9,9 +9,8 @@ import {
 /**
  * `<sv-account-async>` — this template's page-level loading and failure frame.
  *
- * Same pattern as the admin template's `<sv-admin-async>` (each template stays
- * copy-paste portable on its own, so this is a small, deliberate duplication
- * rather than a shared import). Content renders only in the resolved branch —
+ * The template keeps its own copy so it stays copy-paste portable on its own.
+ * Content renders only in the resolved branch —
  * a form pre-filled from an empty record invites the user to save blanks over
  * a record that loaded fine a second later.
  */

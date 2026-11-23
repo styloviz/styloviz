@@ -22,6 +22,7 @@ import {
   svUniqueId,
   SvRevealFocusDirective,
 } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { svElementSize } from '@styloviz/core/layout';
 import { SV_SCROLL_AREA_LABELS } from './scroll-area.labels';
@@ -339,6 +340,7 @@ export class SvScrollAreaComponent {
   );
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/scroll-area]');
     this.destroyRef.onDestroy(() => {
       if (this.scrollTimer !== null) clearTimeout(this.scrollTimer);
       if (this.snapTimer !== null) clearTimeout(this.snapTimer);

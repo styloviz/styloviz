@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ApplicationRef,
   ChangeDetectionStrategy,
   Component,
@@ -32,7 +33,7 @@ import {
   type SvSelectSource,
   SvStaleDirective,
 } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { svMergeSelectFeatures, SV_SELECT_FEATURE } from '@styloviz/core/forms';
 import { svTextMatches, injectSvLabels, svFormatLabel, svLocale, SvLabelPipe } from '@styloviz/core/i18n';
@@ -188,11 +189,11 @@ export class SvSelectDropdownComponent implements ControlValueAccessor, OnDestro
   /** Visual variant. @default 'default' */
   variant      = input<SelectVariant>('default');
   /** Allow selecting multiple options. @default false */
-  multiple     = input(false);
+  multiple     = input(false, { transform: booleanAttribute });
   /** Show a clear (×) control. @default false */
   clearable    = input(false);
   /** Disable the field. @default false */
-  disabled     = input(false);
+  disabled     = input(false, { transform: booleanAttribute });
   /**
    * The host is still resolving the *selected* value — fetching the entity a
    * saved id points at, say. The trigger shows a spinner, reports
@@ -205,7 +206,7 @@ export class SvSelectDropdownComponent implements ControlValueAccessor, OnDestro
   loading      = input(false);
 
   /** Mark the field as required. @default false */
-  required     = input(false);
+  required     = input(false, { transform: booleanAttribute });
   /** Show an "optional" tag next to the label. @default false */
   optionalTag  = input(false);
   /** Max selectable options in multiple mode (0 = unlimited). @default 0 */
@@ -430,6 +431,7 @@ export class SvSelectDropdownComponent implements ControlValueAccessor, OnDestro
   private _scrollGuard!: SvAnchorScrollGuard;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/select-dropdown]');
     effect(() => {
       const term = this.debouncedSearch.value().trim();
       if (term === this.lastSearch) return;

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { provideSvIcons } from '@styloviz/icons/core';
 import { SvButtonComponent } from './button.component';
 
 describe('SvButtonComponent', () => {
@@ -94,5 +95,39 @@ describe('SvButtonComponent', () => {
 
     await rerender({ inputs: { label: 'Filter', pressed: false } });
     expect(button()?.getAttribute('aria-pressed')).toBe('false');
+  });
+});
+
+/*
+ * A Pro app writes `<sv-button icon="folder-plus" />`. The button is a free
+ * component and draws `icon` with the free `<sv-icon>`, which once read the
+ * free set only: the glyph was registered and the button still drew none. Five
+ * Pro templates shipped about twenty such buttons.
+ */
+describe('SvButtonComponent — a Pro glyph as the icon', () => {
+  // What `folderPlusProIcon` from `@styloviz-pro/icons` is, without importing a Pro package here.
+  const folderPlusPro = { name: 'folder-plus', nodes: [{ tag: 'circle' as const, cx: 12, cy: 12, r: 4 }], pro: true };
+  const glyphs = (root: Element) => [...root.querySelectorAll('button svg circle, button svg path, button svg line')];
+
+  it('draws a Pro glyph the app registered, as the leading icon', async () => {
+    const { container } = await render(SvButtonComponent, {
+      inputs: { label: 'New folder', icon: 'folder-plus' },
+      providers: [provideSvIcons([folderPlusPro])],
+    });
+    expect(glyphs(container).map((n) => n.tagName.toLowerCase())).toEqual(['circle']);
+    expect(screen.getByRole('button', { name: 'New folder' })).toBeTruthy();
+  });
+
+  it('draws it as the trailing icon too', async () => {
+    const { container } = await render(SvButtonComponent, {
+      inputs: { label: 'Move', trailingIcon: 'folder-plus' },
+      providers: [provideSvIcons([folderPlusPro])],
+    });
+    expect(glyphs(container).map((n) => n.tagName.toLowerCase())).toEqual(['circle']);
+  });
+
+  it('draws no icon while the glyph is not registered', async () => {
+    const { container } = await render(SvButtonComponent, { inputs: { label: 'New folder', icon: 'folder-plus' } });
+    expect(container.querySelector('button svg')).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import {
   computed,
   input,
 } from '@angular/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_COMMERCE_LABELS } from '@styloviz/commerce/labels';
 import { NgClass } from '@angular/common';
@@ -282,6 +283,10 @@ export class SvPriceComponent {
       return null;
     }
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/commerce/price]');
+  }
 
   /** One figure with the currency named, or '' when names are not spoken. */
   private spoken(value: number): string {

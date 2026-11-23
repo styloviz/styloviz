@@ -32,7 +32,7 @@ async function mount(inputs: Record<string, unknown>) {
 }
 
 async function openPanel(host: HTMLElement): Promise<ParentNode> {
-  await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label="Open notifications"]')!);
+  await userEvent.click(host.querySelector<HTMLButtonElement>('[aria-label^="Open notifications"]')!);
   // Wait for the panel's CONTENT, not just the portal host: a host can mount
   // before the view inside it has rendered.
   await until(() => document.querySelector('[data-nc-portal] input[type="search"]') !== null, {

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 
 /**
  * SvFooterComponent — the thin bar at the foot of the app shell.
@@ -16,4 +17,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   templateUrl: './footer.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SvFooterComponent {}
+export class SvFooterComponent {
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/footer]');
+  }
+}

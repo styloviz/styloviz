@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { svRequestKey, toSvDataError, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { svFirstFocusableWithin, svIsFocusable, svRecoverFocus } from '@styloviz/core/overlay';
 import { SV_COMMERCE_LABELS } from '@styloviz/commerce/labels';
@@ -290,6 +291,7 @@ export class SvFileDisplayComponent {
   private removalNeighbours: RemovalNeighbours | null = null;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/commerce/file-display]');
     inject(DestroyRef).onDestroy(() => {
       const neighbours = this.removalNeighbours;
       if (!neighbours) return;

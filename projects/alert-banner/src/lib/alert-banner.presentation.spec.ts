@@ -11,6 +11,7 @@ import {
 } from './alert-banner.component';
 import { provideSvIcons } from '@styloviz/icons';
 import { bellIcon } from '@styloviz/icons/glyph/bell';
+import { paintString } from '../../../../src/testing/tone';
 
 /** Glyph names this spec hands the component as data — a host registers those (FL-B4). */
 const HOST_ICONS = provideSvIcons([bellIcon]);
@@ -128,8 +129,8 @@ describe('SvAlertBannerComponent — the shell', () => {
     // Compared on the colour classes only: `announcement` is edge-anchored so
     // it correctly picks up no `rounded-xl`, which `soft` does.
     const announcement = await setup({ alertStyle: 'announcement', variant: 'danger' });
-    expect(announcement.componentInstance.shellClasses()).toContain('bg-info-50');
-    expect(announcement.componentInstance.shellClasses()).toContain('text-info-900');
+    expect(paintString(announcement.componentInstance.shellClasses())).toContain('bg-info-50');
+    expect(paintString(announcement.componentInstance.shellClasses())).toContain('text-info-900');
     expect(announcement.componentInstance.shellClasses()).not.toContain('rounded-xl');
   });
 

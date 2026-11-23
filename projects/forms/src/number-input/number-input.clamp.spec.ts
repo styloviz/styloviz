@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { render } from '@testing-library/angular';
 import { SvNumberInputComponent } from './number-input.component';
+import { paintClasses } from '../../../../src/testing/tone';
 
 /**
  * `FI-15-I1` / `FI-15-M2` re-verified (2026-09-26): the deferred clamp is only
@@ -34,7 +35,7 @@ describe('SvNumberInputComponent — a transient out-of-range value is rendered 
     type(input, '500');
     fixture.detectChanges();
     expect(input.getAttribute('aria-invalid')).toBe('true');
-    expect(host.querySelector('.border-danger-400')).not.toBeNull();
+    expect([...host.querySelectorAll('*')].some((e) => paintClasses(e).includes('border-danger-400'))).toBe(true);
 
     input.dispatchEvent(new Event('blur'));
     fixture.detectChanges();

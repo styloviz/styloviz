@@ -43,6 +43,8 @@ export const SV_FORMS_LABELS_TR: { readonly forms: SvFormsLabels } = {
     cannotJumpToField: '(bu alana gidilemedi)',
     emptyValue: 'Boş',
     fieldRequired: 'Bu alan boş bırakılamaz',
+    inplaceEdit: 'Düzenle',
+    inplaceEditField: '{field} alanını düzenle',
     conflictYours: 'Sizinki',
     conflictKeepMine: 'Benimkini koru',
     conflictTheirs: 'Onlarınki',

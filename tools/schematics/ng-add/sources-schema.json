@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "StylovizNgAddSources",
+  "title": "Styloviz ng add — sources step",
+  "type": "object",
+  "properties": {
+    "project": { "type": "string", "description": "The application ng add set up." }
+  }
+}

@@ -27,6 +27,7 @@ import type {
 } from './code-block.types';
 import { inferLanguage, revealBidi, stripAnsi, tokenize } from './code-highlighter';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svLocale, injectSvLabels, SvLabelPipe, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_CODE_BLOCK_LABELS } from './code-block.labels';
 
@@ -301,6 +302,10 @@ export class SvCodeBlockComponent implements OnDestroy {
 
   /** How many lines the cap is holding back. `0` when everything is rendered. */
   protected readonly hiddenLineCount = computed(() => this.allLines().length - this.lines().length);
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/code-block]');
+  }
 
   protected showAllLines(): void {
     this.expanded.set(true);

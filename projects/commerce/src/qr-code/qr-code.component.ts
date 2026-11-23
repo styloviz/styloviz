@@ -14,6 +14,7 @@ import {
   svQrScannability,
   type SvQrWarning,
 } from './qr-scannability';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_COMMERCE_LABELS } from '@styloviz/commerce/labels';
 
@@ -190,6 +191,7 @@ export class SvQrCodeComponent implements AfterViewInit {
   // ── Lifecycle ─────────────────────────────────────────────────────────────
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/commerce/qr-code]');
     // Re-render whenever any input changes
     effect(() => {
       // Read all relevant signals to subscribe

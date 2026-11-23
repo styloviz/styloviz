@@ -20,7 +20,7 @@ import {
 import { isPlatformBrowser, NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { type SvUnresolvedValue } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { svElementSize } from '@styloviz/core/layout';
 import { svNavParam, type SvNavWriteMode, svIsModifiedClick, svFragmentHref } from '@styloviz/core/nav';
@@ -622,6 +622,7 @@ export class SvAnchorComponent {
   }
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/anchor]');
     // Resolve `items` to live DOM elements only after Angular has painted —
     // `document.getElementById` on a section that hasn't rendered yet (a
     // route just navigated, an `@defer` block still loading) would silently

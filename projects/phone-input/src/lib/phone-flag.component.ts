@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import type { PhoneCountryCode } from './phone-countries';
 
 /**
@@ -20,4 +21,8 @@ import type { PhoneCountryCode } from './phone-countries';
 export class SvPhoneFlagComponent {
   /** ISO 3166-1 alpha-2 country code. Unrecognized values render a neutral placeholder. */
   code = input<PhoneCountryCode | string>('US');
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/phone-input]');
+  }
 }

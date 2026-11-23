@@ -22,7 +22,7 @@ import {
   svRovingTarget,
 } from '@styloviz/core/a11y';
 import { resolveItemKey, warnOnDuplicateItemKeys, type SvItemKey } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_LINK_ADAPTER, svIsModifiedClick, type SvLinkTarget } from '@styloviz/core/nav';
 import { svIsSafeUrl } from '@styloviz/core/security';
@@ -444,6 +444,7 @@ export class SvDockComponent {
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/dock]');
     const destroyRef = inject(DestroyRef);
     const stop = onReducedMotionChange((reduced) => this.reducedMotion.set(reduced));
     destroyRef.onDestroy(stop);

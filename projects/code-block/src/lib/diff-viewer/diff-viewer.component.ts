@@ -9,6 +9,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { SvChevronsUpDownIcon } from '@styloviz/icons/glyph/chevrons-up-down';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_CODE_BLOCK_LABELS } from '../code-block.labels';
 import {
@@ -289,6 +290,10 @@ export class SvDiffViewerComponent {
       max: this.maxLines(),
     });
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/code-block]');
+  }
 
   // ── Actions ─────────────────────────────────────────────────────────────────
 

@@ -12,6 +12,7 @@ export const SV_TAG_INPUT_LABELS_JA: { readonly tagInput: SvTagInputLabels } = {
     placeholder: 'タグを追加…',
     dismiss: '閉じる',
     noResults: '結果が見つかりません',
+    options: 'オプション',
     pasteListAdded: '{count, plural, other {{n} 個のタグを追加しました}}',
     pasteListOverLimit: '{n} 件が上限超過',
     pasteListDuplicate: '{n} 件はすでにリストにあります',

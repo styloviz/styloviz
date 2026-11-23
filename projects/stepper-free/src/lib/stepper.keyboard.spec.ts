@@ -9,11 +9,9 @@ import type { StepperItem } from './stepper.component';
  * ============================================================================
  *
  * The handler itself is shared with the Pro twin, so the arrow/digit tests
- * mirror `projects/stepper/src/lib/stepper.keyboard.spec.ts`. The TAB-ORDER
- * half does not: the free template roves unconditionally
- * (`step.index === clampedActiveIndex() ? 0 : -1`) where Pro asks
- * `stepTabIndex()`. That difference is asserted at the bottom of this file,
- * because it is the whole reason the two templates are not identical.
+ * mirror `projects/stepper/src/lib/stepper.keyboard.spec.ts`, and so does
+ * the tab order: the active step only with hotkeys on, every clickable step
+ * with them off.
  */
 
 const STEPS: StepperItem[] = [
@@ -175,27 +173,21 @@ describe('SvStepperComponent — focus and tab order', () => {
   });
 
   /**
-   * ★ The tier difference, asserted rather than assumed. The free template
-   * roves unconditionally, so with hotkeys OFF — the default — there are no
-   * arrow keys to move between steps and yet only the active step is in the
-   * tab sequence. The Pro twin's `stepTabIndex()` returns 0 for every
-   * clickable step in that case; see its `stepper.keyboard.spec.ts`.
-   *
-   * Pinned deliberately: this is the free tier's documented ceiling, and it is
-   * the behaviour a Pro upgrade changes.
+   * ★ Found in the live-user test: with hotkeys off — the default — the free
+   * stepper rove its tab stop anyway, so only the active step could be reached
+   * while a mouse could click every other one (WCAG 2.1.1). Without hotkeys
+   * there are no arrows to move between steps, so every step a click would
+   * open is a tab stop, as in the Pro twin.
    */
-  it('roves the tab stop even with hotkeys off, and has no stepTabIndex helper', async () => {
+  it('puts every clickable step in the tab order with hotkeys off', async () => {
     const f = await setup({ enableHotkeys: false, activeIndex: 1 });
     const tabs = [...(f.nativeElement as HTMLElement).querySelectorAll('button')]
       .map((b) => b.getAttribute('tabindex'));
 
-    expect(tabs).toEqual(['-1', '0', '-1']);
-    expect((f.componentInstance as unknown as Record<string, unknown>)['stepTabIndex'])
-      .toBeUndefined();
+    expect(tabs).toEqual(['0', '0', '0']);
   });
 
-  /** A disabled step is not clickable, but the roving rule still owns tabindex. */
-  it('keeps the roving rule even when a step is disabled', async () => {
+  it('leaves a step that cannot be opened out of the tab order', async () => {
     const items: StepperItem[] = [
       { id: 'a', label: 'Account' },
       { id: 'b', label: 'Billing', status: 'disabled' },
@@ -204,7 +196,14 @@ describe('SvStepperComponent — focus and tab order', () => {
     const f = await setup({ items, enableHotkeys: false, activeIndex: 0 });
     const tabs = [...(f.nativeElement as HTMLElement).querySelectorAll('button')]
       .map((b) => b.getAttribute('tabindex'));
-    expect(tabs).toEqual(['0', '-1', '-1']);
+    expect(tabs).toEqual(['0', '-1', '0']);
+  });
+
+  it('has no tab stop on a read-only tracker', async () => {
+    const f = await setup({ enableHotkeys: false, interactive: false, activeIndex: 1 });
+    const tabs = [...(f.nativeElement as HTMLElement).querySelectorAll('button')]
+      .map((b) => b.getAttribute('tabindex'));
+    expect(tabs.every((t) => t === '-1')).toBe(true);
   });
 });
 

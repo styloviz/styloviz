@@ -6,6 +6,13 @@ import { svSelectSource, type SvSelectSource } from '@styloviz/core/data';
 import { svResetWarnOnce } from '@styloviz/core/dev';
 import { SvSelectDropdownComponent, type SelectOption } from './select-dropdown.component';
 import { SvSelectSearchDirective } from './select-search.directive';
+import { listboxOwnershipViolations } from '@testing/aria-ownership';
+
+/** m-34: whatever state the panel is in, each listbox holds only options. */
+const expectCleanListboxes = (): void => {
+  const boxes = [...document.querySelectorAll('[role="listbox"]')];
+  expect(boxes.flatMap((b) => listboxOwnershipViolations(b))).toEqual([]);
+};
 
 /**
  * `FI-23-M1`, Major N — the composed shape, free twin.
@@ -106,6 +113,7 @@ describe('svSelectSearch', () => {
 
     expect(searchBox()?.placeholder).toBe('Find fruit');
     expect(portal()?.querySelector('[data-sv-state="empty"]')?.textContent).toContain('Nothing ripe');
+    expectCleanListboxes();
   });
 
   it('emits searchChange on the directive', async () => {
@@ -138,6 +146,7 @@ describe('svSelectSearch', () => {
 
     expect(seen).toEqual([]);
     expect(portal()?.querySelector('[data-sv-state="min-chars"]')?.textContent).toContain('Type 3 characters');
+    expectCleanListboxes();
   });
 
   it('shows options as given with serverSide', async () => {
@@ -276,6 +285,7 @@ describe('[source]', () => {
     select.onLoadMore();
     sync(fixture);
     expect(portal()?.querySelector('[data-sv-state="loading-more"]')).not.toBeNull();
+    expectCleanListboxes();
     release();
     await until(() => select.effectiveOptions().length === 4, { label: 'page two' });
     sync(fixture);
@@ -295,6 +305,7 @@ describe('[source]', () => {
     await until(() => select.panelError() !== null, { label: 'the load failed' });
     sync(fixture);
     expect(portal()?.querySelector('[data-sv-state="error"]')).not.toBeNull();
+    expectCleanListboxes();
 
     select.onRetry();
     await until(() => select.effectiveOptions().length === 3, { label: 'the retry landed' });
@@ -312,5 +323,26 @@ describe('[source]', () => {
     src.set(makeSource(() => FRUIT, { minChars: 3 }));
     sync(fixture);
     expect(select.resolvedMinChars()).toBe(3);
+  });
+});
+
+describe('a grouped list (m-34)', () => {
+  /**
+   * Each group's heading is shown, but the group takes its name from
+   * aria-label — so the heading must not also sit in the listbox as loose text.
+   */
+  it('names each group without putting its heading in the listbox', async () => {
+    const { fixture, select } = await mount(
+      `<sv-select-dropdown [groups]="groups" />`,
+      { groups: [
+        { label: 'Fruit', options: [{ value: 'apple', label: 'Apple' }] },
+        { label: 'Veg', options: [{ value: 'leek', label: 'Leek' }] },
+      ] },
+    );
+    select.openDropdown();
+    sync(fixture);
+    const listbox = portal()!.querySelector('[role="listbox"]')!;
+    expect([...listbox.querySelectorAll('[role="group"]')].map((g) => g.getAttribute('aria-label'))).toEqual(['Fruit', 'Veg']);
+    expectCleanListboxes();
   });
 });

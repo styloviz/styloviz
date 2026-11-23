@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, Directive, computed, contentChild, input, output } from '@angular/core';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_LAYOUT_LABELS } from '@styloviz/layout/labels';
 import { SvToolbarComponent, type ToolbarAction } from '@styloviz/layout/toolbar';
@@ -100,4 +101,8 @@ export class SvPageHeaderComponent {
    * tabs slot is in use — and so is the page's one header landmark.
    */
   readonly composed = computed(() => !!(this.breadcrumbSlot() || this.backSlot() || this.tabsSlot()));
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/page-header]');
+  }
 }

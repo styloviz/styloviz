@@ -24,7 +24,7 @@
   <!-- Title + subtitle -->
   @if (title()) {
     <div>
-      <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
+      <h3 data-sv-chart-title class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
       @if (subtitle()) {
         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ subtitle() }}</p>
       }
@@ -435,7 +435,7 @@
            [attr.aria-label]="emphasis.legendLabel"
            [attr.aria-describedby]="legendHintId">
         @for (s of series(); track s.label; let i = $index) {
-          <button type="button"
+          <button data-sv-legend-item type="button"
                   class="inline-flex min-h-6 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-500 dark:text-gray-400 dark:hover:bg-gray-800"
                   [attr.aria-pressed]="!emphasis.isHidden(s.label)"
                   [attr.tabindex]="emphasis.tabIndex(i)"
@@ -447,7 +447,7 @@
                   (mouseenter)="emphasis.emphasize(s.label)"
                   (mouseleave)="emphasis.emphasize(null)">
             @if (s.dashArray) {
-              <svg width="20" height="10" class="shrink-0" aria-hidden="true">
+              <svg data-sv-legend-swatch width="20" height="10" class="shrink-0" aria-hidden="true">
                 <line x1="0" y1="5" x2="20" y2="5"
                   [attr.stroke]="seriesColors()[i]"
                   stroke-width="2"
@@ -456,7 +456,7 @@
                 />
               </svg>
             } @else {
-              <span aria-hidden="true"
+              <span data-sv-legend-swatch aria-hidden="true"
                     class="inline-block h-0.5 w-5 shrink-0 rounded-full"
                     [style.background-color]="seriesColors()[i]"
                     [style.opacity]="emphasis.isHidden(s.label) ? 0.35 : 1"></span>
@@ -469,10 +469,10 @@
     } @else {
       <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 justify-center mt-1">
         @for (s of series(); track s.label; let i = $index) {
-          <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+          <span data-sv-legend-item class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
             @if (s.dashArray) {
               <!-- Dashed swatch -->
-              <svg width="20" height="10" class="shrink-0" aria-hidden="true">
+              <svg data-sv-legend-swatch width="20" height="10" class="shrink-0" aria-hidden="true">
                 <line x1="0" y1="5" x2="20" y2="5"
                   [attr.stroke]="seriesColors()[i]"
                   stroke-width="2"
@@ -480,7 +480,7 @@
                 />
               </svg>
             } @else {
-              <span
+              <span data-sv-legend-swatch
                 class="inline-block h-0.5 w-5 shrink-0 rounded-full"
                 [style.background-color]="seriesColors()[i]"
               ></span>
@@ -496,16 +496,16 @@
   @if (showLegend() && hasZones() && uniqueZoneLabels().length) {
     <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 justify-center mt-1">
       @for (z of uniqueZoneLabels(); track z.label) {
-        <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+        <span data-sv-legend-item class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
           @if (z.dashArray) {
-            <svg width="20" height="10" class="shrink-0" aria-hidden="true">
+            <svg data-sv-legend-swatch width="20" height="10" class="shrink-0" aria-hidden="true">
               <line x1="0" y1="5" x2="20" y2="5"
                 [attr.stroke]="z.color" stroke-width="2"
                 [attr.stroke-dasharray]="z.dashArray"
               />
             </svg>
           } @else {
-            <span
+            <span data-sv-legend-swatch
               class="inline-block h-1 w-5 shrink-0 rounded-full"
               [style.background-color]="z.color"
             ></span>

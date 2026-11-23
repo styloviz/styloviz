@@ -15,7 +15,7 @@ import {
 import { NgClass } from '@angular/common';
 import { SvLiveAnnouncer, svUniqueId } from '@styloviz/core/a11y';
 import { createAsyncAction, type SvDataError, type SvRequest, type SvUnresolvedValue } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale, SvLabelPipe } from '@styloviz/core/i18n';
 import { svNavParam, svNavRecorder, type SvNavIntent } from '@styloviz/core/nav';
 import { svRecoverFocus } from '@styloviz/core/overlay';
@@ -625,6 +625,10 @@ export class SvPaginationComponent implements OnDestroy {
     md: 'text-sm',
     lg: 'text-sm',
   })[this.size()]);
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/pagination]');
+  }
 
   // ── Page button class helper ───────────────────────────────────────────────
 

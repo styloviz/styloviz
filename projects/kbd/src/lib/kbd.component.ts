@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { NgClass } from '@angular/common';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { svKbdChord, svKbdPlatform, svKbdSequence, svKbdSpoken, svKbdSpokenSequence, type SvKbdKey, type SvKbdPlatform } from './kbd.keys';
 import { SV_KBD_LABELS } from './kbd.labels';
@@ -159,4 +160,8 @@ export class SvKbdComponent {
 
     return `${base} ${sized} ${variantClass[this.variant()]} ${this.customClass()}`.trim();
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/kbd]');
+  }
 }

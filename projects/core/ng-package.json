@@ -5,6 +5,7 @@
   },
   "dest": "../../dist/@styloviz/core",
   "assets": [
-    "styles/**/*.css"
+    "styles/**/*.css",
+    "styles/parts/parts.json"
   ]
 }

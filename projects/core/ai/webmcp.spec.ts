@@ -1,6 +1,7 @@
 import { Component, forwardRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { quietFor, until } from '@testing/async';
 import { SvWebMcpDirective } from './webmcp';
 import { svCheckWebMcpArgs, svRegisterWebMcpTools } from './webmcp.register';
 import { SV_WEBMCP_SOURCE, svIsWebMcpName, type SvWebMcpSchema, type SvWebMcpTool, type SvWebMcpToolSource } from './webmcp.source';
@@ -170,11 +171,14 @@ describe('SvWebMcpDirective', () => {
     TestBed.resetTestingModule();
     const fixture = TestBed.createComponent(HostComponent);
     await settle(fixture);
+    // The registration code arrives by a dynamic import: wait for the state, not for a count of ticks.
+    await until(() => ctx.tools.size === 2, { label: 'both tools registered' });
     expect([...ctx.tools.keys()].sort()).toEqual(['orders_describe', 'orders_sort']);
     expect((fixture.nativeElement as HTMLElement).querySelector('[data-sv-webmcp="orders"]')).not.toBeNull();
 
     fixture.componentInstance.shown.set(false);
     await settle(fixture);
+    await until(() => ctx.tools.size === 0, { label: 'the tools dropped with the widget' });
     expect(ctx.tools.size).toBe(0);
   });
 
@@ -182,9 +186,11 @@ describe('SvWebMcpDirective', () => {
     TestBed.resetTestingModule();
     const fixture = TestBed.createComponent(HostComponent);
     await settle(fixture);
+    await until(() => ctx.tools.size === 2, { label: 'the first registration' });
     fixture.componentInstance.prefix.set('invoices');
     fixture.componentInstance.readOnly.set(true);
     await settle(fixture);
+    await until(() => ctx.tools.has('invoices_describe') && ctx.tools.size === 1, { label: 're-registered, read-only' });
     expect([...ctx.tools.keys()]).toEqual(['invoices_describe']);
   });
 
@@ -194,6 +200,8 @@ describe('SvWebMcpDirective', () => {
     TestBed.resetTestingModule();
     const fixture = TestBed.createComponent(HostComponent);
     await settle(fixture);
+    // A negative: give a dynamic import time to land before saying it never did.
+    await quietFor();
     expect(FakeWidgetComponent.loads).toBe(0);
   });
 

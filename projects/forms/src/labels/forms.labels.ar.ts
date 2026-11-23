@@ -43,6 +43,8 @@ export const SV_FORMS_LABELS_AR: { readonly forms: SvFormsLabels } = {
     cannotJumpToField: '(تعذّر الانتقال إلى هذا الحقل)',
     emptyValue: 'فارغ',
     fieldRequired: 'لا يمكن أن يكون هذا الحقل فارغًا',
+    inplaceEdit: 'تعديل',
+    inplaceEditField: 'تعديل {field}',
     conflictYours: 'نسختك',
     conflictKeepMine: 'الإبقاء على نسختي',
     conflictTheirs: 'نسختهم',

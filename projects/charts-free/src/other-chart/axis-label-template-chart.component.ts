@@ -9,6 +9,7 @@ import {
 import { NgClass } from '@angular/common';
 import { type SvDataSummary } from '@styloviz/core/a11y';
 import { SvChartFrameComponent, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvChartAnimDirective } from '@styloviz/core/directives';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { formatChartValue, niceMax, gridTicks, roundedTopRectPath } from '@styloviz/charts/bar-chart';
@@ -256,6 +257,10 @@ export class SvAxisLabelTemplateChartComponent {
 
   // ── Tooltip ───────────────────────────────────────────────────────────────
   readonly tooltip = signal<TooltipState>({ visible: false, x: 0, y: 0, label: '', items: [] });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/other-chart]');
+  }
 
   showTooltip(e: MouseEvent, catIdx: number, seriesLabel: string, value: number, color: string): void {
     const rect = (e.currentTarget as SVGElement).closest('svg')!.getBoundingClientRect();

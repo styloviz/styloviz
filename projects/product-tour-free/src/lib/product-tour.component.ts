@@ -29,6 +29,7 @@ import {
 } from './product-tour.progress';
 import { svIsRtl } from '@styloviz/core/a11y';
 import { svWarnRestoreRefused, svLocalStorage } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
 import {
   SvOverlayStackService,
@@ -313,6 +314,7 @@ export class SvProductTourComponent implements OnDestroy {
   // ── Constructor ────────────────────────────────────────────────────────────
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/product-tour]');
     // Attach / detach portal as `active` changes (+ focus management).
     effect(() => {
       // A tour with no steps does not open. A host that sets `active` from one
@@ -678,6 +680,15 @@ export class SvProductTourComponent implements OnDestroy {
       this.portalView?.detectChanges();
       return;
     }
+    // ★ SSR: no document, no portal. `createPortalHost` returns an
+    //   `available: false` stub on a server, and this method went on to append
+    //   to its null element — a tour active on first render failed the
+    //   prerender with "Cannot read properties of null (reading 'appendChild')"
+    //   (live-user test issue M-4, second path). Attaching on the server would
+    //   also be wrong if it worked: the card would be written into the static
+    //   <body>, outside the app root, and the browser would attach a second
+    //   one. The effect re-runs in the browser and attaches it there.
+    if (typeof document === 'undefined') return;
     this._portalContext = createPortalHost({ origin: this._el.nativeElement, label: 'product-tour' });
     const el = this._portalContext.element as HTMLDivElement;
     this.portalEl = el;

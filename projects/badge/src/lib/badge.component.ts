@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { SvLabelPipe, injectSvLabels } from '@styloviz/core/i18n';
 import { SV_BADGE_LABELS } from './badge.labels';
 
@@ -176,6 +176,7 @@ export class SvBadgeComponent {
   );
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/badge]');
     // ★ DD-03-V1: an icon-only badge cannot be given a name the component does
     //   not know — "star" is a glyph, not a meaning ("Featured"? "Favourite"?).
     //   So it is not guessed; it is reported, once per glyph.
@@ -222,9 +223,9 @@ export class SvBadgeComponent {
   private _colorClasses = computed<string>(() => {
     const map: Record<BadgeVariant, Record<BadgeStyle, string>> = {
       primary: {
-        filled:  'bg-primary-600 text-white dark:bg-primary-600',
-        soft:    'bg-primary-50 text-primary-700 ring-1 ring-primary-100 dark:bg-primary-950/60 dark:text-primary-300 dark:ring-primary-900/50',
-        outline: 'bg-transparent text-primary-700 ring-1 ring-inset ring-primary-400 dark:text-primary-400 dark:ring-primary-700',
+        filled:  'sv-tone-primary bg-tone-600 text-white dark:bg-tone-600',
+        soft:    'sv-tone-primary bg-tone-50 text-tone-700 ring-1 ring-tone-100 dark:bg-tone-950/60 dark:text-tone-300 dark:ring-tone-900/50',
+        outline: 'sv-tone-primary bg-transparent text-tone-700 ring-1 ring-inset ring-tone-400 dark:text-tone-400 dark:ring-tone-700',
       },
       secondary: {
         filled:  'bg-gray-700 text-white dark:bg-gray-500',
@@ -232,24 +233,24 @@ export class SvBadgeComponent {
         outline: 'bg-transparent text-gray-600 ring-1 ring-inset ring-gray-300 dark:text-gray-400 dark:ring-gray-600',
       },
       success: {
-        filled:  'bg-accent-700 text-white',
-        soft:    'bg-accent-50 text-accent-700 ring-1 ring-accent-100 dark:bg-accent-950/60 dark:text-accent-300 dark:ring-accent-900/50',
-        outline: 'bg-transparent text-accent-700 ring-1 ring-inset ring-accent-400 dark:text-accent-400 dark:ring-accent-700',
+        filled:  'sv-tone-accent bg-tone-700 text-white',
+        soft:    'sv-tone-accent bg-tone-50 text-tone-700 ring-1 ring-tone-100 dark:bg-tone-950/60 dark:text-tone-300 dark:ring-tone-900/50',
+        outline: 'sv-tone-accent bg-transparent text-tone-700 ring-1 ring-inset ring-tone-400 dark:text-tone-400 dark:ring-tone-700',
       },
       warning: {
-        filled:  'bg-warning-500 text-gray-900',
-        soft:    'bg-warning-50 text-warning-700 ring-1 ring-warning-100 dark:bg-warning-950/60 dark:text-warning-300 dark:ring-warning-900/50',
-        outline: 'bg-transparent text-warning-700 ring-1 ring-inset ring-warning-400 dark:text-warning-400 dark:ring-warning-700',
+        filled:  'sv-tone-warning bg-tone-500 text-gray-900',
+        soft:    'sv-tone-warning bg-tone-50 text-tone-700 ring-1 ring-tone-100 dark:bg-tone-950/60 dark:text-tone-300 dark:ring-tone-900/50',
+        outline: 'sv-tone-warning bg-transparent text-tone-700 ring-1 ring-inset ring-tone-400 dark:text-tone-400 dark:ring-tone-700',
       },
       danger: {
-        filled:  'bg-danger-600 text-white dark:bg-danger-600',
-        soft:    'bg-danger-50 text-danger-700 ring-1 ring-danger-100 dark:bg-danger-950/60 dark:text-danger-300 dark:ring-danger-900/50',
-        outline: 'bg-transparent text-danger-700 ring-1 ring-inset ring-danger-400 dark:text-danger-400 dark:ring-danger-700',
+        filled:  'sv-tone-danger bg-tone-600 text-white dark:bg-tone-600',
+        soft:    'sv-tone-danger bg-tone-50 text-tone-700 ring-1 ring-tone-100 dark:bg-tone-950/60 dark:text-tone-300 dark:ring-tone-900/50',
+        outline: 'sv-tone-danger bg-transparent text-tone-700 ring-1 ring-inset ring-tone-400 dark:text-tone-400 dark:ring-tone-700',
       },
       info: {
-        filled:  'bg-info-700 text-white',
-        soft:    'bg-info-50 text-info-700 ring-1 ring-info-100 dark:bg-info-950/60 dark:text-info-300 dark:ring-info-900/50',
-        outline: 'bg-transparent text-info-700 ring-1 ring-inset ring-info-400 dark:text-info-400 dark:ring-info-700',
+        filled:  'sv-tone-info bg-tone-700 text-white',
+        soft:    'sv-tone-info bg-tone-50 text-tone-700 ring-1 ring-tone-100 dark:bg-tone-950/60 dark:text-tone-300 dark:ring-tone-900/50',
+        outline: 'sv-tone-info bg-transparent text-tone-700 ring-1 ring-inset ring-tone-400 dark:text-tone-400 dark:ring-tone-700',
       },
       neutral: {
         filled:  'bg-gray-900 text-white dark:bg-gray-200 dark:text-gray-900',
@@ -267,12 +268,12 @@ export class SvBadgeComponent {
 
   dotColorClass = computed<string>(() => {
     const map: Record<BadgeVariant, string> = {
-      primary:   'bg-primary-500 dark:bg-primary-400',
+      primary:   'sv-tone-primary bg-tone-500 dark:bg-tone-400',
       secondary: 'bg-gray-500 dark:bg-gray-400',
-      success:   'bg-accent-500 dark:bg-accent-400',
-      warning:   'bg-warning-500 dark:bg-warning-400',
-      danger:    'bg-danger-500 dark:bg-danger-400',
-      info:      'bg-info-500 dark:bg-info-400',
+      success:   'sv-tone-accent bg-tone-500 dark:bg-tone-400',
+      warning:   'sv-tone-warning bg-tone-500 dark:bg-tone-400',
+      danger:    'sv-tone-danger bg-tone-500 dark:bg-tone-400',
+      info:      'sv-tone-info bg-tone-500 dark:bg-tone-400',
       neutral:   'bg-gray-500 dark:bg-gray-400',
       brand:     'bg-brand-500 dark:bg-brand-400',
     };
@@ -291,12 +292,12 @@ export class SvBadgeComponent {
       return 'text-white/80 hover:text-white hover:bg-white/20';
     }
     const map: Record<BadgeVariant, string> = {
-      primary:   'text-primary-500 hover:text-primary-700 hover:bg-primary-100 dark:text-primary-400 dark:hover:text-primary-200 dark:hover:bg-primary-800/40',
+      primary:   'sv-tone-primary text-tone-500 hover:text-tone-700 hover:bg-tone-100 dark:text-tone-400 dark:hover:text-tone-200 dark:hover:bg-tone-800/40',
       secondary: 'text-gray-500 hover:text-gray-600 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700',
-      success:   'text-accent-500 hover:text-accent-700 hover:bg-accent-100 dark:text-accent-400 dark:hover:text-accent-200 dark:hover:bg-accent-800/40',
-      warning:   'text-warning-500 hover:text-warning-700 hover:bg-warning-100 dark:text-warning-400 dark:hover:text-warning-200 dark:hover:bg-warning-800/40',
-      danger:    'text-danger-500 hover:text-danger-700 hover:bg-danger-100 dark:text-danger-400 dark:hover:text-danger-200 dark:hover:bg-danger-800/40',
-      info:      'text-info-500 hover:text-info-700 hover:bg-info-100 dark:text-info-400 dark:hover:text-info-200 dark:hover:bg-info-800/40',
+      success:   'sv-tone-accent text-tone-500 hover:text-tone-700 hover:bg-tone-100 dark:text-tone-400 dark:hover:text-tone-200 dark:hover:bg-tone-800/40',
+      warning:   'sv-tone-warning text-tone-500 hover:text-tone-700 hover:bg-tone-100 dark:text-tone-400 dark:hover:text-tone-200 dark:hover:bg-tone-800/40',
+      danger:    'sv-tone-danger text-tone-500 hover:text-tone-700 hover:bg-tone-100 dark:text-tone-400 dark:hover:text-tone-200 dark:hover:bg-tone-800/40',
+      info:      'sv-tone-info text-tone-500 hover:text-tone-700 hover:bg-tone-100 dark:text-tone-400 dark:hover:text-tone-200 dark:hover:bg-tone-800/40',
       neutral:   'text-gray-500 hover:text-gray-700 hover:bg-gray-200 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700',
       brand:     'text-brand-500 hover:text-brand-700 hover:bg-brand-100 dark:text-brand-400 dark:hover:text-brand-200 dark:hover:bg-brand-800/40',
     };

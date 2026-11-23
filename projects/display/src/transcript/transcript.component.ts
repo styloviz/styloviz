@@ -26,6 +26,7 @@ import {
   type SvDataError,
   type SvItemKey,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svDownloadText } from '@styloviz/core/export';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -418,6 +419,7 @@ export class SvTranscriptComponent {
   protected readonly unseen = signal(0);
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/transcript]');
     this.destroyRef.onDestroy(() => {
       if (this.copyTimer !== null) clearTimeout(this.copyTimer);
     });

@@ -9,6 +9,7 @@ import {
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SvTreeViewComponent, type TreeNode } from '@styloviz/tree-view';
 import { type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svLocale } from '@styloviz/core/i18n';
 import { SV_CODE_BLOCK_LABELS } from '../code-block.labels';
 import { svFileIconClass, svFileIconName } from './file-tree.icons-map';
@@ -165,6 +166,10 @@ export class SvFileTreeComponent {
     };
     return convert(this.nodes());
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/code-block]');
+  }
 
   // ── Template helpers ────────────────────────────────────────────────────────
 

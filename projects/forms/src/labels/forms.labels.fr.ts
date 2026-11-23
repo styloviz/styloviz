@@ -43,6 +43,8 @@ export const SV_FORMS_LABELS_FR: { readonly forms: SvFormsLabels } = {
     cannotJumpToField: '(impossible d’accéder à ce champ)',
     emptyValue: 'Vide',
     fieldRequired: 'Ce champ ne peut pas être vide',
+    inplaceEdit: 'Modifier',
+    inplaceEditField: 'Modifier {field}',
     conflictYours: 'La vôtre',
     conflictKeepMine: 'Garder la mienne',
     conflictTheirs: 'L’autre',

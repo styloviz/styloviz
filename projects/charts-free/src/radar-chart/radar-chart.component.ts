@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { type SvDataSummary, svUniqueId } from '@styloviz/core/a11y';
 import { createSeriesEmphasis, SvChartFrameComponent, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_CHARTS_LABELS } from '@styloviz/charts/labels';
 
@@ -150,6 +151,10 @@ export class SvRadarChartComponent {
   readonly r  = computed(() => this.size() * 0.38);
 
   readonly total = computed(() => this.axes().length);
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/radar-chart]');
+  }
 
   /** Resolved maximum for axis `i` (per-axis override or the global maximum). */
   axisMax(i: number): number {

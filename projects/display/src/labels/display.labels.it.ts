@@ -88,6 +88,7 @@ export const SV_DISPLAY_LABELS_IT: { readonly display: SvDisplayLabels } = {
     jsonGetterThrew: '(il getter ha generato un errore: {error})',
     jsonMoreChildren: '… altri {n} (aumenta maxChildren per mostrarli)',
     jsonRowCeiling: '… interrotto a {n} righe (aumenta maxRows per mostrarne altre)',
+    jsonEmpty: 'Nessun dato da mostrare.',
     jsonBinary: '{type} · {n} {count, plural, one {byte} other {byte}}',
     jsonOmittedNonEnumerable: '+ {n} {count, plural, one {proprietà propria non enumerabile non mostrata} other {proprietà proprie non enumerabili non mostrate}}',
     jsonOmittedSymbolKeyed: '+ {n} {count, plural, one {proprietà propria con chiave simbolo non mostrata} other {proprietà proprie con chiave simbolo non mostrate}}',

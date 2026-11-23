@@ -20,6 +20,7 @@ import {
   type SvConnectionState,
   type SvDataError,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_CHARTS_LABELS } from '@styloviz/charts/labels';
 
@@ -343,6 +344,10 @@ export class SvLiveStreamChartComponent implements OnInit, OnDestroy {
       }),
     };
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/live-chart]');
+  }
 
   // ── Coordinate helpers ─────────────────────────────────────────────────────
 

@@ -4,6 +4,8 @@
  */
 export interface SvNotificationCenterLabels {
   readonly openNotifications: string;
+  /** The bell's name while it shows an unread count. `{count}` is the badge's text ("4", "99+"), so the name contains what the bell shows. */
+  readonly openNotificationsUnread: string;
   readonly closePanel: string;
   readonly dismissNotification: string;
   /** `panelTitle`'s default. */
@@ -50,6 +52,7 @@ export interface SvNotificationCenterLabels {
 
 export const SV_NOTIFICATION_CENTER_LABELS: SvNotificationCenterLabels = {
   openNotifications: 'Open notifications',
+  openNotificationsUnread: 'Open notifications, {count} unread',
   closePanel: 'Close',
   dismissNotification: 'Dismiss notification',
   panelTitle: 'Notifications',

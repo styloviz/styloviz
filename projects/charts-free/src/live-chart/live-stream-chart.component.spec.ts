@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { render, type ComponentInput } from '@testing-library/angular';
 import { until, quietFor } from '@testing/async';
+import { labelInNameViolations } from '@testing/label-in-name';
 import {
   SvLiveStreamChartComponent,
   type LiveStreamSeries,
@@ -763,3 +764,26 @@ function visibleText(el: HTMLElement): string {
   copy.querySelectorAll('.sv-summary').forEach((n) => n.remove());
   return copy.textContent ?? '';
 }
+
+describe('play / pause names (m-35)', () => {
+  /**
+   * The button shows "Play" / "Pause" and was named "Start stream" / "Pause
+   * stream"; voice control says what it sees (WCAG 2.5.3). It is named by its
+   * words now, and the longer phrase is its tooltip.
+   */
+  it('names the button by the word it shows, in both states', async () => {
+    const { c, host, fixture } = await setup();
+    const button = () => [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => /Play|Pause/.test(b.textContent ?? ''))!;
+    c.stopStream();
+    fixture.detectChanges();
+    expect(button().hasAttribute('aria-label')).toBe(false);
+    expect(button().textContent?.trim()).toBe('Play');
+    expect(button().title).toBe('Start stream');
+    c.startStream();
+    fixture.detectChanges();
+    expect(button().textContent?.trim()).toBe('Pause');
+    expect(button().title).toBe('Pause stream');
+    expect(labelInNameViolations(host)).toEqual([]);
+    c.stopStream();
+  });
+});

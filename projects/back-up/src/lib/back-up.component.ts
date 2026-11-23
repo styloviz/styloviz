@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -8,7 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import {
   SV_LINK_ADAPTER,
@@ -169,6 +170,7 @@ export class SvBackUpComponent {
    */
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/back-up]');
     svCloseOnNavigation(() => this.ownNavigations.update((n) => n + 1));
   }
 
@@ -234,7 +236,7 @@ export class SvBackUpComponent {
   size = input<BackUpSize>('md');
 
   /** Prevents the control from being used. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
 
   /**
    * Show only the arrow, keeping the text as the accessible name. Useful in a

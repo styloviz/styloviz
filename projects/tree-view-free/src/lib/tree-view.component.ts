@@ -29,7 +29,7 @@ import {
   warnOnDuplicateItemKeys,
   type SvDataError,
 } from '@styloviz/core/data';
-import { svWarn } from '@styloviz/core/dev';
+import { svCheckStyles, svWarn } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
 import { svRecoverFocus, svSuccessorIndex } from '@styloviz/core/overlay';
 import { svAttrSelector } from '@styloviz/core/security';
@@ -513,6 +513,7 @@ export class SvTreeViewComponent {
   private _seededFromNodes = false;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/tree-view]');
     // `nodes` used to be read once in ngOnInit, so a host that fetched the tree
     // asynchronously and bound the result saw an empty component forever.
     effect(() => {

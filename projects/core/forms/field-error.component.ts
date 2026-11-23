@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { SvIconComponent } from '@styloviz/icons/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 
 import { registerFieldErrorIcons } from './field-error.component.icons';
 /**
@@ -40,4 +41,8 @@ export class SvFieldErrorComponent {
   message = input<string>('');
   /** Id for the control's `aria-describedby` to point at. */
   id = input<string>('');
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/core/forms]');
+  }
 }

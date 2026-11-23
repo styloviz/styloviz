@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { svHighContrast, svOnHighContrastChange, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_OVERLAYS_LABELS } from '@styloviz/overlays/labels';
 
@@ -134,6 +135,7 @@ export class SvProgressRingComponent {
   private _emittedComplete = false;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/overlays/progress-ring]');
     // ★ Live, not read once: macOS "Increase contrast" and the Windows
     //   high-contrast switch are both toggled mid-session, and a ring that
     //   sampled the preference at construction keeps its glow for as long as

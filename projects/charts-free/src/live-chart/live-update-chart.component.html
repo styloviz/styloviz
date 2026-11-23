@@ -13,7 +13,7 @@
 
   <!-- ── Header ──────────────────────────────────────────────────────────── -->
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ title() }}</h3>
+    <h3 data-sv-chart-title class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ title() }}</h3>
 
     <!-- Dataset switcher buttons -->
     <div class="flex items-center rounded-lg border border-gray-200 bg-gray-100/70 p-0.5
@@ -108,8 +108,8 @@
   @if (showLegend()) {
     <div class="flex flex-wrap items-center gap-4">
       @for (ds of activeSource()?.datasets ?? []; track ds.label; let i = $index) {
-        <div class="flex items-center gap-1.5">
-          <span class="h-2.5 w-5 rounded-full" [style.background-color]="seriesColors()[i]"></span>
+        <div data-sv-legend-item class="flex items-center gap-1.5">
+          <span data-sv-legend-swatch class="h-2.5 w-5 rounded-full" [style.background-color]="seriesColors()[i]"></span>
           <span class="text-[11.5px] text-gray-600 dark:text-gray-400">{{ ds.label }}</span>
         </div>
       }

@@ -9,6 +9,7 @@ import {
 import { NgClass } from '@angular/common';
 import { type SvDataSummary } from '@styloviz/core/a11y';
 import { injectSvChartSync, SvChartFrameComponent, type SvDataError, type SvValuePolicy } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvChartAnimDirective } from '@styloviz/core/directives';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_CHARTS_LABELS } from '@styloviz/charts/labels';
@@ -164,6 +165,10 @@ export class SvBarChartComponent {
 
   /** Emitted when a bar is clicked — for drill-down or selection. */
   readonly barSelect = output<{ category: string; series: string; value: number }>();
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/bar-chart]');
+  }
 
   onBarClick(category: string, series: string, value: number): void {
     this.barSelect.emit({ category, series, value });

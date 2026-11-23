@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -22,7 +23,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SvKbdComponent } from '@styloviz/kbd';
 import { svHoverUnavailable, svOnHoverAvailabilityChange, svUniqueId } from '@styloviz/core/a11y';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import {
   SvOverlayStackService,
   createPortalHost,
@@ -265,7 +266,7 @@ export class SvTooltipComponent implements OnDestroy {
   delay = input<number>(0);
 
   /** Whether the tooltip is disabled. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
 
   /** Extra CSS classes merged onto the tooltip bubble. */
   customClass = input<string>('');
@@ -412,7 +413,7 @@ export class SvTooltipComponent implements OnDestroy {
   /** The status dot's colour. */
   readonly statusClass = computed(() => {
     const map: Record<TooltipStatus, string> = {
-      success: 'bg-accent-500', warning: 'bg-warning-500', danger: 'bg-danger-500', info: 'bg-info-500', neutral: 'bg-gray-400',
+      success: 'sv-tone-accent bg-tone-500', warning: 'sv-tone-warning bg-tone-500', danger: 'sv-tone-danger bg-tone-500', info: 'sv-tone-info bg-tone-500', neutral: 'bg-gray-400',
     };
     const s = this.status();
     return s ? map[s] : '';
@@ -498,15 +499,15 @@ export class SvTooltipComponent implements OnDestroy {
     const variantMap: Record<TooltipVariant, string> = {
       dark:    'bg-gray-900 text-white dark:bg-gray-700',
       light:   'bg-white text-gray-800 shadow-lg ring-1 ring-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:ring-gray-700',
-      primary: 'bg-primary-600 text-white',
-      danger:  'bg-danger-600 text-white',
-      success: 'bg-accent-700 text-white',
-      warning: 'bg-warning-500 text-gray-900',
+      primary: 'sv-tone-primary bg-tone-600 text-white',
+      danger:  'sv-tone-danger bg-tone-600 text-white',
+      success: 'sv-tone-accent bg-tone-700 text-white',
+      warning: 'sv-tone-warning bg-tone-500 text-gray-900',
       // SR-35
       inverted: 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 dark:shadow-lg',
       // sv-glass: a tooltip floats over moving or media content — that is what it frosts.
       glass:    'bg-white/75 text-gray-900 shadow-lg ring-1 ring-white/60 backdrop-blur-md dark:bg-gray-900/75 dark:text-white dark:ring-white/10',
-      value:    'bg-primary-600 font-semibold tabular-nums text-white shadow-md',
+      value:    'sv-tone-primary bg-tone-600 font-semibold tabular-nums text-white shadow-md',
     };
 
     const sizeMap: Record<TooltipSize, string> = {
@@ -576,13 +577,13 @@ export class SvTooltipComponent implements OnDestroy {
     const colorMap: Record<TooltipVariant, string> = {
       dark:    'bg-gray-900 dark:bg-gray-700',
       light:   'bg-white dark:bg-gray-800',
-      primary: 'bg-primary-600',
-      danger:  'bg-danger-600',
-      success: 'bg-accent-700',
-      warning: 'bg-warning-500',
+      primary: 'sv-tone-primary bg-tone-600',
+      danger:  'sv-tone-danger bg-tone-600',
+      success: 'sv-tone-accent bg-tone-700',
+      warning: 'sv-tone-warning bg-tone-500',
       inverted: 'bg-gray-900 dark:bg-white',
       glass:    'bg-white/75 dark:bg-gray-900/75',
-      value:    'bg-primary-600',
+      value:    'sv-tone-primary bg-tone-600',
     };
 
     const outlineMap: Record<SvPlacementSide, string> = {
@@ -1007,6 +1008,7 @@ export class SvTooltipComponent implements OnDestroy {
   }
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/overlays/tooltip]');
     // ★ Not under `[forDisabledControl]`: there the wrapper IS the tab stop,
     //   and the projected control is disabled and cannot take focus.
     afterRenderEffect(() => {

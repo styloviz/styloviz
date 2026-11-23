@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { svScaleLabel, type SvScaleWindow } from '../scale-ceiling';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svLocale } from '@styloviz/core/i18n';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_CORE_LABELS } from '@styloviz/core/i18n';
@@ -79,4 +80,8 @@ export class SvScaleNoticeComponent {
       labels: this.labels,
     });
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/core/data]');
+  }
 }

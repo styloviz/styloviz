@@ -8,12 +8,22 @@ import {
   model,
   ChangeDetectionStrategy,
   forwardRef,
+  type OnChanges,
+  type SimpleChanges,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import {
+  type AbstractControl,
+  type ControlValueAccessor,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  type ValidationErrors,
+  type Validator,
+} from '@angular/forms';
 import { svUniqueId } from '@styloviz/core/a11y';
 import { createOptimisticEdit, svRequestKey, toSvDataError, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { createFieldError, svDescribedBy, SvFieldErrorComponent, type SvServerError } from '@styloviz/core/forms';
 
@@ -92,9 +102,14 @@ export interface SvToggleChange {
       useExisting: forwardRef(() => SvToggleSwitchComponent),
       multi: true,
     },
+    {
+      provide: NG_VALIDATORS,
+      useExisting: forwardRef(() => SvToggleSwitchComponent),
+      multi: true,
+    },
   ],
 })
-export class SvToggleSwitchComponent implements ControlValueAccessor {
+export class SvToggleSwitchComponent implements ControlValueAccessor, Validator, OnChanges {
   // ── Two-way binding ───────────────────────────────────────────────────────
 
   /** Current on/off state. Use `[(checked)]` for two-way binding. @default false */
@@ -145,10 +160,13 @@ export class SvToggleSwitchComponent implements ControlValueAccessor {
   // ── State ─────────────────────────────────────────────────────────────────
 
   /** Disable interaction. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
 
-  /** Mark the control as required (sets `aria-required`). @default false */
-  required = input<boolean>(false);
+  /**
+   * The switch must be on: in a form the control is invalid (`{ required: true }`)
+   * until it is. Also sets `aria-required`. @default false
+   */
+  required = input(false, { transform: booleanAttribute });
 
   /**
    * The switch's own value is not known yet — a settings screen that rendered
@@ -243,6 +261,7 @@ export class SvToggleSwitchComponent implements ControlValueAccessor {
 
   private _onChange: (v: boolean) => void = () => { /* replaced by registerOnChange */ };
   private _onTouched: () => void = () => { /* replaced by registerOnTouched */ };
+  private _onValidatorChange: () => void = () => { /* replaced by registerOnValidatorChange */ };
 
   /** Tracks disabled state set programmatically via formControl.disable(). */
   private readonly _formDisabled = signal(false);
@@ -303,12 +322,32 @@ export class SvToggleSwitchComponent implements ControlValueAccessor {
     return failure ? toSvDataError(failure).message : '';
   });
 
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/toggle-switch]');
+  }
+
   writeValue(val: boolean): void {
     this.checked.set(!!val);
   }
   registerOnChange(fn: (v: boolean) => void): void { this._onChange = fn; }
   registerOnTouched(fn: () => void): void          { this._onTouched = fn; }
   setDisabledState(isDisabled: boolean): void      { this._formDisabled.set(isDisabled); }
+
+  /**
+   * A required switch is valid only when on — what Angular's `requiredTrue`
+   * and a native `<input type="checkbox" required>` do. Angular attaches its
+   * must-be-ticked validator to native checkboxes only; on a component its
+   * generic `required` runs, and `false` is not empty, so an unticked switch
+   * used to pass and the form submitted. The error key is `required`, the one
+   * `requiredTrue` uses.
+   */
+  validate(control: AbstractControl): ValidationErrors | null {
+    return this.required() && control.value !== true ? { required: true } : null;
+  }
+  registerOnValidatorChange(fn: () => void): void { this._onValidatorChange = fn; }
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['required']) this._onValidatorChange();
+  }
 
   // ── Interaction ───────────────────────────────────────────────────────────
 

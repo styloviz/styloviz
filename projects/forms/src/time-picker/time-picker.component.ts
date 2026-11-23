@@ -21,6 +21,7 @@ import { booleanAttribute } from '@angular/core';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { forwardRef } from '@angular/core';
 import { svIsRtl, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import {
   svNumberOr,
   SvFieldErrorComponent,
@@ -135,7 +136,7 @@ export class SvTimePickerComponent implements OnInit, OnDestroy, ControlValueAcc
   /** Control size: sm, md or lg. @default 'md' */
   size        = input<TimePickerSize>('md');
   /** Disable the picker. @default false */
-  disabled    = input<boolean>(false);
+  disabled    = input(false, { transform: booleanAttribute });
   /** Accessible label for the control. */
   label       = input<string>('');
   /** Earliest selectable time ("HH:mm"). Earlier cells are disabled. */
@@ -303,16 +304,26 @@ export class SvTimePickerComponent implements OnInit, OnDestroy, ControlValueAcc
   /** Merged disabled — the `[disabled]` input OR a disabled parent FormControl. */
   readonly resolvedDisabled = computed(() => this.disabled() || this._formDisabled());
 
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/time-picker]');
+  }
+
   writeValue(v: string): void { if (v) this.value.set(v); }
   registerOnChange(fn: (v: string) => void): void { this._onChange = fn; }
   registerOnTouched(fn: () => void): void          { this._onTouched = fn; }
   setDisabledState(isDisabled: boolean): void      { this._formDisabled.set(isDisabled); }
 
-  /** Accessible name for the trigger — combines the field name with the value. */
+  /**
+   * Accessible name for the trigger: the field label, then exactly what the trigger SHOWS —
+   * the time in the display locale ("午後 02:30", "02:30 PM") or the
+   * placeholder. It used to append the raw `HH:mm` value, so in a 12-hour or
+   * non-Latin locale none of the visible words were in the name and voice
+   * control could not reach it (WCAG 2.5.3, m-35).
+   */
   readonly triggerAriaLabel = computed<string | null>(() => {
     const name = this.label();
     if (!name) return null;
-    return this.value() ? `${name}: ${this.value()}` : name;
+    return `${name}: ${this.displayValue() || this.labels.timePickerPlaceholder}`;
   });
 
   // ── Lifecycle ──
@@ -358,7 +369,7 @@ export class SvTimePickerComponent implements OnInit, OnDestroy, ControlValueAcc
   onEscape(): void {
     // Only the topmost surface acts on Escape (`X-4`).
     if (!this._stackedPopup.ownsEscape()) return;
-    if (this.open()) this.close();
+    if (this.open()) this.close(true);
   }
 
   @HostListener('window:resize')
@@ -449,10 +460,26 @@ export class SvTimePickerComponent implements OnInit, OnDestroy, ControlValueAcc
     if (this.typed()) this.focusTypedDeferred();
   }
 
-  close(): void {
+  /**
+   * Close the panel. `returnFocus` sends focus back to the trigger, as the date
+   * and colour pickers do on Escape and on a committed choice.
+   *
+   * ★ m-14. Closing destroys the portalled panel, so focus inside it fell to
+   *   `<body>` and the next Tab started from the top of the page. Whatever closed
+   *   it, focus that was in the panel now goes back to the trigger.
+   */
+  close(returnFocus = false): void {
+    const host = this.el.nativeElement as HTMLElement;
+    const active = host.ownerDocument?.activeElement ?? null;
+    const focusWasInPanel = !!active && !!this.portalEl?.contains(active);
     this.destroyPortal();
     this.open.set(false);
     this._onTouched();
+    if (returnFocus || focusWasInPanel) this.focusTrigger();
+  }
+
+  private focusTrigger(): void {
+    (this.el.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-trigger]')?.focus();
   }
 
   /**
@@ -756,7 +783,7 @@ export class SvTimePickerComponent implements OnInit, OnDestroy, ControlValueAcc
   onTypedKeydown(event: KeyboardEvent): void {
     if (event.key === 'Enter') {
       event.preventDefault();
-      if (this.commitTyped()) this.close();
+      if (this.commitTyped()) this.close(true);
       return;
     }
     if (event.key === 'Escape') {

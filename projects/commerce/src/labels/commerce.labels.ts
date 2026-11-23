@@ -12,6 +12,12 @@ export interface SvCommerceLabels {
   readonly confirmRemoveAddress: string;
   readonly uploadSuccessful: string;
   readonly uploadFailed: string;
+  /**
+   * @deprecated since 2.1, removed in 3.0. Not rendered: a selectable address
+   * card is named by its content, which tells two addresses of one person apart
+   * and contains what voice control can say (WCAG 2.5.3). Kept so an override
+   * compiles.
+   */
   readonly selectAddressFor: string;
   readonly cannotEncode: string;
   readonly payloadSize: string;

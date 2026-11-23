@@ -20,6 +20,7 @@ import { SvCopyIcon } from '@styloviz/icons/glyph/copy';
 import type { TerminalLine } from './code-block.types';
 import type { TerminalCommand, TerminalLive, TerminalRanEvent, TerminalResult } from './terminal.types';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_CODE_BLOCK_LABELS } from './code-block.labels';
 import { svParseAnsi, svAnsiPlainText, type SvAnsiColor, type SvAnsiSegment } from './ansi';
@@ -326,6 +327,7 @@ export class SvTerminalComponent {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/code-block]');
     // A destroyed terminal stops typing: `typeOut` checks `typeRun` after every
     // character, so bumping it ends the loop instead of writing into a dead view.
     inject(DestroyRef).onDestroy(() => {

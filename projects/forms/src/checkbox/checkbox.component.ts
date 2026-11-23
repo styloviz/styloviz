@@ -8,13 +8,22 @@ import {
   model,
   ChangeDetectionStrategy,
   forwardRef,
+  type OnChanges,
+  type SimpleChanges,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { svUniqueId } from '@styloviz/core/a11y';
 import { createOptimisticEdit, svRequestKey, toSvDataError, type SvDataError } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { createFieldError, svDescribedBy, SvFieldErrorComponent, type SvServerError } from '@styloviz/core/forms';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import {
+  type AbstractControl,
+  type ControlValueAccessor,
+  NG_VALIDATORS,
+  NG_VALUE_ACCESSOR,
+  type ValidationErrors,
+  type Validator,
+} from '@angular/forms';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -73,9 +82,14 @@ export interface SvCheckboxChange {
       useExisting: forwardRef(() => SvCheckboxComponent),
       multi: true,
     },
+    {
+      provide: NG_VALIDATORS,
+      useExisting: forwardRef(() => SvCheckboxComponent),
+      multi: true,
+    },
   ],
 })
-export class SvCheckboxComponent implements ControlValueAccessor {
+export class SvCheckboxComponent implements ControlValueAccessor, Validator, OnChanges {
   // ── Two-way binding ───────────────────────────────────────────────────────
 
   /** Current checked state. Use `[(checked)]` for two-way binding. @default false */
@@ -137,10 +151,13 @@ export class SvCheckboxComponent implements ControlValueAccessor {
   indeterminate = input<boolean>(false);
 
   /** Disable interaction. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
 
-  /** Mark the control as required (sets native `required` + `aria-required`). @default false */
-  required = input<boolean>(false);
+  /**
+   * The box must be ticked: in a form the control is invalid (`{ required: true }`)
+   * until it is. Also sets native `required` + `aria-required`. @default false
+   */
+  required = input(false, { transform: booleanAttribute });
 
   /** `name` for native form submission. */
   name = input<string>('');
@@ -149,7 +166,7 @@ export class SvCheckboxComponent implements ControlValueAccessor {
   value = input<string>('');
 
   /** Autofocus the control on render. @default false */
-  autofocus = input<boolean>(false);
+  autofocus = input(false, { transform: booleanAttribute });
 
   /** Additional CSS classes on the root wrapper. */
   customClass = input<string>('');
@@ -206,6 +223,7 @@ export class SvCheckboxComponent implements ControlValueAccessor {
 
   private _onChange: (v: boolean) => void = () => { /* replaced by registerOnChange */ };
   private _onTouched: () => void = () => { /* replaced by registerOnTouched */ };
+  private _onValidatorChange: () => void = () => { /* replaced by registerOnValidatorChange */ };
   private readonly _formDisabled = signal(false);
 
   readonly resolvedDisabled = computed(() => this.disabled() || this._formDisabled());
@@ -257,10 +275,30 @@ export class SvCheckboxComponent implements ControlValueAccessor {
   /** True when a visible text label is rendered. */
   readonly hasVisibleLabel = computed<boolean>(() => !!this.label());
 
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/checkbox]');
+  }
+
   writeValue(val: boolean): void        { this.checked.set(!!val); }
   registerOnChange(fn: (v: boolean) => void): void { this._onChange = fn; }
   registerOnTouched(fn: () => void): void           { this._onTouched = fn; }
   setDisabledState(isDisabled: boolean): void       { this._formDisabled.set(isDisabled); }
+
+  /**
+   * A required box is valid only when ticked — what Angular's `requiredTrue`
+   * and a native `<input type="checkbox" required>` do. Angular attaches its
+   * must-be-ticked validator to native checkboxes only; on a component its
+   * generic `required` runs, and `false` is not empty, so an unticked box
+   * used to pass and the form submitted. The error key is `required`, the one
+   * `requiredTrue` uses.
+   */
+  validate(control: AbstractControl): ValidationErrors | null {
+    return this.required() && control.value !== true ? { required: true } : null;
+  }
+  registerOnValidatorChange(fn: () => void): void { this._onValidatorChange = fn; }
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['required']) this._onValidatorChange();
+  }
 
   // ── Interaction ───────────────────────────────────────────────────────────
 
@@ -348,10 +386,10 @@ export class SvCheckboxComponent implements ControlValueAccessor {
 
   readonly activeColor = computed<string>(() => {
     const map: Record<CheckboxVariant, string> = {
-      primary: 'bg-primary-600 border-primary-600 dark:bg-primary-500 dark:border-primary-500',
-      success: 'bg-accent-600 border-accent-600 dark:bg-accent-500 dark:border-accent-500',
-      warning: 'bg-warning-500 border-warning-500 dark:bg-warning-400 dark:border-warning-400',
-      danger:  'bg-danger-600 border-danger-600 dark:bg-danger-500 dark:border-danger-500',
+      primary: 'sv-tone-primary bg-tone-600 border-tone-600 dark:bg-tone-500 dark:border-tone-500',
+      success: 'sv-tone-accent bg-tone-600 border-tone-600 dark:bg-tone-500 dark:border-tone-500',
+      warning: 'sv-tone-warning bg-tone-500 border-tone-500 dark:bg-tone-400 dark:border-tone-400',
+      danger:  'sv-tone-danger bg-tone-600 border-tone-600 dark:bg-tone-500 dark:border-tone-500',
       neutral: 'bg-gray-700 border-gray-700 dark:bg-gray-400 dark:border-gray-400',
     };
     return map[this.variant()];

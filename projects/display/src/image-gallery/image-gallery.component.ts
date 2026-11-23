@@ -23,6 +23,7 @@ import {
   warnOnDuplicateItemKeys,
   type SvDataError,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { svStackedPopup, createFocusScope } from '@styloviz/core/overlay';
 import { svAttrSelector } from '@styloviz/core/security';
@@ -355,6 +356,7 @@ export class SvImageGalleryComponent {
   });
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/image-gallery]');
     // The imperative lightbox node follows the stack's z-index while open (`X-4`).
     effect(() => {
       const z = this._stackedPopup.zIndex();

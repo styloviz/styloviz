@@ -278,6 +278,47 @@
           </div>
         }
 
+        <!-- m-34: the failure, min-chars, first-load and empty lines sit beside the
+             listbox, not in it. A listbox may own only options; as <li>s they were
+             read as entries in the list. -->
+        @if (panelError()) {
+          <!-- A failed option load is not "no results". Saying so sends the
+               user hunting for an entry that is there. -->
+          <div>
+            <sv-error-shell
+              [error]="panelError()"
+              [compact]="true"
+              (retry)="onRetry()"
+              data-sv-state="error"
+            />
+          </div>
+        } @else if (belowMinChars()) {
+          <div class="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400"
+              role="status" data-sv-state="min-chars">
+            {{ minCharsHint() }}
+          </div>
+        } @else if (noResults() && panelLoading()) {
+          <!-- The first fetch has nothing to dim, so it needs a state of its
+               own. Ordered after `error` and `min-chars` and before `empty`:
+               an in-flight first load is not "no results found", and saying
+               so sends the user hunting for an entry that is on its way. A
+               *refinement* never reaches here — it has options on screen, so
+               `noResults()` is false and `svStale` dims them instead. -->
+          <div class="flex items-center justify-center px-4 py-6 text-sm text-gray-500 dark:text-gray-400"
+              data-sv-state="loading">
+            <span class="flex items-center gap-2" role="status">
+              <sv-spinner-arc cssClass="h-4 w-4" />
+              {{ resolvedLoadingText() }}
+            </span>
+          </div>
+        } @else if (noResults() && !panelLoading()) {
+          <div class="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400"
+              role="status" data-sv-state="empty">
+            <sv-icon name="search" cssClass="mx-auto mb-2 h-8 w-8 opacity-40" [strokeWidth]="1.5" />
+            {{ resolvedNoResultsText() }}
+          </div>
+        }
+
         <!-- Options list -->
         <ul
           #listbox
@@ -289,43 +330,6 @@
           [svStale]="panelStale()"
         >
 
-          @if (panelError()) {
-            <!-- A failed option load is not "no results". Saying so sends the
-                 user hunting for an entry that is there. -->
-            <li>
-              <sv-error-shell
-                [error]="panelError()"
-                [compact]="true"
-                (retry)="onRetry()"
-                data-sv-state="error"
-              />
-            </li>
-          } @else if (belowMinChars()) {
-            <li class="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400"
-                data-sv-state="min-chars">
-              {{ minCharsHint() }}
-            </li>
-          } @else if (noResults() && panelLoading()) {
-            <!-- The first fetch has nothing to dim, so it needs a state of its
-                 own. Ordered after `error` and `min-chars` and before `empty`:
-                 an in-flight first load is not "no results found", and saying
-                 so sends the user hunting for an entry that is on its way. A
-                 *refinement* never reaches here — it has options on screen, so
-                 `noResults()` is false and `svStale` dims them instead. -->
-            <li class="flex items-center justify-center px-4 py-6 text-sm text-gray-500 dark:text-gray-400"
-                data-sv-state="loading">
-              <span class="flex items-center gap-2" role="status">
-                <sv-spinner-arc cssClass="h-4 w-4" />
-                {{ resolvedLoadingText() }}
-              </span>
-            </li>
-          } @else if (noResults() && !panelLoading()) {
-            <li class="px-4 py-6 text-center text-sm text-gray-500 dark:text-gray-400"
-                data-sv-state="empty">
-              <sv-icon name="search" cssClass="mx-auto mb-2 h-8 w-8 opacity-40" [strokeWidth]="1.5" />
-              {{ resolvedNoResultsText() }}
-            </li>
-          }
 
           <!-- Flat options -->
           @for (opt of filteredOptions(); track opt.value) {
@@ -405,7 +409,9 @@
           <!-- Grouped options -->
           @for (group of filteredGroups(); track group.label) {
             <li role="presentation">
-              <p class="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 first:pt-1.5">
+              <!-- The group's name is its aria-label; the visible heading is hidden so a
+                   reader does not meet it as loose text inside the listbox. -->
+              <p class="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 first:pt-1.5" aria-hidden="true">
                 {{ group.label }}
               </p>
               <ul role="group" [attr.aria-label]="group.label">
@@ -475,23 +481,24 @@
             </li>
           }
 
-          <!-- The server has more than this page. -->
-          @if (resolvedHasMore() || resolvedLoadingMore()) {
-            <li class="border-t border-gray-100 px-2 py-1.5 dark:border-gray-700">
-              @if (resolvedLoadingMore()) {
-                <p class="px-2 py-1 text-center text-xs text-gray-500 dark:text-gray-400"
-                   role="status" data-sv-state="loading-more">{{ labels.loadingMore }}</p>
-              } @else {
-                <button
-                  type="button"
-                  class="w-full rounded-md px-2 py-1.5 text-xs font-medium text-primary-600 transition-colors hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-primary-400 dark:hover:bg-primary-950/40"
-                  (click)="onLoadMore(); $event.stopPropagation()">
-                  {{ labels.loadMore }}
-                </button>
-              }
-            </li>
-          }
         </ul>
+
+        <!-- The server has more than this page. -->
+        @if (resolvedHasMore() || resolvedLoadingMore()) {
+          <div class="border-t border-gray-100 px-2 py-1.5 dark:border-gray-700">
+            @if (resolvedLoadingMore()) {
+              <p class="px-2 py-1 text-center text-xs text-gray-500 dark:text-gray-400"
+                 role="status" data-sv-state="loading-more">{{ labels.loadingMore }}</p>
+            } @else {
+              <button
+                type="button"
+                class="w-full rounded-md px-2 py-1.5 text-xs font-medium text-primary-600 transition-colors hover:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-primary-400 dark:hover:bg-primary-950/40"
+                (click)="onLoadMore(); $event.stopPropagation()">
+                {{ labels.loadMore }}
+              </button>
+            }
+          </div>
+        }
 
         <!-- Footer slot: multi select-all / clear -->
         @if (multiple() && hasValue()) {

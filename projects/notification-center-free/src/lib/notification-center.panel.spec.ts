@@ -67,7 +67,7 @@ async function setup(inputs: Record<string, unknown> = {}) {
     inputs: { notifications: [note('a')], ...inputs },
   });
   const host = rendered.fixture.nativeElement as HTMLElement;
-  const bell = host.querySelector<HTMLButtonElement>('[aria-label="Open notifications"]') as HTMLButtonElement;
+  const bell = host.querySelector<HTMLButtonElement>('[aria-label^="Open notifications"]') as HTMLButtonElement;
   return { ...rendered, host, bell, c: rendered.fixture.componentInstance };
 }
 
@@ -186,7 +186,7 @@ describe('SvNotificationCenterComponent — the portal', () => {
   it('renders inline without a portal at all', async () => {
     const { host } = await setup({ variant: 'inline' });
     expect(portal()).toBeNull();
-    expect(host.querySelector('[aria-label="Open notifications"]')).toBeNull();
+    expect(host.querySelector('[aria-label^="Open notifications"]')).toBeNull();
   });
 });
 
@@ -351,7 +351,7 @@ describe('SvNotificationCenterComponent — clicks inside its own element', () =
     setViewport();
     const { fixture } = await render(RealTagHost);
     const host = fixture.nativeElement as HTMLElement;
-    const bell = host.querySelector<HTMLButtonElement>('[aria-label="Open notifications"]') as HTMLButtonElement;
+    const bell = host.querySelector<HTMLButtonElement>('[aria-label^="Open notifications"]') as HTMLButtonElement;
     const c = fixture.debugElement.children[0].componentInstance as SvNotificationCenterComponent;
     return { fixture, host, bell, c };
   }

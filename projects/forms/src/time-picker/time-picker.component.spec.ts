@@ -1,3 +1,4 @@
+import { labelInNameViolations } from '@testing/label-in-name';
 import { TestBed } from '@angular/core/testing';
 import { render, screen, type ComponentInput } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -55,9 +56,17 @@ describe('SvTimePickerComponent — the trigger', () => {
     expect(fixture.componentInstance.displayValue()).toBe('14:05:09');
   });
 
-  it('is named by its label, and by its value', async () => {
+  it('is named by its label, and by the value it shows', async () => {
     const { fixture } = await setup({ value: '09:30', label: 'Start' });
-    expect(trigger(fixture).getAttribute('aria-label')).toBe('Start: 09:30');
+    // m-35: the time as DISPLAYED, not the raw value, so the name contains the
+    // words on the trigger in every locale and format (WCAG 2.5.3).
+    expect(trigger(fixture).getAttribute('aria-label')).toBe(`Start: ${fixture.componentInstance.displayValue()}`);
+    expect(labelInNameViolations(trigger(fixture))).toEqual([]);
+  });
+
+  it('names a 12-hour trigger with the time as shown', async () => {
+    const { fixture } = await setup({ value: '14:30', label: 'Meeting', format: '12h' });
+    expect(trigger(fixture).getAttribute('aria-label')).toBe('Meeting: 02:30 PM');
   });
 
   it('does not point at a label it never rendered', async () => {
@@ -102,6 +111,48 @@ describe('SvTimePickerComponent — opening and closing', () => {
     fixture.detectChanges();
     expect(panel()).toBeNull();
     expect(fixture.componentInstance.open()).toBe(false);
+  });
+
+  /**
+   * m-14 — closing destroys the portalled panel, so focus that was inside it
+   * fell to <body> and the next Tab started from the top of the page.
+   */
+  it('returns focus to the trigger when Escape closes it from inside', async () => {
+    const { fixture } = await setup({ value: '09:00' });
+    await open(fixture);
+    panel()!.querySelector<HTMLInputElement>('[data-typed]')!.focus();
+    await userEvent.keyboard('{Escape}');
+    fixture.detectChanges();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(trigger(fixture));
+  });
+
+  it('returns focus to the trigger when a typed time is committed with Enter', async () => {
+    const { fixture } = await setup({ value: '09:00', format: '24h' });
+    await open(fixture);
+    const field = panel()!.querySelector<HTMLInputElement>('[data-typed]')!;
+    field.focus();
+    await userEvent.clear(field);
+    await userEvent.type(field, '10:15{Enter}');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.value()).toBe('10:15');
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(trigger(fixture));
+  });
+
+  it('does not take focus back when it had already left the panel', async () => {
+    const { fixture } = await setup({ value: '09:00' });
+    const elsewhere = document.body.appendChild(document.createElement('button'));
+    try {
+      await open(fixture);
+      elsewhere.focus();
+      window.dispatchEvent(new Event('resize'));
+      fixture.detectChanges();
+      expect(panel()).toBeNull();
+      expect(document.activeElement).toBe(elsewhere);
+    } finally {
+      elsewhere.remove();
+    }
   });
 
   it('closes on a click outside it', async () => {

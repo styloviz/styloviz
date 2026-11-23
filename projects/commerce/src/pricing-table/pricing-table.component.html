@@ -1,5 +1,8 @@
 @if (views().length > 0) {
-  <div data-sv-pricing-table [attr.data-layout]="layout()" [attr.data-billing]="billing()" class="block">
+  <!-- relative: the billing legend and the radios are sr-only, so absolute. Without a
+       positioned ancestor here, a host that scrolls the table sideways (as the
+       pricing block does on a phone) lets them escape its clip and widen the page. -->
+  <div data-sv-pricing-table [attr.data-layout]="layout()" [attr.data-billing]="billing()" class="relative block">
 
     <!-- ── Billing toggle: two native radios, so arrows, Space and a screen reader all just work ── -->
     @if (toggleVisible()) {

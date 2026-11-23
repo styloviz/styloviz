@@ -88,6 +88,7 @@ export const SV_DISPLAY_LABELS_DE: { readonly display: SvDisplayLabels } = {
     jsonGetterThrew: '(Getter hat Fehler ausgelöst: {error})',
     jsonMoreChildren: '… {n} weitere (maxChildren erhöhen, um sie anzuzeigen)',
     jsonRowCeiling: '… bei {n} Zeilen angehalten (maxRows erhöhen, um mehr anzuzeigen)',
+    jsonEmpty: 'Keine Daten zum Anzeigen.',
     jsonBinary: '{type} · {n} {count, plural, one {Byte} other {Bytes}}',
     jsonOmittedNonEnumerable: '+ {n} nicht aufzählbare eigene {count, plural, one {Eigenschaft} other {Eigenschaften}} nicht angezeigt',
     jsonOmittedSymbolKeyed: '+ {n} eigene {count, plural, one {Eigenschaft} other {Eigenschaften}} mit Symbol-Schlüssel nicht angezeigt',

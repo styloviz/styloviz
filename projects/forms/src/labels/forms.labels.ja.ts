@@ -43,6 +43,8 @@ export const SV_FORMS_LABELS_JA: { readonly forms: SvFormsLabels } = {
     cannotJumpToField: '（このフィールドに移動できませんでした）',
     emptyValue: '空',
     fieldRequired: 'このフィールドは空にできません',
+    inplaceEdit: '編集',
+    inplaceEditField: '{field}を編集',
     conflictYours: '自分の変更',
     conflictKeepMine: '自分の変更を残す',
     conflictTheirs: '相手の変更',

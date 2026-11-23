@@ -13,6 +13,7 @@ import { SvAvatarComponent } from '@styloviz/avatar';
 import { SvKbdComponent } from '@styloviz/kbd';
 import { svShortcutTokens } from '@styloviz/core/a11y';
 import { type SvEmptyReason } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_EMPTY_STATE_LABELS, type SvEmptyStateLabels } from './empty-state.labels';
 import {
@@ -453,6 +454,10 @@ export class SvEmptyStateComponent {
     !this.queryClearOffered() &&
     !this.requestAccessOffered() &&
     this.secondaryLink() === null);
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/empty-state]');
+  }
 
   /** Run the card's one action — the dashed card's click, Enter and Space. */
   activateCard(event?: Event): void {

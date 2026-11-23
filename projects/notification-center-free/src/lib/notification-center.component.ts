@@ -27,6 +27,7 @@ import {
   SvSkeletonShellComponent,
   type SvDataError,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvStopPropagationDirective } from '@styloviz/core/directives';
 import { injectSvLabels, SvLabelPipe, svFormatLabel } from '@styloviz/core/i18n';
 import { SvOverlayStackService, type SvOverlayHandle } from '@styloviz/core/overlay';
@@ -558,6 +559,7 @@ export class SvNotificationCenterComponent implements OnDestroy {
   private _lastQuery = '';
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/notification-center]');
     effect(() => {
       const host = this.notifications();
       this._prune(host);
@@ -671,6 +673,17 @@ export class SvNotificationCenterComponent implements OnDestroy {
   readonly badgeLabel = computed(() => {
     const c = this.unreadCount();
     return c > 99 ? '99+' : c > 0 ? String(c) : '';
+  });
+
+  /**
+   * The bell's accessible name. With a badge on it, the name carries the badge's
+   * text — "Open notifications, 4 unread" — for two reasons: a screen-reader user
+   * otherwise never hears that anything is unread, and someone using voice
+   * control who says the "4" they see must match the name (WCAG 2.5.3).
+   */
+  readonly bellLabel = computed(() => {
+    const count = this.badgeLabel();
+    return count ? svFormatLabel(this.labels.openNotificationsUnread, { count }) : this.labels.openNotifications;
   });
 
   /**

@@ -40,6 +40,14 @@ The stylesheet ships in `@styloviz/core` — add it to your install if it is not
 there already. Dark mode is class-based (`class="dark"` on `<html>`). Rebrand by
 redeclaring a token after the import: `@theme { --color-primary-600: #0f766e; }`.
 
+Those two `@source` lines scan every installed kit package, used or not. Once
+your app imports what it uses, run `ng g @styloviz/core:sources`: it replaces
+them with one line per kit file your imports reach, and imports only the parts
+of the kit stylesheet you use. Run it again after importing another kit
+component — in development, a component missing from the list says so in the
+console. `ng add @styloviz/core` sets all of this up for you. More:
+https://styloviz.dev/docs/stylesheet-size
+
 ## Usage
 
 ```ts
@@ -58,7 +66,7 @@ import { SvToggleSwitchComponent } from '@styloviz/toggle-switch';
 export class DemoComponent {}
 ```
 
-> **Icons you name are registered once, in the app config.** `icon="plus"` draws only after `provideSvIcons([plusIcon])` (`import { plusIcon } from '@styloviz/icons/glyph/plus'`), or `provideSvIcons(svAllIcons)` from `@styloviz/icons` to start with every free glyph. The same goes for a name inside the items you pass. An unregistered name warns in the console with the line to add.
+> **Icons you name are registered once, in the app config.** `icon="plus"` draws only after `provideSvIcons([plusIcon])` (`import { plusIcon } from '@styloviz/icons/glyph/plus'`), or `provideSvIcons(svAllIcons)` from `@styloviz/icons` to start with every free glyph. In an app with `@styloviz-pro/icons`, a Pro glyph you register draws here too (`provideSvIcons([folderPlusProIcon])`). The same goes for a name inside the items you pass. An unregistered name warns in the console with the line to add.
 
 ## Inputs
 
@@ -75,7 +83,7 @@ export class DemoComponent {}
 | `size` | `ToggleSize` | `'md'` | Size of the toggle track and thumb. |
 | `variant` | `ToggleVariant` | `'primary'` | Active-state color variant. |
 | `disabled` | `boolean` | `false` | Disable interaction. |
-| `required` | `boolean` | `false` | Mark the control as required (sets `aria-required`). |
+| `required` | `boolean` | `false` | The switch must be on: in a form the control is invalid (`{ required: true }`) until it is. Also sets `aria-required`. |
 | `loading` | `boolean` | `false` | The switch's own value is not known yet — a settings screen that rendered before its settings arrived. Shows a spinner in the thumb and blocks interaction. |
 | `pending` | `boolean` | `false` | The user's change is applied on screen and the write is in flight. Why this is not `loading`: They are opposite states wearing the same spinner. `loading` means *we do not know what this switch is* — there is nothing on screen to trust yet. `pending` means *we know exactly what the user asked for, it is already drawn, and the server has not agreed yet*. Collapsing the two costs the host the only lock that makes `rollback()` unambiguous: with two writes outstanding there is no single previous state to return to, so the older handle would silently discard the newer change. Bind it for the whole round-trip and clear it in both branches. |
 | `error` | `SvDataError \| string \| null` | `null` | The write failed. Why this is not `serverError`: They are different facts about different things, and using one for the other is a real bug rather than a naming preference. `serverError` is the field-error contract: *the server rejected this VALUE*, and it self-expires on the next change because a rejection stops describing a value the moment the value moves. A failed write is *the server never recorded the change* — and reverting it **is** a change, so routing it through `serverError` would clear the message in the same tick the rollback ran. The user would see the switch move back and be told nothing, which is the precise failure this whole contract exists to prevent. Accepts an `SvDataError` or a plain string. Roll the value back as well — a message beside a switch still showing the state that failed to save is worse than either on its own. |

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { SvConnectionState } from '../types';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_CORE_LABELS } from '@styloviz/core/i18n';
 
@@ -85,4 +86,8 @@ export class SvConnectionStatusComponent {
         return '';
     }
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/core/data]');
+  }
 }

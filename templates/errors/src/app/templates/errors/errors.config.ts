@@ -46,8 +46,7 @@ export const ERRORS_BRAND: ErrorsBrand = {
 /**
  * Somewhere a visitor can check whether it is just them — your status page.
  *
- * ★ Was `/status`, an app route no app has: on the live demo it fell through
- *   to the kit's home page. A status page is normally its own site, so the
+ * ★ Not an app route: a status page is normally its own site, so the
  *   default is one on the invented brand's reserved `.example` host and the
  *   link opens in a new tab.
  */
@@ -58,7 +57,7 @@ export const ERRORS_STATUS_URL = 'https://status.styloviz.example';
  *
  * ★ Was a literal inside `error-page.component.ts`, so pointing it at a real
  *   sign-in page meant editing a component rather than this file. The default
- *   matches the Auth template's route in the kit gallery.
+ *   is where the Styloviz Auth template mounts its sign-in page.
  */
 export const ERRORS_SIGN_IN_URL = '/auth/login';
 
@@ -93,11 +92,8 @@ export const ERRORS_SUGGESTIONS: readonly ErrorsSuggestion[] = [
    *   change.
    *
    * ★ There is no "home" entry: the pages that show these (404, 410) already
-   *   lead with a "Go home" button bound to `ERRORS_BRAND.homeLink`. The list
-   *   used to open with "Dashboard" → `/templates/admin`, the kit gallery's own
-   *   dashboard — a route that does not exist in a downloaded project or in
-   *   your app, so the most prominent suggestion was the one link guaranteed
-   *   to miss.
+   *   lead with a "Go home" button bound to `ERRORS_BRAND.homeLink`, so a
+   *   second one here would only repeat it.
    */
   { label: 'Documentation', href: '/docs', icon: 'book-open' },
   { label: 'Components', href: '/components', icon: 'grid' },

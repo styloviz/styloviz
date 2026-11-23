@@ -9,6 +9,7 @@ import {
   TemplateRef,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_LINK_ADAPTER, svIsModifiedClick } from '@styloviz/core/nav';
@@ -166,7 +167,7 @@ export class SvButtonComponent {
   /** Native button type when not in link mode. @default 'button' */
   type         = input<ButtonType>('button');
   /** Disable interaction and dim the button. @default false */
-  disabled     = input<boolean>(false);
+  disabled     = input(false, { transform: booleanAttribute });
   /** Show a loading indicator and block activation. @default false */
   loading      = input<boolean>(false);
   /** Loading indicator style: spinner, dots or pulse. @default 'spinner' */
@@ -258,7 +259,7 @@ export class SvButtonComponent {
   /** Native tooltip / title attribute. */
   title     = input<string>('');
   /** Autofocus the control on render. @default false */
-  autofocus = input<boolean>(false);
+  autofocus = input(false, { transform: booleanAttribute });
 
   // ── Output ────────────────────────────────────────────────────────────────
 
@@ -403,6 +404,10 @@ export class SvButtonComponent {
   private _lastAccepted: number | null = null;
   private readonly _links = inject(SV_LINK_ADAPTER);
 
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/button]');
+  }
+
   handleClick(event: MouseEvent): void {
     if (this.isDisabled() || this._isRepeatSubmit()) {
       // `preventDefault` matters as much as the suppressed output: in link mode
@@ -517,80 +522,80 @@ export class SvButtonComponent {
    */
   private _solid(v: ButtonVariant): string {
     const map: Record<ButtonVariant, string> = {
-      primary:   'bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 focus-visible:ring-primary-500',
+      primary:   'sv-tone-primary bg-tone-600 text-white hover:bg-tone-700 active:bg-tone-800 focus-visible:ring-tone-500',
       brand:     'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 focus-visible:ring-brand-500',
       secondary: 'bg-gray-100 text-gray-900 hover:bg-gray-200 active:bg-gray-300 focus-visible:ring-gray-400 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 dark:active:bg-gray-800',
-      success:   'bg-accent-700 text-white hover:bg-accent-800 active:bg-accent-900 focus-visible:ring-accent-500',
-      warning:   'bg-warning-500 text-gray-900 hover:bg-warning-400 active:bg-warning-300 focus-visible:ring-warning-500',
-      danger:    'bg-danger-600 text-white hover:bg-danger-700 active:bg-danger-800 focus-visible:ring-danger-500',
-      info:      'bg-info-700 text-white hover:bg-info-800 active:bg-info-900 focus-visible:ring-info-500',
+      success:   'sv-tone-accent bg-tone-700 text-white hover:bg-tone-800 active:bg-tone-900 focus-visible:ring-tone-500',
+      warning:   'sv-tone-warning bg-tone-500 text-gray-900 hover:bg-tone-400 active:bg-tone-300 focus-visible:ring-tone-500',
+      danger:    'sv-tone-danger bg-tone-600 text-white hover:bg-tone-700 active:bg-tone-800 focus-visible:ring-tone-500',
+      info:      'sv-tone-info bg-tone-700 text-white hover:bg-tone-800 active:bg-tone-900 focus-visible:ring-tone-500',
       neutral:   'bg-gray-800 text-white hover:bg-gray-900 focus-visible:ring-gray-600 dark:bg-gray-600 dark:hover:bg-gray-500',
       ghost:     'bg-transparent text-gray-700 hover:bg-gray-100 focus-visible:ring-gray-400 dark:text-gray-300 dark:hover:bg-gray-800',
-      link:      'bg-transparent text-primary-600 hover:text-primary-700 hover:underline focus-visible:ring-primary-500 dark:text-primary-400',
+      link:      'sv-tone-primary bg-transparent text-tone-600 hover:text-tone-700 hover:underline focus-visible:ring-tone-500 dark:text-tone-400',
     };
     return map[v];
   }
 
   private _outline(v: ButtonVariant): string {
     const map: Record<ButtonVariant, string> = {
-      primary:   'border border-primary-600 text-primary-600 bg-transparent hover:bg-primary-50 focus-visible:ring-primary-500 dark:border-primary-500 dark:text-primary-400 dark:hover:bg-primary-900/20',
+      primary:   'sv-tone-primary border border-tone-600 text-tone-600 bg-transparent hover:bg-tone-50 focus-visible:ring-tone-500 dark:border-tone-500 dark:text-tone-400 dark:hover:bg-tone-900/20',
       brand:     'border border-brand-600 text-brand-700 bg-transparent hover:bg-brand-50 focus-visible:ring-brand-500 dark:border-brand-500 dark:text-brand-300 dark:hover:bg-brand-500/10',
       secondary: 'border border-gray-300 text-gray-700 bg-transparent hover:bg-gray-50 focus-visible:ring-gray-400 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800',
-      success:   'border border-accent-600 text-accent-700 bg-transparent hover:bg-accent-50 focus-visible:ring-accent-500 dark:border-accent-500 dark:text-accent-400 dark:hover:bg-accent-900/20',
-      warning:   'border border-warning-500 text-warning-700 bg-transparent hover:bg-warning-50 focus-visible:ring-warning-400 dark:border-warning-400 dark:text-warning-400 dark:hover:bg-warning-900/20',
-      danger:    'border border-danger-600 text-danger-600 bg-transparent hover:bg-danger-50 hover:text-danger-700 focus-visible:ring-danger-500 dark:border-danger-500 dark:text-danger-400 dark:hover:bg-danger-900/20',
-      info:      'border border-info-500 text-info-700 bg-transparent hover:bg-info-50 focus-visible:ring-info-400 dark:border-info-400 dark:text-info-400 dark:hover:bg-info-900/20',
+      success:   'sv-tone-accent border border-tone-600 text-tone-700 bg-transparent hover:bg-tone-50 focus-visible:ring-tone-500 dark:border-tone-500 dark:text-tone-400 dark:hover:bg-tone-900/20',
+      warning:   'sv-tone-warning border border-tone-500 text-tone-700 bg-transparent hover:bg-tone-50 focus-visible:ring-tone-400 dark:border-tone-400 dark:text-tone-400 dark:hover:bg-tone-900/20',
+      danger:    'sv-tone-danger border border-tone-600 text-tone-600 bg-transparent hover:bg-tone-50 hover:text-tone-700 focus-visible:ring-tone-500 dark:border-tone-500 dark:text-tone-400 dark:hover:bg-tone-900/20',
+      info:      'sv-tone-info border border-tone-500 text-tone-700 bg-transparent hover:bg-tone-50 focus-visible:ring-tone-400 dark:border-tone-400 dark:text-tone-400 dark:hover:bg-tone-900/20',
       neutral:   'border border-gray-700 text-gray-800 bg-transparent hover:bg-gray-50 focus-visible:ring-gray-600 dark:border-gray-500 dark:text-gray-300 dark:hover:bg-gray-800',
       ghost:     'border border-transparent text-gray-600 bg-transparent hover:border-gray-300 hover:bg-gray-50 focus-visible:ring-gray-400 dark:text-gray-400 dark:hover:border-gray-600 dark:hover:bg-gray-800',
-      link:      'border border-transparent text-primary-600 bg-transparent hover:border-primary-300 hover:bg-primary-50 focus-visible:ring-primary-500 dark:text-primary-400 dark:hover:bg-primary-900/20',
+      link:      'sv-tone-primary border border-transparent text-tone-600 bg-transparent hover:border-tone-300 hover:bg-tone-50 focus-visible:ring-tone-500 dark:text-tone-400 dark:hover:bg-tone-900/20',
     };
     return map[v];
   }
 
   private _soft(v: ButtonVariant): string {
     const map: Record<ButtonVariant, string> = {
-      primary:   'bg-primary-50 text-primary-700 hover:bg-primary-100 focus-visible:ring-primary-400 dark:bg-primary-900/30 dark:text-primary-300 dark:hover:bg-primary-900/50',
+      primary:   'sv-tone-primary bg-tone-50 text-tone-700 hover:bg-tone-100 focus-visible:ring-tone-400 dark:bg-tone-900/30 dark:text-tone-300 dark:hover:bg-tone-900/50',
       brand:     'bg-brand-50 text-brand-800 hover:bg-brand-100 focus-visible:ring-brand-400 dark:bg-brand-500/15 dark:text-brand-200 dark:hover:bg-brand-500/25',
       secondary: 'bg-gray-100 text-gray-700 hover:bg-gray-200 focus-visible:ring-gray-400 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700',
-      success:   'bg-accent-50 text-accent-700 hover:bg-accent-100 focus-visible:ring-accent-400 dark:bg-accent-900/30 dark:text-accent-300 dark:hover:bg-accent-900/50',
-      warning:   'bg-warning-50 text-warning-700 hover:bg-warning-100 focus-visible:ring-warning-400 dark:bg-warning-900/30 dark:text-warning-300 dark:hover:bg-warning-900/50',
-      danger:    'bg-danger-50 text-danger-700 hover:bg-danger-100 focus-visible:ring-danger-400 dark:bg-danger-900/30 dark:text-danger-300 dark:hover:bg-danger-900/50',
-      info:      'bg-info-50 text-info-700 hover:bg-info-100 focus-visible:ring-info-400 dark:bg-info-900/30 dark:text-info-300 dark:hover:bg-info-900/50',
+      success:   'sv-tone-accent bg-tone-50 text-tone-700 hover:bg-tone-100 focus-visible:ring-tone-400 dark:bg-tone-900/30 dark:text-tone-300 dark:hover:bg-tone-900/50',
+      warning:   'sv-tone-warning bg-tone-50 text-tone-700 hover:bg-tone-100 focus-visible:ring-tone-400 dark:bg-tone-900/30 dark:text-tone-300 dark:hover:bg-tone-900/50',
+      danger:    'sv-tone-danger bg-tone-50 text-tone-700 hover:bg-tone-100 focus-visible:ring-tone-400 dark:bg-tone-900/30 dark:text-tone-300 dark:hover:bg-tone-900/50',
+      info:      'sv-tone-info bg-tone-50 text-tone-700 hover:bg-tone-100 focus-visible:ring-tone-400 dark:bg-tone-900/30 dark:text-tone-300 dark:hover:bg-tone-900/50',
       neutral:   'bg-gray-200 text-gray-700 hover:bg-gray-300 focus-visible:ring-gray-400 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600',
       ghost:     'bg-transparent text-gray-600 hover:bg-gray-100 focus-visible:ring-gray-400 dark:text-gray-400 dark:hover:bg-gray-800',
-      link:      'bg-transparent text-primary-600 hover:bg-primary-50 hover:underline focus-visible:ring-primary-400 dark:text-primary-400 dark:hover:bg-primary-900/20',
+      link:      'sv-tone-primary bg-transparent text-tone-600 hover:bg-tone-50 hover:underline focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:bg-tone-900/20',
     };
     return map[v];
   }
 
   private _ghost(v: ButtonVariant): string {
     const map: Record<ButtonVariant, string> = {
-      primary:   'bg-transparent text-primary-600 hover:bg-primary-50 focus-visible:ring-primary-400 dark:text-primary-400 dark:hover:bg-primary-900/20',
+      primary:   'sv-tone-primary bg-transparent text-tone-600 hover:bg-tone-50 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:bg-tone-900/20',
       brand:     'bg-transparent text-brand-700 hover:bg-brand-50 focus-visible:ring-brand-400 dark:text-brand-300 dark:hover:bg-brand-500/10',
       secondary: 'bg-transparent text-gray-700 hover:bg-gray-100 focus-visible:ring-gray-400 dark:text-gray-300 dark:hover:bg-gray-800',
-      success:   'bg-transparent text-accent-700 hover:bg-accent-50 focus-visible:ring-accent-400 dark:text-accent-400 dark:hover:bg-accent-900/20',
-      warning:   'bg-transparent text-warning-700 hover:bg-warning-50 focus-visible:ring-warning-400 dark:text-warning-400 dark:hover:bg-warning-900/20',
-      danger:    'bg-transparent text-danger-600 hover:bg-danger-50 hover:text-danger-700 focus-visible:ring-danger-400 dark:text-danger-400 dark:hover:bg-danger-900/20',
-      info:      'bg-transparent text-info-700 hover:bg-info-50 focus-visible:ring-info-400 dark:text-info-400 dark:hover:bg-info-900/20',
+      success:   'sv-tone-accent bg-transparent text-tone-700 hover:bg-tone-50 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:bg-tone-900/20',
+      warning:   'sv-tone-warning bg-transparent text-tone-700 hover:bg-tone-50 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:bg-tone-900/20',
+      danger:    'sv-tone-danger bg-transparent text-tone-600 hover:bg-tone-50 hover:text-tone-700 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:bg-tone-900/20',
+      info:      'sv-tone-info bg-transparent text-tone-700 hover:bg-tone-50 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:bg-tone-900/20',
       neutral:   'bg-transparent text-gray-600 hover:bg-gray-100 focus-visible:ring-gray-400 dark:text-gray-400 dark:hover:bg-gray-800',
       ghost:     'bg-transparent text-gray-500 hover:bg-gray-100 hover:text-gray-700 focus-visible:ring-gray-300 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200',
-      link:      'bg-transparent text-primary-600 hover:text-primary-700 focus-visible:ring-primary-400 dark:text-primary-400 dark:hover:text-primary-300',
+      link:      'sv-tone-primary bg-transparent text-tone-600 hover:text-tone-700 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:text-tone-300',
     };
     return map[v];
   }
 
   private _link(v: ButtonVariant): string {
     const map: Record<ButtonVariant, string> = {
-      primary:   'bg-transparent text-primary-600 underline-offset-4 hover:underline hover:text-primary-700 focus-visible:ring-primary-400 dark:text-primary-400 dark:hover:text-primary-300',
+      primary:   'sv-tone-primary bg-transparent text-tone-600 underline-offset-4 hover:underline hover:text-tone-700 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:text-tone-300',
       brand:     'bg-transparent text-brand-700 underline-offset-4 hover:underline hover:text-brand-800 focus-visible:ring-brand-400 dark:text-brand-300 dark:hover:text-brand-200',
       secondary: 'bg-transparent text-gray-600 underline-offset-4 hover:underline hover:text-gray-900 focus-visible:ring-gray-400 dark:text-gray-400 dark:hover:text-gray-200',
-      success:   'bg-transparent text-accent-700 underline-offset-4 hover:underline hover:text-accent-700 focus-visible:ring-accent-400 dark:text-accent-400 dark:hover:text-accent-300',
-      warning:   'bg-transparent text-warning-700 underline-offset-4 hover:underline focus-visible:ring-warning-400 dark:text-warning-400',
-      danger:    'bg-transparent text-danger-600 underline-offset-4 hover:underline hover:text-danger-700 focus-visible:ring-danger-400 dark:text-danger-400 dark:hover:text-danger-300',
-      info:      'bg-transparent text-info-700 underline-offset-4 hover:underline hover:text-info-700 focus-visible:ring-info-400 dark:text-info-400 dark:hover:text-info-300',
+      success:   'sv-tone-accent bg-transparent text-tone-700 underline-offset-4 hover:underline hover:text-tone-700 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:text-tone-300',
+      warning:   'sv-tone-warning bg-transparent text-tone-700 underline-offset-4 hover:underline focus-visible:ring-tone-400 dark:text-tone-400',
+      danger:    'sv-tone-danger bg-transparent text-tone-600 underline-offset-4 hover:underline hover:text-tone-700 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:text-tone-300',
+      info:      'sv-tone-info bg-transparent text-tone-700 underline-offset-4 hover:underline hover:text-tone-700 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:text-tone-300',
       neutral:   'bg-transparent text-gray-600 underline-offset-4 hover:underline hover:text-gray-900 focus-visible:ring-gray-400 dark:text-gray-300 dark:hover:text-gray-100',
       ghost:     'bg-transparent text-gray-500 underline-offset-4 hover:underline hover:text-gray-700 focus-visible:ring-gray-300 dark:text-gray-400 dark:hover:text-gray-200',
-      link:      'bg-transparent text-primary-600 underline underline-offset-4 hover:text-primary-800 focus-visible:ring-primary-400 dark:text-primary-400 dark:hover:text-primary-300',
+      link:      'sv-tone-primary bg-transparent text-tone-600 underline underline-offset-4 hover:text-tone-800 focus-visible:ring-tone-400 dark:text-tone-400 dark:hover:text-tone-300',
     };
     return map[v];
   }
@@ -605,8 +610,8 @@ export class SvButtonComponent {
    *
    * ★★ EVERY ROW STARTS AT THE STEP ITS SOLID ROW STARTS AT, AND THAT IS A
    *    CONTRAST FIX, NOT A STYLE PREFERENCE. These rows used to open two to
-   *    three steps lighter than `_solid` — `from-accent-400`, `from-warning-400`,
-   *    `from-info-400`, `from-primary-500` — under the same `text-white`. A
+   *    three steps lighter than `_solid` — `sv-tone-accent from-tone-400`, `sv-tone-warning from-tone-400`,
+   *    `sv-tone-info from-tone-400`, `sv-tone-primary from-tone-500` — under the same `text-white`. A
    *    gradient's leftmost pixel IS its `from` stop, so the leftmost glyphs sat
    *    on it: white measured 1.72:1 on the warning row, 1.94 on success, 2.18 on
    *    info, 3.76 on primary and link, 3.81 on danger, 4.40 on brand. Nine of the
@@ -629,16 +634,16 @@ export class SvButtonComponent {
    */
   private _gradient(v: ButtonVariant): string {
     const map: Record<ButtonVariant, string> = {
-      primary:   'bg-gradient-to-r from-primary-600 to-brandaccent-700 text-white hover:from-primary-700 hover:to-brandaccent-800 focus-visible:ring-brandaccent-500',
+      primary:   'sv-tone-primary bg-gradient-to-r from-tone-600 to-brandaccent-700 text-white hover:from-tone-700 hover:to-brandaccent-800 focus-visible:ring-brandaccent-500',
       brand:     'bg-gradient-to-r from-brand-600 to-brandaccent-700 text-white hover:from-brand-700 hover:to-brandaccent-800 focus-visible:ring-brand-500',
       secondary: 'bg-gradient-to-r from-gray-100 to-gray-200 text-gray-900 hover:from-gray-200 hover:to-gray-300 focus-visible:ring-gray-400 dark:from-gray-700 dark:to-gray-800 dark:text-gray-100',
-      success:   'bg-gradient-to-r from-accent-700 to-teal-800 text-white hover:from-accent-800 hover:to-teal-900 focus-visible:ring-teal-500',
-      warning:   'bg-gradient-to-r from-warning-400 to-orange-500 text-gray-900 hover:from-warning-300 hover:to-orange-400 focus-visible:ring-orange-400',
-      danger:    'bg-gradient-to-r from-danger-600 to-danger-800 text-white hover:from-danger-700 hover:to-danger-900 focus-visible:ring-danger-500',
-      info:      'bg-gradient-to-r from-info-700 to-cyan-800 text-white hover:from-info-800 hover:to-cyan-900 focus-visible:ring-cyan-400',
+      success:   'sv-tone-accent bg-gradient-to-r from-tone-700 to-teal-800 text-white hover:from-tone-800 hover:to-teal-900 focus-visible:ring-teal-500',
+      warning:   'sv-tone-warning bg-gradient-to-r from-tone-400 to-orange-500 text-gray-900 hover:from-tone-300 hover:to-orange-400 focus-visible:ring-orange-400',
+      danger:    'sv-tone-danger bg-gradient-to-r from-tone-600 to-tone-800 text-white hover:from-tone-700 hover:to-tone-900 focus-visible:ring-tone-500',
+      info:      'sv-tone-info bg-gradient-to-r from-tone-700 to-cyan-800 text-white hover:from-tone-800 hover:to-cyan-900 focus-visible:ring-cyan-400',
       neutral:   'bg-gradient-to-r from-gray-700 to-gray-900 text-white hover:from-gray-800 hover:to-black focus-visible:ring-gray-600',
       ghost:     'bg-gradient-to-r from-gray-50 to-gray-100 text-gray-700 hover:from-gray-100 hover:to-gray-200 focus-visible:ring-gray-400 dark:from-gray-800 dark:to-gray-900 dark:text-gray-200',
-      link:      'bg-gradient-to-r from-primary-600 to-brand-700 text-white hover:from-primary-700 hover:to-brand-800 focus-visible:ring-brand-500',
+      link:      'sv-tone-primary bg-gradient-to-r from-tone-600 to-brand-700 text-white hover:from-tone-700 hover:to-brand-800 focus-visible:ring-brand-500',
     };
     return map[v];
   }

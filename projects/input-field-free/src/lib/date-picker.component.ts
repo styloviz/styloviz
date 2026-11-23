@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ApplicationRef,
   DestroyRef,
   ChangeDetectionStrategy,
@@ -22,6 +23,7 @@ import { NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { svIsRtl, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvFieldErrorComponent, createFieldError, type SvServerError } from '@styloviz/core/forms';
 import {
   svFirstDayOfWeek,
@@ -271,10 +273,10 @@ export class SvDatePickerComponent implements OnInit, OnDestroy, ControlValueAcc
   readonly dateDisabled = input<((date: Date) => boolean) | null>(null);
 
   /** Disables the trigger and prevents the popover from opening. */
-  readonly disabled = input<boolean>(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   /** Shows a red asterisk in the label. */
-  readonly required = input<boolean>(false);
+  readonly required = input(false, { transform: booleanAttribute });
 
   /** Explicit accessible name for the trigger (falls back to `label`). */
   readonly ariaLabel = input<string>('');
@@ -297,6 +299,10 @@ export class SvDatePickerComponent implements OnInit, OnDestroy, ControlValueAcc
 
   /** Merged disabled — the `[disabled]` input OR a disabled parent FormControl. */
   readonly resolvedDisabled = computed(() => this.disabled() || this._formDisabled());
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/input-field]');
+  }
 
   writeValue(v: string): void { this.value.set(v ?? ''); }
   registerOnChange(fn: (v: string) => void): void { this._onChange = fn; }

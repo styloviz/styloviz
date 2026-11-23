@@ -14,6 +14,7 @@ import {
   SvSkeletonShellComponent,
   type SvDataError,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvLabelPipe, injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
 import {
@@ -305,6 +306,10 @@ export class SvCitationSourcesComponent {
     }));
   });
 
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/citation-sources]');
+  }
+
   /** The named state a source renders instead of a link, or `null` to link it. */
   accessFor(source: SourceRef): SvSourceAccessState | null {
     return this.sourceMeta().get(source.id)?.access ?? null;
@@ -367,6 +372,9 @@ export class SvCitationSourcesComponent {
   isOpen(sourceId: string): boolean {
     return this.openSourceId() === sourceId;
   }
+
+  /** Id prefix of each source row's description; the row's `$index` completes it. */
+  protected readonly sourceDescPrefix = `${this.uid}-srcdesc-`;
 
   /** Instance-scoped element id, so two of these never collide on one page. */
   citeId(suffix: string): string {

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import type { SvDataSummary } from './data-summary';
-import { svWarn } from '@styloviz/core/dev';
+import { svCheckStyles, svWarn } from '@styloviz/core/dev';
 
 declare const ngDevMode: boolean | undefined;
 
@@ -70,4 +70,8 @@ export class SvDataSummaryTableComponent {
     // element announces the table as having a name and then reads nothing.
     return trimmed;
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/core/a11y]');
+  }
 }

@@ -23,6 +23,7 @@ import {
 } from '@angular/core';
 import { SvLiveAnnouncer, svUniqueId } from '@styloviz/core/a11y';
 import { SvErrorShellComponent, SvStaleDirective, type SvDataError, type SvEmptyReason } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { svFormatCount, svLocale, injectSvLabels, SvLabelPipe, svFormatLabel } from '@styloviz/core/i18n';
 import { createPortalHost, type SvPortalHost } from '@styloviz/core/overlay';
@@ -278,7 +279,7 @@ export class SvSearchBarComponent implements OnInit, OnDestroy {
   noResultsHint = input<string>('');
 
   /** Whether the input is disabled. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
 
   /**
    * Debounce delay in milliseconds before `searched` emits.
@@ -752,6 +753,7 @@ export class SvSearchBarComponent implements OnInit, OnDestroy {
   });
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/search-bar]');
     // Announce a settled count once, throttled and keyed, so typing "inv" →
     // "invo" → "invoi" says the latest count rather than three stale ones.
     let last = '';

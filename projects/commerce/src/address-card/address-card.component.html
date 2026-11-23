@@ -3,7 +3,6 @@
   class="group relative flex h-full flex-col rounded-2xl border bg-white p-4 transition-colors duration-150 dark:bg-gray-900"
   [attr.role]="selectable() ? 'radio' : null"
   [attr.aria-checked]="selectable() ? selected() : null"
-  [attr.aria-label]="selectable() ? (labels.selectAddressFor | svLabel: { name: fullName() }) : null"
   [attr.tabindex]="selectable() ? 0 : null"
   (click)="onSelect()"
   (keydown.enter)="onKeydownSelect($event)"
@@ -17,6 +16,10 @@
       : ''
   ]"
 >
+  <!-- As a picker the card is a `radio` named by its content — label, badges,
+       name, street — which is what tells two addresses of one person apart
+       ("Select address for Ada Lovelace" named both alike) and what voice
+       control can say (WCAG 2.5.3, m-35). -->
   <!-- Selectable radio indicator (visual only — the whole card is the target) -->
   @if (selectable()) {
     <span

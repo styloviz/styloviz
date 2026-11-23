@@ -9,6 +9,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SV_AI_LABELS, type SvAiLabels } from '@styloviz/ai/labels';
@@ -134,6 +135,7 @@ export class SvMessageActionsComponent {
   private resetTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/ai/message-actions]');
     this.destroyRef.onDestroy(() => this.clearReset());
   }
 

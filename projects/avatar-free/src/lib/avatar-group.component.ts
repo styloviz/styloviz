@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvLabelPipe, injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SvAvatarComponent, type AvatarColor, type AvatarShape, type AvatarSize, type AvatarStatus } from './avatar.component';
 import { SV_AVATAR_LABELS } from './avatar-free.labels';
@@ -114,6 +115,10 @@ export class SvAvatarGroupComponent {
   readonly roundClass = computed(() =>
     this.shape() === 'circle' ? 'rounded-full' : this.shape() === 'rounded' ? 'rounded-lg' : 'rounded-none',
   );
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/avatar]');
+  }
 
   memberKey(m: AvatarGroupMember): string {
     return m.id ?? m.name;

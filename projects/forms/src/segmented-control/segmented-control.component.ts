@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -12,6 +13,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { svRovingTarget, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvFieldErrorComponent, createFieldError, type SvServerError } from '@styloviz/core/forms';
 import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
 import { SV_FORMS_LABELS } from '@styloviz/forms/labels';
@@ -136,7 +138,7 @@ export class SvSegmentedControlComponent implements ControlValueAccessor {
   /** Stretch segments to fill the container width. @default false */
   fullWidth = input<boolean>(false);
   /** Disable the whole control. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
   /** Accessible name for the group. */
   ariaLabel = input<string>('');
 
@@ -172,6 +174,10 @@ export class SvSegmentedControlComponent implements ControlValueAccessor {
   readonly selectsOnMove = computed(
     () => !this.isTablist() || this.activation() === 'automatic',
   );
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/segmented-control]');
+  }
 
   /**
    * The DOM id of one segment, so a panel can point back with

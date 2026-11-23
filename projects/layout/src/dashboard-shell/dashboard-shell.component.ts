@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, contentChild, ElementRef, forwardRef, inject, input, model, viewChild } from '@angular/core';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { svFragmentHref } from '@styloviz/core/nav';
 import { SV_LAYOUT_LABELS } from '@styloviz/layout/labels';
@@ -89,6 +90,10 @@ export class SvDashboardShellComponent implements SvShellContext {
 
   /** @internal Offsets the content only when a sidebar is projected. */
   protected readonly sidebar = contentChild(SvSidebarComponent);
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/dashboard-shell]');
+  }
 
   /** Toggle the desktop icon rail. */
   toggleCollapsed(): void {

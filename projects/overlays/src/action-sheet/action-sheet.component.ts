@@ -22,6 +22,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, NgClass, isPlatformBrowser } from '@angular/common';
 import { prefersReducedMotion, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svIsSwipePointer, svSwipeDismisses, svSwipeGesture } from '@styloviz/core/gestures';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import {
@@ -237,6 +238,7 @@ export class SvActionSheetComponent implements OnDestroy {
   });
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/overlays/action-sheet]');
     // However `open` changed — `[(open)]`, `show()`, `close()` — this is where it takes effect.
     effect(() => {
       const open = this.open();

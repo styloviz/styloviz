@@ -43,6 +43,8 @@ export const SV_FORMS_LABELS_PT_BR: { readonly forms: SvFormsLabels } = {
     cannotJumpToField: '(não foi possível ir para este campo)',
     emptyValue: 'Vazio',
     fieldRequired: 'Este campo não pode ficar vazio',
+    inplaceEdit: 'Editar',
+    inplaceEditField: 'Editar {field}',
     conflictYours: 'Sua versão',
     conflictKeepMine: 'Manter a minha',
     conflictTheirs: 'Versão deles',

@@ -13,7 +13,7 @@ import {
   SvSkeletonShellComponent,
   type SvDataError,
 } from '@styloviz/core/data';
-import { svWarnOnce, svWarnSimulating } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce, svWarnSimulating } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_AI_INSIGHT_CARDS_LABELS } from './ai-insight-cards.labels';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
@@ -58,7 +58,7 @@ import { registerAiInsightCardsIcons } from './ai-insight-cards.component.icons'
  *
  * `revenue` and `performance` needed glyphs the FREE registry did not have, so
  * `banknote` and `bolt` were **moved** from `@styloviz-pro/icons` into it —
- * this is a free package, and `<sv-icon>` resolves the free registry only.
+ * this is a free package, so the glyphs it names itself must be free ones.
  */
 const CATEGORY_ICONS: Record<InsightCategory, string> = {
   revenue:     'banknote',
@@ -337,6 +337,10 @@ export class SvAiInsightCardsComponent implements OnDestroy {
     svSampleLabel(this.sampleCount(), this.insights().length, this.labels),
   );
 
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/ai-insight-cards]');
+  }
+
   /** Where a reader can go and check one insight, and what to say when nowhere. */
   evidence(insight: AiInsight): SvInsightEvidence {
     return svInsightEvidence(insight, this.labels);
@@ -492,23 +496,23 @@ export class SvAiInsightCardsComponent implements OnDestroy {
 
   priorityDotClass(p: InsightPriority): string {
     return ({ critical: 'bg-danger-500', high: 'bg-warning-500',
-              medium: 'bg-primary-500', low: 'bg-gray-400 dark:bg-gray-500' })[p];
+              medium: 'sv-tone-primary bg-tone-500', low: 'bg-gray-400 dark:bg-gray-500' })[p];
   }
 
   priorityBadgeClass(p: InsightPriority): string {
     return ({
-      critical: 'bg-danger-50 text-danger-700 ring-danger-200/60 dark:bg-danger-900/30 dark:text-danger-300 dark:ring-danger-800/40',
-      high:     'bg-warning-50 text-warning-700 ring-warning-200/60 dark:bg-warning-900/30 dark:text-warning-300 dark:ring-warning-800/40',
-      medium:   'bg-primary-50 text-primary-700 ring-primary-200/60 dark:bg-primary-900/30 dark:text-primary-300 dark:ring-primary-800/40',
+      critical: 'sv-tone-danger bg-tone-50 text-tone-700 ring-tone-200/60 dark:bg-tone-900/30 dark:text-tone-300 dark:ring-tone-800/40',
+      high:     'sv-tone-warning bg-tone-50 text-tone-700 ring-tone-200/60 dark:bg-tone-900/30 dark:text-tone-300 dark:ring-tone-800/40',
+      medium:   'sv-tone-primary bg-tone-50 text-tone-700 ring-tone-200/60 dark:bg-tone-900/30 dark:text-tone-300 dark:ring-tone-800/40',
       low:      'bg-gray-100 text-gray-600 ring-gray-200/60 dark:bg-gray-800 dark:text-gray-400 dark:ring-gray-700',
     })[p];
   }
 
   priorityAccentClass(p: InsightPriority): string {
     return ({
-      critical: 'from-danger-500 to-danger-700', // sv-i18n-ignore: Tailwind classes
-      high:     'from-warning-500 to-orange-600', // sv-i18n-ignore: Tailwind classes
-      medium:   'from-primary-500 to-primary-700', // sv-i18n-ignore: Tailwind classes
+      critical: 'sv-tone-danger from-tone-500 to-tone-700', // sv-i18n-ignore: Tailwind classes
+      high:     'sv-tone-warning from-tone-500 to-orange-600', // sv-i18n-ignore: Tailwind classes
+      medium:   'sv-tone-primary from-tone-500 to-tone-700', // sv-i18n-ignore: Tailwind classes
       low:      'from-gray-400 to-gray-600', // sv-i18n-ignore: Tailwind classes
     })[p];
   }
@@ -561,9 +565,9 @@ export class SvAiInsightCardsComponent implements OnDestroy {
   }
 
   confidenceTextClass(n: number): string {
-    if (n >= 80) return 'text-accent-700 dark:text-accent-400';
-    if (n >= 65) return 'text-warning-700 dark:text-warning-400';
-    return 'text-danger-600 dark:text-danger-400';
+    if (n >= 80) return 'sv-tone-accent text-tone-700 dark:text-tone-400';
+    if (n >= 65) return 'sv-tone-warning text-tone-700 dark:text-tone-400';
+    return 'sv-tone-danger text-tone-600 dark:text-tone-400';
   }
 
   ringDash(pct: number): string {
@@ -571,8 +575,8 @@ export class SvAiInsightCardsComponent implements OnDestroy {
   }
 
   trendClass(trend?: string): string {
-    if (trend === 'up')   return 'text-accent-700 dark:text-accent-400';
-    if (trend === 'down') return 'text-danger-600 dark:text-danger-400';
+    if (trend === 'up')   return 'sv-tone-accent text-tone-700 dark:text-tone-400';
+    if (trend === 'down') return 'sv-tone-danger text-tone-600 dark:text-tone-400';
     return 'text-gray-600 dark:text-gray-400';
   }
 
@@ -761,8 +765,8 @@ export class SvAiInsightCardsComponent implements OnDestroy {
 
   severityClass(severity: SvAnomalySeverity): string {
     switch (severity) {
-      case 'severe':  return 'bg-danger-100 text-danger-700 dark:bg-danger-900/30 dark:text-danger-400';
-      case 'notable': return 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-400';
+      case 'severe':  return 'sv-tone-danger bg-tone-100 text-tone-700 dark:bg-tone-900/30 dark:text-tone-400';
+      case 'notable': return 'sv-tone-warning bg-tone-100 text-tone-700 dark:bg-tone-900/30 dark:text-tone-400';
       case 'none':    return 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400';
     }
   }

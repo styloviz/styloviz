@@ -17,7 +17,7 @@ import {
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { SvLiveAnnouncer, svUniqueId } from '@styloviz/core/a11y';
 import { type SvUnresolvedValue } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { svNavParam } from '@styloviz/core/nav';
 import { svRecoverFocus } from '@styloviz/core/overlay';
@@ -782,6 +782,7 @@ export class SvAccordionComponent {
   private readonly cdr = inject(ChangeDetectorRef);
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/accordion]');
     // ── Print (FL-J3-NV-04): reveal everything for the snapshot, then withdraw.
     // The host's own window, so an iframe prints its own accordion; nothing on
     // the server, which never prints.

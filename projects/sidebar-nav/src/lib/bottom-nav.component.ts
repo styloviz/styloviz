@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { type MenuItem } from '@styloviz/core/models';
 import { SV_LINK_ADAPTER, svIsModifiedClick, svNavRecorder } from '@styloviz/core/nav';
@@ -219,6 +219,7 @@ export class SvBottomNavComponent {
   });
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/sidebar-nav]');
     effect(() => {
       const count = this.items().length;
       if (count > MAX_ITEMS) {

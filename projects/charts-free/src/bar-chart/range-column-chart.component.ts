@@ -9,6 +9,7 @@ import {
 import { NgClass } from '@angular/common';
 import { type SvDataSummary } from '@styloviz/core/a11y';
 import { SvChartFrameComponent, type SvDataError, type SvValuePolicy } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvChartAnimDirective } from '@styloviz/core/directives';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_CHARTS_LABELS } from '@styloviz/charts/labels';
@@ -247,6 +248,10 @@ export class SvRangeColumnChartComponent {
       })
     );
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/bar-chart]');
+  }
 
   gridLineY(v: number): number {
     return this.plotH() - (v / this.axisMax()) * this.plotH();

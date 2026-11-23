@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import {
   SvEmptyShellComponent,
   SvErrorShellComponent,
@@ -7,6 +7,7 @@ import {
   type SvDataError,
   type SvItemKey,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SV_AI_LABELS, type SvAiLabels } from '@styloviz/ai/labels';
@@ -69,7 +70,7 @@ export class SvSuggestionsComponent {
   readonly max = input<number>(0);
 
   /** Disable every suggestion — while a reply is in flight, for instance. @default false */
-  readonly disabled = input<boolean>(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   /** True while the host is fetching suggestions. @default false */
   readonly loading = input<boolean>(false);
@@ -118,6 +119,10 @@ export class SvSuggestionsComponent {
 
   /** @internal Whether rows carry their description and icon tile. */
   protected readonly isChips = computed(() => this.layout() === 'chips');
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/ai/suggestions]');
+  }
 
   /** @internal */
   protected choose(item: SvSuggestion): void {

@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   Component,
   input,
   output,
@@ -12,6 +13,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svDescribedBy, svNumberOr } from '@styloviz/core/forms';
 import { svCurrencyAffix, svFormatNumber, injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -305,16 +307,16 @@ export class SvNumberInputComponent implements ControlValueAccessor {
   // ── State ─────────────────────────────────────────────────────────────────
 
   /** Disable the input and buttons. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
 
   /** Make the input read-only (buttons still disabled). @default false */
-  readonly = input<boolean>(false);
+  readonly = input(false, { transform: booleanAttribute });
 
   /** Mark the field as required (native `required` + `aria-required`). @default false */
-  required = input<boolean>(false);
+  required = input(false, { transform: booleanAttribute });
 
   /** Autofocus the input on render. @default false */
-  autofocus = input<boolean>(false);
+  autofocus = input(false, { transform: booleanAttribute });
 
   /**
    * Let the mouse wheel step the value while the field has focus — the native
@@ -430,6 +432,10 @@ export class SvNumberInputComponent implements ControlValueAccessor {
     return p || s ? `${p}${n}${s}` : (this.locale() ? n : '');
   });
 
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/number-input]');
+  }
+
   // ★ A programmatic write — a form reset, a server echo — DOES clear the draft.
   //   It is the host stating a value, not an input signal drifting underneath a
   //   focused field, and a reset the user cannot see is a reset that did not
@@ -510,7 +516,7 @@ export class SvNumberInputComponent implements ControlValueAccessor {
 
   readonly hintColorClass = computed<string>(() =>
     this.resolvedError()
-      ? 'text-danger-600 dark:text-danger-400'
+      ? 'sv-tone-danger text-tone-600 dark:text-tone-400'
       : 'text-gray-500 dark:text-gray-400'
   );
 
@@ -523,8 +529,8 @@ export class SvNumberInputComponent implements ControlValueAccessor {
 
   private readonly _btnColor = computed<string>(() =>
     this.qtyMode()
-      ? 'bg-white text-gray-600 hover:bg-primary-50 hover:text-primary-600 active:bg-primary-100 ' +
-        'dark:bg-gray-800/40 dark:text-gray-300 dark:hover:bg-primary-900/20 dark:hover:text-primary-300'
+      ? 'sv-tone-primary bg-white text-gray-600 hover:bg-tone-50 hover:text-tone-600 active:bg-tone-100 ' +
+        'sv-tone-primary dark:bg-gray-800/40 dark:text-gray-300 dark:hover:bg-tone-900/20 dark:hover:text-tone-300'
       : 'bg-gray-50 text-gray-500 hover:bg-gray-100 hover:text-gray-700 active:bg-gray-200 active:text-gray-700 ' +
         'dark:bg-gray-700/60 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200 dark:active:bg-gray-600 dark:active:text-gray-200'
   );
@@ -536,8 +542,8 @@ export class SvNumberInputComponent implements ControlValueAccessor {
     // still needs the field to look wrong, or the border and `aria-invalid`
     // disagree about the same value.
     const border = this.isInvalid()
-      ? 'border-danger-400 focus-within:border-danger-500 focus-within:ring-danger-100 dark:border-danger-500 dark:focus-within:ring-danger-900/30'
-      : 'border-gray-300 focus-within:border-primary-500 focus-within:ring-primary-100 dark:border-gray-600 dark:focus-within:border-primary-500 dark:focus-within:ring-primary-900/30';
+      ? 'sv-tone-danger border-tone-400 focus-within:border-tone-500 focus-within:ring-tone-100 dark:border-tone-500 dark:focus-within:ring-tone-900/30'
+      : 'sv-tone-primary border-gray-300 focus-within:border-tone-500 focus-within:ring-tone-100 dark:border-gray-600 dark:focus-within:border-tone-500 dark:focus-within:ring-tone-900/30';
     return `${shape} ${border}` + (this.resolvedDisabled() ? ' opacity-50 cursor-not-allowed' : '');
   });
 

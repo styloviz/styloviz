@@ -52,9 +52,8 @@ interface TeamNotice {
  * AccountTeamComponent
  *
  * Who has access, and at what level — the "team" quarter of the packaging
- * job. Deliberately a flat member list rather than the admin template's
- * separate Roles/Permissions pages: this template ships standalone, so it
- * keeps the smallest UI that still answers "who's on this account and what
+ * job. Deliberately a flat member list rather than separate Roles and
+ * Permissions pages: this template ships standalone, so it keeps the smallest UI that still answers "who's on this account and what
  * can they do."
  */
 @Component({

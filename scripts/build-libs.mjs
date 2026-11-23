@@ -26,7 +26,7 @@ const ROOT = process.cwd();
  * `ng update` / `ng add` support in each built package (FL-B7). Every manifest
  * declares `ng-update.migrations: ./schematics/migration.json`; the file is
  * written here rather than kept 107 times in the repo. @styloviz/core carries
- * the real collection — the 2.0 migrations and `ng add` — copied from
+ * the real collection — the 2.0 migrations, `ng add` and `sources` — copied from
  * tools/schematics (the @styloviz/schematics source); the others ship an empty
  * one, so a migration runs once however many kit packages `ng update` moves.
  * The nested package.json makes the folder CommonJS: a library's dist is ESM.
@@ -45,15 +45,17 @@ function writeSchematics(dir) {
     return;
   }
   const src = path.join(ROOT, 'tools', 'schematics');
-  for (const entry of ['migration.json', 'migrations', 'ng-add']) {
+  for (const entry of ['migration.json', 'migrations', 'ng-add', 'sources', 'lib']) {
     fs.cpSync(path.join(src, entry), path.join(out, entry), { recursive: true });
   }
   const collection = JSON.parse(fs.readFileSync(path.join(src, 'collection.json'), 'utf8'));
-  fs.writeFileSync(
-    path.join(out, 'collection.json'),
-    `${JSON.stringify({ schematics: { 'ng-add': collection.schematics['ng-add'] } }, null, 2)}\n`,
-  );
+  // `ng-add-sources` is ng add's private step 8, run by its install task: leave
+  // it out and every `ng add` that installs something fails after the install.
+  const shipped = Object.fromEntries(CORE_SCHEMATICS.map((name) => [name, collection.schematics[name]]));
+  fs.writeFileSync(path.join(out, 'collection.json'), `${JSON.stringify({ schematics: shipped }, null, 2)}\n`);
 }
+/** The schematics @styloviz/core ships (migrate-primeng stays in @styloviz/schematics). */
+const CORE_SCHEMATICS = ['ng-add', 'ng-add-sources', 'sources'];
 const PROJECTS_DIR = path.join(ROOT, 'projects');
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');

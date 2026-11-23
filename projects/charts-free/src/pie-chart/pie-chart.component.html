@@ -27,7 +27,7 @@
 
   <!-- Title -->
   @if (title()) {
-    <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
+    <h3 data-sv-chart-title class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
   }
 
   <!-- Chart + Legend wrapper -->
@@ -117,10 +117,10 @@
                button: reachable by Tab, activated by Enter/Space, and announced
                as actionable. It was a <div> with a click handler — usable only
                with a mouse. -->
-          <button type="button"
+          <button data-sv-legend-item type="button"
                   class="flex items-center gap-1.5 min-w-0 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400/60"
                   (click)="onSliceClick(i)">
-            <span
+            <span data-sv-legend-swatch
               class="inline-block h-2.5 w-2.5 rounded-full shrink-0"
               [style.background-color]="arc.color"
             ></span>

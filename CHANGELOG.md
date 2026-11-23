@@ -11,7 +11,814 @@ Every package in the kit shares one version, sourced from `packages.json`.
 
 ---
 
-## [Unreleased]
+## [2.1.0] — 2026-11-22
+
+### Added — `ng g @styloviz/core:sources`: pay only for the components you use
+
+`ng add` pointed Tailwind at every installed kit package, so with `@styloviz/all`
+an app's stylesheet carries every component's classes, used or not: 434 kB for
+an empty app, 686 kB with the Pro bundle, and a real app fails Angular's default
+1 MB budget. The new schematic follows the app's imports into the installed
+packages and writes one `@source` per kit file they reach, in a marked block of
+the global stylesheet, plus `source(none)` on the Tailwind import (without it
+Tailwind widens each file back to its whole package).
+
+- The `ng add` demo app: stylesheet 434 kB → 86 kB, initial bundle 667 kB →
+  319 kB, no budget warning.
+- `--check` fails when the list is out of date, for CI; `--all` writes the broad
+  lines back.
+- `--from-build` lists what a production build actually shipped (`ng build
+  --stats-json`), so a component imported but never used in a template drops
+  out too; stats older than the app's code or install are refused.
+- The block also lists what the automatic scan used to find: the app's source
+  root, library projects, asset folders, and app files imported from elsewhere.
+- `ng add` now runs it, once its install is done, so a new app's first build
+  fits Angular's default budgets. Where the list cannot be exact yet — a kit
+  package in `package.json` that is not installed (`--skip-install`), or a
+  source root that contains `node_modules` — the broad lines stay and `ng add`
+  says what to run; `--sources=false` keeps them on purpose. A later `ng add`
+  keeps the block up to date.
+- With Pro installed, the broad lines now include `@styloviz-pro`: a Pro buyer
+  no longer adds that line by hand, and an app that misses it no longer
+  renders Pro components unstyled without a word.
+- The kit stylesheet is also shipped in parts (`@styloviz/core/styles/parts/`),
+  and `sources` imports only the parts the app uses: the glow (30 kB), the
+  four preset themes (5 kB) and each component's animations are no longer paid
+  for by an app that never shows them. The `ng add` demo app goes on to 47 kB
+  of CSS (initial bundle 280 kB). `styloviz.css` itself is unchanged.
+
+### Added — a development warning when a component's styles were not generated
+
+A kit component whose file Tailwind did not scan renders with none of its
+classes, and nothing said why: a Pro buyer without the `@styloviz-pro` line,
+or an app that started using a component after its `@source` lines were
+written. Now, in a development build, every public component checks once per
+page that Tailwind wrote the one-line marker rule of the file it ships in, and
+the console names each entry point that is missing (`@styloviz/forms/checkbox
+is not scanned by Tailwind…`) with the command that fixes it,
+`ng g @styloviz/core:sources`.
+
+- Production builds and servers skip it, and it stays quiet when the kit
+  stylesheet is not on the page at all (a unit test, for instance).
+- It reads styles after the page's `load`, so a stylesheet that arrives late is
+  not blamed, and reports everything due at once in one warning.
+- `provideSvDiagnostics({ styleCheck: false })` turns off just this check;
+  `silent: true` turns it off with the rest.
+- Each kit file Tailwind scans adds its marker rule to the stylesheet, about
+  85 bytes: 4 kB for the typical app in the consumer smoke test (465 → 469 kB
+  initial, with `sources`), 18 kB with the broad lines that scan every package.
+
+### Added — a guide to stylesheet size and budgets
+
+A new page, [Stylesheet size and budgets](https://styloviz.dev/docs/stylesheet-size),
+shows what `ng add` writes to `styles.css` and why the Tailwind import says
+`source(none)`, how to keep the list current (the development warning,
+`--check` in CI, `--from-build`), where your own folders and class names go,
+and the measured initial bundles against Angular's default budgets. The setup
+step on `/docs`, the PrimeNG migration guide, every package README, the header
+of `styloviz.css` and `llms.txt` now point to `ng g @styloviz/core:sources`
+after the broad `@source` lines they show.
+
+### Deprecated — 21 names exported with two different meanings
+
+Twenty-one exported names meant one thing in one package and something else in
+another: `AiModel` was the chat's five-field model and the selector's sixteen,
+`ToolCall` the card's call and the activity log's, `svZoneOffsetMinutes` took
+its arguments in opposite orders in core and the scheduler. An app using both
+packages needed an import alias, and a value built for one did not type-check
+in the other. `@styloviz/pro` had already renamed one side of most pairs to
+keep its `export *` from dropping them; the packages now use the same names.
+
+In each pair one package keeps the name and the other gets a distinct one; the
+old name stays as a `@deprecated` alias, so nothing breaks, and is removed in
+3.0. `SvSize` was the same shape twice: `@styloviz-pro/image-editor` now
+re-exports core's.
+
+| Package | Old name (deprecated) | New name | Also exported, differently, by |
+|---|---|---|---|
+| `@styloviz-pro/ai-chat` | `AiModel` | `ChatAiModel` | `@styloviz-pro/ai-model-selector` |
+| `@styloviz-pro/ai-chat` | `DEMO_MODELS` | `DEMO_CHAT_MODELS` | `@styloviz-pro/ai-model-selector` |
+| `@styloviz-pro/ai-chat` | `svFormatBytes` | `svFormatAttachmentBytes` | `@styloviz/commerce` |
+| `@styloviz-pro/ai-agent-activity-log` | `ToolCall` | `ActivityToolCall` | `@styloviz-pro/tool-call-card` |
+| `@styloviz-pro/ai-chat-transport` | `SvFrameVerdict` | `SvSocketFrameVerdict` | `@styloviz/image-compare` |
+| `@styloviz-pro/artifact-panel` | `SvDiffLine` | `SvArtifactDiffLine` | `@styloviz/core` |
+| `@styloviz-pro/artifact-panel` | `svDiffSummary` | `svArtifactDiffSummary` | `@styloviz/core` |
+| `@styloviz-pro/artifact-panel` | `svLineDiff` | `svArtifactLineDiff` | `@styloviz/code-block` |
+| `@styloviz-pro/commerce` | `BadgeColor` | `ThumbnailBadgeColor` | `@styloviz-pro/tree-view` |
+| `@styloviz-pro/display` | `HeatmapVariant` | `HeatmapCalendarVariant` | `@styloviz-pro/charts` |
+| `@styloviz-pro/display` | `PipelineStage` | `WidgetGridPipelineStage` | `@styloviz-pro/rag-knowledge-base` |
+| `@styloviz-pro/embedding-map` | `SvGridCell` | `SvSpatialGridCell` | `@styloviz-pro/rich-editor` |
+| `@styloviz-pro/eval-scorecard` | `DEMO_RUN` | `DEMO_EVAL_RUN` | `@styloviz-pro/ai-agent-activity-log` |
+| `@styloviz-pro/eval-scorecard` | `svFormatDelta` | `svFormatEvalDelta` | `@styloviz-pro/prompt-template-library` |
+| `@styloviz-pro/forms` | `SvFieldError` | `SvSchemaFieldError` | `@styloviz/core` |
+| `@styloviz-pro/rag-knowledge-base` | `DEMO_SOURCES` | `DEMO_KB_SOURCES` | `@styloviz/citation-sources` |
+| `@styloviz-pro/rag-knowledge-base` | `RunStatus` | `RagRunStatus` | `@styloviz-pro/ai-workflow-builder` |
+| `@styloviz-pro/reasoning-trace` | `svConfidenceLabel` | `svStepConfidenceLabel` | `@styloviz-pro/rag-knowledge-base` |
+| `@styloviz-pro/rich-editor` | `SvDiffOptions` | `SvRichTextDiffOptions` | `@styloviz/core` |
+| `@styloviz-pro/rich-editor` | `SvDiffResult` | `SvRichTextDiffResult` | `@styloviz/core` |
+| `@styloviz-pro/scheduler` | `svZoneOffsetMinutes` | `svSchedulerZoneOffsetMinutes` | `@styloviz/core (arguments the other way round)` |
+
+A new gate, `check:export-names`, fails on any name that means two things across
+the kit (and on a name `@styloviz/pro`'s stars would both provide).
+
+### Fixed — a free component draws a Pro icon your app registered
+
+`<sv-button icon="folder-plus" />` drew no icon in a Pro app, although the app
+had registered the glyph: every free component draws its `icon` input with
+`<sv-icon>`, and `<sv-icon>` read the free set only. About twenty buttons in
+the Bookings, CRM, CRUD, Estate and Files templates had no icon for that reason.
+
+`<sv-icon>` now draws the free glyph of a name and, where the free set has none,
+a Pro glyph the app registered (`provideSvIcons([folderPlusProIcon])` from
+`@styloviz-pro/icons`). A free glyph and its solid silhouette are never replaced
+by a Pro definition, an app's own glyph still wins over both, and an app without
+the Pro package sees no change. `<sv-icon-pro>` is unchanged. The development
+warning for an unregistered name on `<sv-icon>` now also names the Pro export.
+
+`check:icons` reads names handed to a component's icon input as well
+(`icon="…"`, `[leadingIcon]="'…'"`, 518 of them), and keeps free packages, free
+templates and the site's own demos on free glyphs.
+
+### Fixed — styloviz.dev draws every icon from the kit's icon library
+
+The site's own pages still hand-drew 167 glyphs as inline SVG — the pricing
+policy cards, the license and welcome pages, the accessibility checklist, the
+docs, showcase, blog and playground chrome — while the rule that forbids it
+looked at packages only. They now use `<sv-icon>` and `<sv-icon-pro>`, and the
+`inline-svg-glyph` check covers `src/app` too. Two defects surfaced on the way:
+the template quick-access menu drew a house for **Blocks**, because its
+route-to-glyph map fell back to the home icon for a route it did not know (it
+now has an entry per route, and a spec fails on a missing one); and the check
+reported a glyph's line too high when a multi-line HTML comment sat above it.
+
+### Fixed — the Gantt resource histogram and S-curve show loading, error and empty
+
+`sv-gantt-resource-histogram` and `sv-gantt-s-curve` take the same `tasks` a
+host gives `sv-gantt-chart`, but had no way to show that the plan was still
+loading or had failed: the S-curve drew a flat 0 % line and the histogram said
+nobody was assigned. Both now take `loading`, `error` and `(retry)` like every
+other data component, and the S-curve says "No work is planned in this window"
+(new label `sCurveEmpty`, in all 12 languages) instead of drawing a flat line.
+The histogram's axis is keyed by bucket date.
+
+### Fixed — pages reflow at 320 px
+
+A sweep of every site page and 684 template pages at 320 CSS px (the width
+WCAG 1.4.10 names, and the kit's ACR claims) found three causes in the kit:
+
+- `sv-input-field` and `sv-input-field-pro` could not shrink below their
+  input's intrinsic width as a flex item, so a "promo code + Apply" row pushed
+  the page 42 px sideways. The host is `min-w-0` now.
+- `sv-pricing-table`'s sr-only billing legend had no positioned ancestor in the
+  component, so inside a host that scrolls the table sideways it escaped the
+  scroller and widened the page by 38 px. The table's root is `relative`.
+- Templates: Estate's and Launch's top bars pushed the menu button off a
+  320 px screen (Estate also at 360 and 768 px) — the brand name now truncates
+  and is visually hidden below 360 px, and the Estate counts show from `lg`;
+  the Store product list's toolbar wraps.
+
+The docs pages' lists wrap a long API name instead of scrolling the page on a
+phone. `e2e/phone-landings.spec.ts` checks every page at 320 px.
+
+### Fixed — type hovers no longer cite internal issue numbers
+
+The published `.d.ts` and package code still cited the pre-release test's
+issue numbers in their comments — "(live-user test m-4)", "(WCAG 2.5.3,
+m-35)", "★ m-14." — and two list-view comments pointed at a folder of
+internal plans. An IDE shows those comments on hover, and a buyer cannot look
+any of them up. The build now takes them out as it already did for the other
+trackers' ids, and fails if one is left in a type declaration.
+
+### Fixed — Pro installs on Yarn 2 and later
+
+Yarn 2 and later read `.yarnrc.yml` and ignore `.npmrc`, so the two `.npmrc`
+lines every install guide gave sent a Yarn install of `@styloviz-pro/*` to the
+public registry, which answered "not found". The yarn tab on /docs and /welcome
+now shows the `.yarnrc.yml` lines instead (with the `nodeLinker: node-modules`
+the Angular CLI needs, and a note that Yarn 1 still reads `.npmrc`); the
+evaluation page shows both forms of a new key, the key email and the pricing
+FAQ say where Yarn's lines are, and the Pro package READMEs, the Pro template
+guides and `docs/PRO_INSTALL.md` carry them. Tested with Yarn 4.18: `yarn add
+@styloviz-pro/all` resolves and fetches every Pro package with exactly those
+lines.
+
+### Fixed — a chart exported before it was scrolled into view has its data
+
+Charts draw in when they first scroll into view, and until then their bars,
+lines and slices are held on the first frame: zero height, zero opacity. The
+export copied that frame, so an export button above the fold (a toolbar, an
+"export all") produced axes and gridlines with no data; one pressed while the
+chart was drawing in produced a half-drawn chart.
+
+- PNG, SVG and PDF now show the chart as it looks once it has finished drawing
+  in. Each finite animation is moved to its end while the styles are read and
+  moved back straight after, so the page does not change and no
+  `animationend` fires. Infinite animations (a spinner, a live dot) are left
+  as they are.
+- `transform-box` is copied into the file too, so a shape transformed about its
+  own box (every animated chart part) stays where it is drawn on screen.
+
+### Fixed — exported charts carry their title and legend
+
+A chart's title and legend are HTML beside its `<svg>`, so a PNG or SVG from
+`[svChartExport]` held the plot alone: coloured lines or bars with nothing to
+say which series was which. The export now draws them into the file.
+
+- PNG and SVG: the title above the chart and the legend below it, wrapped into
+  rows, with the colours and labels the page shows. PDF: the legend under the
+  chart, and the title as the page heading.
+- The title is `exportTitle`, or the chart's own `title` when that is empty —
+  so a PDF with no `exportTitle` now has a heading if the chart has a title.
+- Text keeps the page's colour when it reads on the export background; a
+  dark-mode chart exported on white gets dark text.
+- `[exportDecor]="false"` exports the plot alone. `svChartToSvgString`,
+  `svChartToPngBlob`, `svChartToPng`, `svChartToSvgFile` and `svChartToPdf`
+  take the same drawing as a `decor` option (`SvChartDecor`).
+- Every chart marks its heading `data-sv-chart-title` and each legend entry
+  `data-sv-legend-item` with a `data-sv-legend-swatch`; your own chart can use
+  the same markers. The directive no longer takes an icon in the heading, or a
+  legend placed above the plot, for the chart.
+
+### Changed — one set of colour classes for every variant of a component
+
+A component that offers one treatment in several colours wrote it once per
+colour — `bg-danger-50 text-danger-700 …`, `bg-accent-50 text-accent-700 …` —
+and an app's stylesheet carried every one of those rules. It now writes the
+treatment once, in `tone` utilities, and names the colour beside them:
+
+```
+'sv-tone-danger bg-tone-50 text-tone-700 ring-1 ring-tone-100'
+```
+
+`bg-tone-50` is one rule for every colour; `sv-tone-<family>` (primary, accent,
+warning, danger, info) points the tone steps at that family's tokens, so a
+theme or a template's palette still repaints it.
+
+- **Only where it shrinks the package.** The tone form has a fixed cost: each
+  family a component names brings that family's eleven colour variables. It
+  pays back in components that use many steps of several families, and costs
+  more in components that pick between families for one or two steps. So a
+  component uses it only where its package's stylesheet gets smaller, measured
+  alone (Tailwind 4.3 over the package's sources and the kit stylesheet):
+  alert banner (−7.4 kB), badge (−8.4), button (−10.0), forms (checkbox, radio
+  group, slider, chip, number and OTP inputs; −3.9), list view free and Pro
+  (−2.7 each), overlays (spinner, result, progress bar, tooltip; −2.9), Pro
+  overlays (confirm dialog, drawer, popover, tooltip; −16.2), AI agent activity
+  log (−2.4) and AI insight cards (−0.1). **No package's stylesheet grows**: all
+  110 measured, before and after.
+- **What an app saves**: the typical dashboard's 15 packages 310.0 kB → 297.6 kB
+  (−4.0%; 32.5 → 32.1 kB gzipped); all 110 packages together 796.0 kB →
+  784.1 kB (−1.5%).
+- **No visual change**: every variant and state of every converted component was rendered
+  before and after and compared in Chromium — computed styles of every element,
+  in light and dark, with hover, focus, focus-visible, focus-within and active
+  forced on each stateful element, plus screenshots.
+- **One family per element**: two `sv-tone-*` classes on one element resolve by
+  stylesheet order, not intent. `check:ui` → `tone-names-family` fails a class
+  string that uses tone utilities without naming exactly one family.
+  `check:contrast`, the Theme Builder's token counts and every `check:ui` colour
+  rule read the tone form back as its family, so they measure what they did.
+- **Browsers without `color-mix()`** (outside Angular's supported baseline) get
+  an opacity-modified tone colour (`dark:bg-tone-950/60`) at full strength.
+- **Specs**: `src/testing/tone.ts` → `paintClasses()` reads an element's tone
+  form back as family classes, so assertions keep asserting the colour.
+
+### Fixed — a selected outline chip shows that it is selected
+
+`sv-chip` with `chipStyle="outline"` kept its clear background once selected,
+in every variant but `warning`: the clear fill was written beside the selected
+tint, and Tailwind orders the two by name, so `bg-transparent` won over every
+colour family that sorts before it. The clear fill now belongs to the idle chip
+only, and each variant shows its tint when selected.
+
+### Fixed — Excel export reads numbers in the app's language
+
+A numeric column whose cells a `render` wrote in another language exported the
+wrong number: `"1.299,50 €"` became 1.2995, because `.` was always the decimal
+point.
+
+- `sv-data-table-pro`: a cell that shows its field's number unchanged exports
+  that number. Any other text is read in the kit's locale (`provideSvLocale`,
+  by default the app's `LOCALE_ID`): its grouping and decimal signs, its own
+  digits (`১২৩`, `١٢٣`), its minus and percent signs. The PDF writes numbers
+  in that locale too, where it used the page's `lang`.
+- `svExcelValue(text, format, locale?)` takes the locale. Text that is not one
+  number in that language stays text: separators in the wrong order
+  (`1,299.50` read as German), a digit group of the wrong size (`1.2`), or a
+  second number (`2026-01-01`, `3 of 5`). Without a locale, `,` groups and `.`
+  is the decimal point, as before, and such text stays text where it used to
+  give a wrong number.
+
+### Fixed — Excel exports in any currency, not only US dollars
+
+A `currency` column in an Excel export was always written with the number
+format `"$"#,##0.00`, so a workbook of euros or taka showed dollar signs. A
+column now names its currency, and any column can carry its own Excel
+format code:
+
+- `svToXlsx` columns: `currency` (an ISO 4217 code — `'EUR'`, `'BDT'`; the
+  symbol and decimal places come from `Intl`, so `'JPY'` has none and `'KWD'`
+  three) and `numberFormat` (any Excel code, such as `'#,##0.00 "৳"'`). The
+  default stays `"$"#,##0.00`. A code that is not three letters is refused.
+- `sv-data-table-pro` columns: `exportCurrency` and `exportNumberFormat`.
+- `sv-pivot-table` measures: `currency`, in the grid (it was always dollars
+  there too) and in the Excel export. A code that is not three letters shows
+  the bare amount and a development warning rather than a wrong symbol.
+
+### Fixed — the mega menu follows the app's link adapter
+
+An app that registered `provideSvLinkAdapter(…)` for its router — as the
+templates' INSTALL.md says to — still got a full page load from every
+`sv-mega-menu` link: it was the one kit navigation component that never read
+the adapter. In the default `navigation="link"` mode an in-app path (`/…`) on a
+link, top-level item or featured card now goes through the adapter, and the
+browser's navigation is cancelled when the adapter takes it, as for `sv-button`
+and the site footer; a `#fragment` or another site's URL stays the browser's.
+With no adapter registered the browser follows the link as before. Outputs still fire only under `navigation="emit"` or for an entry with
+no `href`, and a modified click (new tab) is never intercepted.
+
+### Fixed — the signature pad no longer logs an error during a prerender
+
+Every `ng build` with prerendering printed `ERROR Error: NotYetImplemented` for
+a page with `sv-signature-pad`, and a server render would log it on every
+request: its pen-input effect redraws the canvas, effects run on the server, and
+the server's `<canvas>` has no drawing surface. The redraw now waits for the
+browser. `check:ssr-safety` also looks for canvas methods (`getContext`,
+`toDataURL`, `toBlob`) reached from a hook or an effect, which the global-name
+scan could not see; the signature pad was the only one.
+
+### Fixed — every step of a free stepper is reachable by keyboard
+
+With its defaults (`enableHotkeys` off), `sv-stepper` gave only the current step
+a tab stop and handled no arrow keys, so a keyboard user could not reach the
+steps a mouse user could click (WCAG 2.1.1). Without hotkeys every step a click
+would open is now a Tab stop, as in `sv-stepper-pro`; with `enableHotkeys` the
+current step stays the single stop and the arrows move between steps, as
+before. A read-only tracker (`[interactive]="false"`) has no tab stop. The docs
+described arrow keys that only worked with hotkeys on; they now say which mode
+does what.
+
+### Fixed — the menubar's Home and End stay inside the open menu
+
+With a menu open in `sv-menubar`, End highlighted the menu's last item and also
+moved the bar to its last menu, so Enter then opened that menu over the first
+one instead of running the highlighted item (Home did the same toward the first
+menu). With a menu open, Home and End now belong to it, as in the APG menubar;
+with every menu closed they still move along the bar. A menu opened from the
+keyboard now starts with an item highlighted — the first for Down, Enter and
+Space, the last for Up, which now opens too — and so does the menu Left/Right
+moves to.
+
+- `sv-dropdown-menu` gains `highlightEdge('first' | 'last')`, for a host that
+  opens the menu from its own keys.
+
+### Fixed — CSV downloads open in Excel with their accents and scripts intact
+
+A CSV the kit downloaded started straight with its header, so Excel on Windows,
+which opens a CSV that has no UTF-8 byte-order mark in the system code page,
+showed "Ünïcödé GmbH" or Bengali names as garbled letters. The data table (free
+and Pro), the Gantt chart, the eval scorecard and the admin template's exports
+now start the file with the mark; the audit log and the import wizard's error
+file already did, and now share the same helper. Google Sheets, Numbers and
+LibreOffice read either form.
+
+- New `svDownloadCsv(doc, filename, csv, { bom })` in `@styloviz/core/export`:
+  the mark first (never twice) and the `text/csv` type. `bom: false` leaves it
+  out, for a file a program reads byte for byte.
+- `svToCsv` is unchanged: its string is also what code receives.
+
+### Fixed — a required checkbox or switch is valid only when it is on
+
+`<sv-checkbox name="terms" [(ngModel)]="terms" required />` left unticked
+counted as valid, so the form submitted with `terms: false` while the box told
+assistive technology it was required. Angular attaches its must-be-ticked
+validator to native checkboxes only; on a component its generic `required`
+runs, and `false` is not empty. `sv-checkbox` and `sv-toggle-switch` now
+validate themselves: with `required` set, the control is invalid with
+`{ required: true }` (the key Angular's `requiredTrue` uses) until it is on,
+in template-driven and reactive forms alike, and turning `required` off
+re-validates it. Without `required` nothing changes.
+
+### Fixed — a table's toolbar appears for its controls, not only for a title
+
+`sv-data-table-pro` with `[exportable]="true"` and no `tableTitle` showed no
+Export control: left unset, `showToolbar` is derived from whether the strip has
+anything in it, and that test counted the title and the search box but not the
+controls. It now counts every control the strip holds — on the Pro table the
+density toggle and an export with a format to offer (the Columns panel, find,
+the filter builder and print already counted); on the free table the density
+toggle, the Columns toggle and export. `[showToolbar]="false"` still hides the
+strip and its controls. The strip carries `data-sv-table-toolbar`.
+
+### Fixed — a bare `required`, `disabled` or `readonly` attribute compiles
+
+`<sv-input-field name="email" [(ngModel)]="model.email" required />` — the way
+Angular's own docs write a template-driven field — failed a strict-templates
+build with TS2322 ("Type 'string' is not assignable to type 'boolean'") on
+every kit control, so `[required]="true"` was the only spelling that worked.
+Every input named after a native boolean attribute — `required`, `disabled`,
+`readonly`, `multiple` and `autofocus`, 99 inputs in 60 components — now takes
+the bare attribute: `required`, `required=""` and `[required]="true"` mean the
+same, and `required="false"` is false. Binding a boolean works as before.
+Angular's own required validator still attaches in a template-driven form.
+`check:ui` fails on a new flag input that leaves the transform out.
+
+### Fixed — the autocomplete's highlighted option is the selected one
+
+`sv-autocomplete` set `aria-selected="true"` on the option matching the committed
+value, so the option `aria-activedescendant` pointed at — the one a screen
+reader announces while you arrow — read as "not selected", and its own "Create"
+row already did the opposite. `aria-selected` now follows the highlight, as the
+APG combobox pattern prescribes; the committed value is the text in the box, and
+its row keeps its tint and check.
+
+### Fixed — a read-only scheduler can be scrolled by keyboard
+
+`sv-scheduler` without `creatable` scrolled sideways, but its only tab stops were
+the bookings, so the hours after the last one — or an empty week — could not be
+reached from a keyboard (WCAG 2.1.1, axe `scrollable-region-focusable`). The
+scrolling schedule is now a labelled region and its own tab stop in that case
+(new label `scheduleScroll`), and the arrow keys scroll it. With `creatable`
+nothing changes: the slot grid is the stop, and arrowing along it scrolls.
+
+### Fixed — the same, in 19 more components
+
+A sweep of every showcase page with the same check found the defect in 21 more
+components. Each is now named by what it shows; facts that are not on screen
+moved to the description, a tooltip or visually hidden text. Several of them
+also hid information from screen readers, because a button's children are
+presentational:
+
+- Named by their content, so their other text is heard: kanban cards (were
+  their title only), clickable stat cards (the value was not heard), clickable
+  avatars (status and verified), the address card as a picker (two addresses
+  of one person had the same name; `selectAddressFor` is deprecated), kanban
+  swimlane headers and collapsed columns (`expandNamedColumn` deprecated).
+- Value first, then what it does: the chat's model button ("Claude Sonnet,
+  Select model" — the current model was not heard), the phone input's country
+  button ("+1 US Phone number: United States (+1)"), the date-range picker
+  (label, then the range it shows — the dates were not heard), the time
+  picker (the time as displayed, not the raw `HH:mm`), slot-picker day tabs
+  ("Mon 2 16 free, Monday 2 November"; `slotDayName` deprecated), citation
+  markers ("[1]" then the source), a context-menu target promoted to a button
+  ("Row 1 Open Row actions").
+- Named by their words, the longer phrase as a tooltip or description: the live
+  chart's Play / Pause, the data table's Columns button, "+3 more" (the hidden
+  items are its description), artifact-panel history rows and citation source
+  rows.
+- Drawn text that repeats the name in another form is `aria-hidden`: treemap
+  tiles, sankey nodes, and the time, category and location drawn on event
+  calendar and scheduler events.
+
+### Fixed — controls are named by the words they show
+
+Eight components gave a control an accessible name that left out the text on
+it, so someone using voice control who said what they saw ("click Ada
+Lovelace", "click Clear all") matched nothing (WCAG 2.5.3 Label in Name). Each
+name now contains the visible words; what is not on screen moved to the
+description or a tooltip.
+
+- `sv-inplace-edit`: the value button is named "Ada Lovelace, Edit Display
+  name" — the value it shows, then the action. The action is now translated:
+  new labels `forms.inplaceEdit` and `forms.inplaceEditField`.
+- `sv-notification-center` / `-pro`: with a badge, the bell is named "Open
+  notifications, 4 unread" (new label `openNotificationsUnread`), so the count
+  is also heard by screen-reader users, who were not told about it before.
+- `sv-credit-card`: the card is no longer one `role="button"`. Its faces are
+  read as content (a screen reader used to hear only "Show card back"), the
+  face turned away is `aria-hidden` so the CVC is not read while hidden, and a
+  native button over the card flips it.
+- `sv-eval-scorecard`: the export button is named "Cases (CSV)" and described
+  by what it downloads; each case row is named by what it shows and described
+  by its before/after outcomes and the flaky caveat.
+- `sv-guardrail-panel`: a rule toggle is named by its rule, with the state in
+  `aria-pressed` and "Disable <rule>" as its tooltip; event rows are named by
+  what they show and described by the old summary; "show original" is an
+  action button named by its words (no longer also `aria-pressed`).
+- `sv-file-upload-pro`: the drop zone is named by `label` and then every line
+  it shows; the compact zone by its label, hint and "Choose files". Clear all
+  (Pro and free) is named by its text, and `clearAllLabel` is deprecated.
+- `sv-rich-text-editor`: the line-height button says the height it shows
+  ("Line height 1.50", new label `lineHeightCurrent`), and Export says
+  "Exporting" while it works.
+
+A new test helper, `labelInNameViolations` (`src/testing/label-in-name.ts`),
+applies axe's rule in unit specs.
+
+### Fixed — the time picker gives focus back when it closes
+
+`sv-time-picker` (`@styloviz/forms`) destroyed its panel on Escape with focus
+still inside it, so focus fell to the page body and the next Tab started from
+the top of the page. Escape and a typed time committed with Enter now return
+focus to the trigger (as the date and colour pickers do), and any other close
+with focus inside the panel does the same; focus that has already moved
+elsewhere is left where it is.
+
+### Fixed — the tag input's and cascader's lists have names
+
+A screen reader announced these lists as only "list box", with no word for
+which list it was in:
+
+- `sv-tag-input`: the suggestion list is named by the field's `label`, else
+  "Options" (new label `options`), as in `sv-tag-input-pro`.
+- `sv-cascader`: the first column has the panel's name (`ariaLabel`, else the
+  `cascaderOptions` label), each next column the option that opened it
+  ("Europe", then "United Kingdom"), in drill-in too; the search matches are
+  "Matching options" (new label `cascaderResults`). Both new labels are in the
+  11 language packs.
+
+### Fixed — every suggestion listbox holds only its options
+
+The same defect as the mention field's, in eight more components: a
+`role="listbox"` that also owned rows that are not choices, so a screen reader
+read them as entries in the list (or met a list inside the list).
+
+- `sv-select-dropdown` and `sv-select-dropdown-pro`: the error, min-chars,
+  first-load and no-results lines and the "Load more" row sit beside the
+  listbox; the min-chars and no-results lines are now announced (`role="status"`).
+- `sv-command-palette`: the scrolling panel is no longer the listbox — an inner
+  `role="listbox"` (the one the search box's `aria-controls` names) holds the
+  result rows; the loading line, skeleton, error and empty state sit beside it.
+- `sv-cascader`, `sv-tag-input` and `sv-tag-input-pro`: status lines (and the Pro
+  tag input's key hints) moved out of the listbox; announced as status.
+- Group headings in `sv-select-dropdown(-pro)`, `sv-command-palette`,
+  `sv-autocomplete`, `sv-search-bar-pro` and `sv-tag-input-pro` are hidden from
+  the accessibility tree: each group already takes its name from them (or from
+  `aria-label`), and visible they were a second, loose copy inside the list.
+
+### Fixed — the mention field's suggestion listbox holds only suggestions
+
+In `sv-mention` (`@styloviz-pro/forms/mention`) the whole suggestion panel was
+the `role="listbox"`, so a screen reader met a list inside the listbox, and the
+loading, no-results and error lines and the keyboard hint were owned by it as if
+they were choices. The listbox is now the list of suggestions itself;
+`aria-controls` names it while the panel is open, and the status lines and hint
+sit beside it (the live region already announces how many suggestions there are,
+or that none matched). An avatar's alt text no longer repeats the option's name.
+The docs no longer claim `aria-expanded`, which a textbox does not support.
+
+### Fixed — image compare, image cropper and JSON viewer with nothing bound
+
+Three components drew a broken result before their data arrived:
+
+- `sv-image-compare` (`@styloviz/image-compare`) rendered `<img src="">` for an
+  image not supplied, which the browser drew as a broken image and reported as a
+  load failure — `(loadError)` fired for an image the app never gave. An image
+  without a `src` is now not rendered; the box says which image is missing, or
+  that there are none yet, as `data-sv-media-state="empty"`, and `(loadError)`
+  fires only for a real failure.
+- `sv-image-cropper` (`@styloviz-pro/image-editor`) did the same, under a
+  "0 × 0" caption, and emitted `(cropFailed)`. With no `src` it now shows a dashed
+  frame saying there is nothing to crop yet; an image that fails to load is
+  replaced by a message instead of a broken-image icon. Clearing `src` forgets
+  the loaded image.
+- `sv-json-viewer` (`@styloviz/display`) with no `value` drew one row,
+  `root: undefined`. An `undefined` root is now a "No data to show." status;
+  `null`, and `undefined` inside a value, are shown as before.
+
+### Fixed — a widget grid with `[tiles]` shows your widgets, not a demo dashboard
+
+`<sv-widget-grid [tiles]="widgets" />` (`@styloviz-pro/display/widget-grid`)
+read `[tiles]` only with `[customizable]`, so without it the grid rendered the
+'saas-kpi' demo dashboard — invented KPIs — in place of the bound widgets. In
+development a console warning named the cause; a production build said nothing,
+so the made-up figures could reach a real screen. Bound tiles now always render:
+on their own as a static grid in the order given (no customize controls), and
+with `[customizable]` exactly as before. An empty array shows the "no widgets"
+state rather than the demo. `variant` now only chooses the demo dashboard shown
+when no `[tiles]` are bound, and the warning is gone with the mistake it named.
+
+### Fixed — the model selector accepts any provider, including a self-hosted one
+
+`AiModel.provider` (`@styloviz-pro/ai-model-selector`) was a closed list of six
+vendors, so a self-hosted model, a gateway or any other vendor could not be
+typed without a cast, and the provider filter offered five fixed tabs — Cohere,
+which the type allowed, was missing, and a vendor with no models still got a
+tab that showed nothing. `provider` now takes any id. The six known vendors keep
+their colours and initials (the list is exported as `AiKnownProvider`); any
+other provider is drawn in neutral grey with initials spelt from its
+`providerLabel` ("Acme Local Models" → `ALM`, "Ollama" → `OLL`), not `?`. The
+filter tabs now come from the catalogue: "All", then each provider the models
+actually use, in order, labelled with their `providerLabel`. Existing code
+compiles unchanged.
+
+### Fixed — a treemap or sunburst parent with `value: 0` is sized by its children
+
+`TreemapNode.value` is required, so a tree whose data carries values on the
+leaves only gives every parent `0`. Both charts read that literally: the parent
+was worth nothing, its children had no area or angle to divide, and a tree whose
+parents were all `0` showed "No data to plot". A parent with children now takes
+its children's total when its own value is `0` or missing — the rule the
+sunburst already applied to a missing value, now shared by both charts through
+`svFillTreemapParents` (`@styloviz-pro/charts/treemap-chart`). A positive parent
+value is kept as given, a negative or non-finite one still goes to
+`valuePolicy`, and a leaf is never changed.
+
+### Fixed — template downloads no longer point at the kit's own repo
+
+A template's source and guides referred to things only the kit repository has:
+checks the download cannot run (`npm run check:contrast`, `npm run
+icons:register`), specs it does not ship (`pinned by crm.spec.ts`), build
+scripts (`scripts/render-estate/`), library sources (`projects/icons-free`), and
+other templates' files and pages. They are reworded to say what you can rely on
+or do yourself, in all 27 templates.
+
+- Each template's `<id>.icons.ts` now says how to add a glyph by hand: import
+  its export and add it to the list. An icon bound dynamically (a nav item, a
+  config entry) needs this when you name a new one.
+- The download's `src/styles.css` drops the kit's maintainer notes and the
+  markers its generators use; the `>>> template-tokens` pair around the
+  template's colours stays. The published `@styloviz/core/styles/styloviz.css`
+  drops the same notes.
+- Packing a template now fails while any such reference is left.
+
+### Fixed — the evaluation notice prints once per install on npm 10
+
+npm 10 prints every `npm notice` the registry sends, one per package, so
+installing the full Pro bundle with an evaluation key printed the same
+"Styloviz Pro evaluation key: ends …" line once per package (56 times). The
+registry now sends a key's notice at most once a minute: an install of
+`@styloviz-pro/all` prints it once, on npm 10 as on npm 11. Packages named
+together on one command line are fetched in parallel and can still show it
+more than once. Ships with the next registry deploy.
+
+### Fixed — a refused Pro install says why
+
+npm printed its stock "Unable to authenticate, your authentication token seems
+to be invalid … npm login" for every refused `@styloviz-pro` install, whether
+the key was missing, mistyped or an evaluation key past its end date, because
+the registry's 401 carried a `Bearer` challenge and npm drops the reason then.
+The challenge now uses its own scheme with the reason in it, so npm 10 and 11
+print, for example, `Unable to authenticate, need: Styloviz realm="styloviz-pro",
+error_description="Your 14-day Styloviz Pro evaluation ended on …. Buy a license
+at https://styloviz.dev/pricing …"`; yarn prints the same reason. A missing or
+unrecognised key also points to the `.npmrc` lines on /docs. npm still sends the
+key the same way. pnpm prints only its own summary. Ships with the next registry
+deploy.
+
+### Fixed — a table or pivot row model can be an `interface`
+
+`sv-data-table`, `sv-data-table-pro` and `sv-pivot-table` required
+`T extends Record<string, unknown>`, so a row model declared as an `interface`
+failed under strict templates with "Index signature for type 'string' is
+missing", and only a `type` alias worked. They now take `T extends object`; the
+helpers that read a row by a column key (filter, sort, group, set filter, query
+filter, the pivot engine, `svRowMatchesPredicate`) do too. The docs snippets use
+plain interfaces again.
+
+- The column and row-action callbacks (`render`, `footerFn`, `validate`,
+  `colSpan`, `handler`, `hidden`, and `groupAggregate` through the new
+  `SvGroupAggregateFn`) are now declared as methods, so a column typed for
+  `Record<string, unknown>` rows still fits a table TypeScript sees as
+  `SvDataTableComponent<object>` — which is what `TestBed.createComponent` and
+  `render()` infer from the class.
+- Nothing changes at runtime.
+
+### Fixed — the unregistered-icon warning names the right exports for `<sv-icon-pro>`
+
+In a development build, `<sv-icon-pro name="activity">` with no glyph
+registered told you to register `activityIcon` or `svAllIcons`, which are the
+free names. It now names `activityProIcon` from `@styloviz-pro/icons`, with
+`activityIcon` from `@styloviz/icons` as the alternative for a free glyph, and
+`provideSvIcons(svAllProIcons, svAllIcons)` for every glyph. `<sv-icon>`'s
+warning is unchanged.
+
+### Fixed — a license-server outage no longer reads as a wrong key
+
+When the registry could not check a key (the license server unreachable or
+failing, or validation not configured) it answered 401, so npm said the key was
+invalid and did not retry. It now answers 503 with `Retry-After`: npm retries,
+then prints the reason. Template downloads answer 503 the same way. Ships with
+the next registry deploy.
+
+### Changed — the evaluation key email gives the key on its own line
+
+The email is plain text, and mail apps show its `//registry.styloviz.dev/:_authToken=…`
+line as a link. Copied into an editor the line is right, but pasted into a chat,
+a wiki or an issue it becomes a Markdown link. The key now also stands on a line
+of its own, and the email says to take the two `.npmrc` lines from
+[/docs](https://styloviz.dev/docs) (Pro) if the line shows as a link. This ships
+with the next registry deploy, not with the packages.
+
+### Fixed — PDF export no longer prints the wrong letters
+
+The PDF exports (`svRowsToPdf`, so the Pro data table and pivot table, plus the
+chart and Gantt PDF headings) wrote all text in the PDF's built-in font, which
+covers Western European text only. Anything else came out as other letters,
+with no error: "Zażółć" as "Za¦óB", "İstanbul" as "0stanbul", Bengali and
+Russian as symbols.
+
+- **Table PDFs lay text out as a browser does.** With fonts set (below),
+  `svRowsToPdf` shapes each line and orders it with the Unicode Bidirectional
+  Algorithm: Arabic and Hebrew read right to left, mixed with Latin and digits;
+  Bengali, Hindi and the other Indic scripts (Gujarati, Gurmukhi, Kannada,
+  Malayalam, Odia, Tamil, Telugu), Thai and Lao have their vowel signs and
+  conjuncts in place; Korean, Japanese, Chinese, Greek, Cyrillic, Armenian,
+  Georgian and Latin of every kind are right. The shaper and the bidirectional
+  algorithm are the kit's own code: the bidirectional algorithm passes
+  Unicode's conformance tests, and the kit's tests compare the shaper's output,
+  glyph for glyph, with HarfBuzz (used only in the tests, not shipped).
+  Copy and search give back the text (Chrome, Acrobat, poppler; Firefox's
+  viewer can add a stray space inside a shaped word, as it does for other
+  shaped PDFs).
+- **Fonts are embedded as subsets** of the glyphs drawn: a 2,000-row table in
+  Bengali, Japanese and Arabic adds about 20 kB of fonts (Noto Sans JP alone is
+  5.7 MB).
+- **A letter no font has stops the export** before a page is drawn, with an
+  `SvPdfTextError` that names the character, its row and column, and what to
+  do; the tables report it on `exportFailed`, and every failed table or chart
+  export is also written to the console through the kit's diagnostics
+  (`provideSvDiagnostics` routes or silences it).
+- **The text shaper is loaded only when a PDF with fonts is exported**, from the
+  new `@styloviz-pro/export/shaper` entry point (about 47 kB gzipped; plain
+  TypeScript, so no Content-Security-Policy change is needed). The package's
+  `THIRD-PARTY-NOTICES.txt` carries the Unicode License for the character data
+  its tables are built from; it contains no third-party code.
+- **A script the shaper does not lay out stops the export** with an
+  `SvPdfTextError` that names it: Khmer, Myanmar, Tibetan, Sinhala, Mongolian,
+  Syriac, N'Ko, and the scripts of Southeast Asia and South Asia that need the
+  Universal Shaping Engine (Balinese, Javanese, Chakma and others). Export those
+  tables to Excel or CSV.
+- **Chart, Gantt and element PDFs** still draw with jsPDF and write only their
+  heading as text, in the first font; a heading that font cannot write is
+  drawn as a picture by the browser, so it reads correctly in any language.
+
+### Added — `provideSvPdfFont()`
+
+Sets the TrueType fonts the kit's PDF exports use for their text: one font, or
+a list, one per script your data holds. For each letter the first font that has
+it is used; spaces, digits and punctuation stay in the font of the letters
+around them; the built-in font is tried last. The fonts load on the first PDF
+export. Also a `font` option on `svRowsToPdf`, `svElementToPdf` and
+`svChartToPdf`, and the `SV_PDF_FONT` token, on the new
+`@styloviz-pro/export/font` entry point (re-exported from `@styloviz-pro/export`).
+
+```ts
+const font = (file: string) => () => fetch(`/fonts/${file}`).then((r) => r.arrayBuffer());
+
+provideSvPdfFont([
+  { family: 'Noto Sans', regular: font('NotoSans-Regular.ttf'), bold: font('NotoSans-Bold.ttf') },
+  { family: 'Noto Sans Bengali', regular: font('NotoSansBengali-Regular.ttf') },
+  { family: 'Noto Sans Arabic', regular: font('NotoSansArabic-Regular.ttf') },
+])
+```
+
+### Changed — the table PDF: wrapped cells, page numbers, tags, a fifth of the size
+
+`svRowsToPdf` (the data table's and the pivot table's PDF) is now written by
+the kit itself, not by jsPDF, and no longer needs `jspdf` installed.
+
+- **Long text wraps** onto as many lines as it needs and the row grows (it was
+  cut at the first line, with no sign that text was missing). A word wider than
+  its column breaks between letters; Thai, Lao, Khmer, Chinese and Japanese
+  break between words. A row taller than a whole page keeps what fits and ends
+  the cut cell in "…".
+- **Every page is numbered** ("2 / 9"), the header row repeats on each page,
+  and cells sit 8 points apart instead of touching.
+- **Tagged for screen readers**: a heading and a table of header and data
+  cells, with the repeated headers and page numbers marked as page furniture;
+  the document's language (`lang` option, default the page's) and title are set.
+- **Compressed**: about 5 kB a page instead of 24 kB.
+- **Right-to-left tables**: `direction: 'rtl'` (default: the page's) puts the
+  first column on the right and starts each cell's text there.
+- **Numbers**: the data table writes a raw number in a column with a numeric
+  `exportFormat` as Excel shows it — "1,234,567.89", "$1,299.50", "45.0%" — in
+  the kit's locale, with the column's `exportCurrency`.
+- **The orientation default is documented as it is**: `'landscape'` (the types
+  said `'portrait'`).
+
+### Fixed — the product tours no longer break a server-side render
+
+A page with `sv-product-tour` or `sv-product-tour-pro` could fail an `ng build`
+that prerenders, and take the routes rendered beside it down too:
+
+- `sv-product-tour-pro` called `cancelAnimationFrame` while the server tore the
+  page down (`cancelAnimationFrame is not defined`).
+- Either tour, **active on first render** (a first-visit onboarding tour), tried
+  to attach its card and measure the page on the server (`document is not
+  defined`, `window is not defined`, or `Cannot read properties of null (reading
+  'appendChild')`).
+
+On the server a tour now renders nothing; the browser attaches and positions it
+after the page loads, exactly as before. No API changes.
+
+### Fixed — the install bundles work with pnpm
+
+`pnpm add @styloviz/all` (or `@styloviz-pro/all`) installed, and then no
+component import resolved: pnpm links only the packages you install directly,
+and the bundles bring in the rest. Under pnpm, `ng add @styloviz/core` now adds
+two lines to `.npmrc` that hoist the `@styloviz/*` and `@styloviz-pro/*`
+packages, and runs the install in your terminal — pnpm asks once to rebuild
+`node_modules`; answer Y. The pnpm tab on `/docs`, `/welcome` and the home page
+shows the same two lines for a setup by hand:
+
+```ini
+public-hoist-pattern[]=@styloviz/*
+public-hoist-pattern[]=@styloviz-pro/*
+```
+
+Nothing changes for npm or yarn classic: they already place the bundle's
+packages where your app can import them.
 
 ---
 

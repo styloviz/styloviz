@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { svRovingTarget } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvChipComponent } from '@styloviz/forms/chip';
 import { SV_CHIP_GROUP, type SvChipGroupContext } from '@styloviz/forms/chip';
 
@@ -147,6 +148,10 @@ export class SvChipGroupComponent implements SvChipGroupContext {
     if (n === 0) return -1;
     return Math.min(Math.max(this.activeIndex(), 0), n - 1);
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/chip-group]');
+  }
 
   isTabStop(chip: unknown): boolean {
     const i = this.safeIndex();

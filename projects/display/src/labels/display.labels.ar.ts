@@ -88,6 +88,7 @@ export const SV_DISPLAY_LABELS_AR: { readonly display: SvDisplayLabels } = {
     jsonGetterThrew: '(أطلقت دالة getter خطأ: {error})',
     jsonMoreChildren: '… {n} أخرى (ارفع maxChildren لعرضها)',
     jsonRowCeiling: '… توقف عند {n} صف (ارفع maxRows لعرض المزيد)',
+    jsonEmpty: 'لا توجد بيانات لعرضها.',
     jsonBinary: '{type} · {n} {count, plural, zero {بايت} one {بايت} two {بايت} few {بايتات} many {بايت} other {بايت}}',
     jsonOmittedNonEnumerable: '+ {n} {count, plural, zero {خاصية ذاتية} one {خاصية ذاتية} two {خاصية ذاتية} few {خصائص ذاتية} many {خاصية ذاتية} other {خاصية ذاتية}} غير قابلة للتعداد غير معروضة',
     jsonOmittedSymbolKeyed: '+ {n} {count, plural, zero {خاصية ذاتية} one {خاصية ذاتية} two {خاصية ذاتية} few {خصائص ذاتية} many {خاصية ذاتية} other {خاصية ذاتية}} بمفاتيح رمزية غير معروضة',

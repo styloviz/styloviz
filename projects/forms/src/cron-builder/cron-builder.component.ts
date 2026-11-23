@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -19,6 +20,7 @@ import {
   type Validator,
 } from '@angular/forms';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvFieldErrorComponent, createFieldError, svNumberOr, type SvServerError } from '@styloviz/core/forms';
 import {
   SV_MACHINE_LOCALE,
@@ -176,7 +178,7 @@ export class SvCronBuilderComponent implements ControlValueAccessor, Validator {
   readonly locale = input<string>(svLocale());
 
   /** Disable every control. @default false */
-  readonly disabled = input<boolean>(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   /** Client-side validation message from the host, shown when the builder has none of its own. @default '' */
   readonly errorMessage = input<string>('');
@@ -411,6 +413,7 @@ export class SvCronBuilderComponent implements ControlValueAccessor, Validator {
   );
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/cron-builder]');
     // Adopt a value written from outside — `[value]`, `writeValue` — without
     // re-reading the ones this component wrote itself.
     effect(() => {

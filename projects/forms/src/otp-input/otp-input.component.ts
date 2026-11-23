@@ -21,6 +21,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { OtpInputVariant, OtpInputSize, OtpInputStatus, OtpInputMode } from './otp-input.types';
 import { svIsRtl, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { createFieldError, svDescribedBy, SvFieldErrorComponent, type SvServerError } from '@styloviz/core/forms';
 import { svDigitsOnly, injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
@@ -63,7 +64,7 @@ export class SvOtpInputComponent implements AfterViewInit, OnDestroy, ControlVal
   /** Mask entered digits (password-style). @default false */
   mask     = input<boolean>(false);
   /** Disable all cells. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
   /** Accessible label for the code group. */
   label    = input<string>('');
   /** Helper/error text shown below the cells. */
@@ -174,6 +175,7 @@ export class SvOtpInputComponent implements AfterViewInit, OnDestroy, ControlVal
   setDisabledState(isDisabled: boolean): void      { this._formDisabled.set(isDisabled); }
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/otp-input]');
     // ── Clear-on-error (`FI-16-M3`) ────────────────────────────────────────
     //
     // On the EDGE into a rejection, never on its presence. `status` is a plain
@@ -471,13 +473,13 @@ export class SvOtpInputComponent implements AfterViewInit, OnDestroy, ControlVal
 
     if (this.status() === 'error') {
       return isFocused
-        ? 'border-danger-500 ring-2 ring-danger-300/40'
-        : hasValue ? 'border-danger-400' : 'border-danger-300 dark:border-danger-800';
+        ? 'sv-tone-danger border-tone-500 ring-2 ring-tone-300/40'
+        : hasValue ? 'sv-tone-danger border-tone-400' : 'sv-tone-danger border-tone-300 dark:border-tone-800';
     }
     if (this.status() === 'success') {
-      return 'border-accent-500 dark:border-accent-400';
+      return 'sv-tone-accent border-tone-500 dark:border-tone-400';
     }
-    if (isFocused) return 'border-primary-500 ring-2 ring-primary-300/40 dark:border-primary-400';
+    if (isFocused) return 'sv-tone-primary border-tone-500 ring-2 ring-tone-300/40 dark:border-tone-400';
     if (hasValue)  return 'border-gray-400 dark:border-gray-500';
     return 'border-gray-200 dark:border-gray-700';
   }

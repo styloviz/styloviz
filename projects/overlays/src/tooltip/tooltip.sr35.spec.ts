@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import { SvTooltipComponent, SvTooltipContentDirective } from './tooltip.component';
 import { SvTooltipGroupDirective } from './tooltip-group.directive';
+import { paintClasses } from '../../../../src/testing/tone';
 
 /**
  * `SR-35` — the free tooltip's rich layout, content slot, arrow toggle, 12
@@ -32,7 +33,7 @@ describe('rich content', () => {
     expect(rich.querySelector('.font-semibold')?.textContent).toBe('Bold');
     expect(rich.textContent).toContain('Make the selection bold');
     expect(rich.querySelectorAll('sv-kbd')).toHaveLength(2);
-    expect(rich.querySelector('.rounded-full.bg-accent-500')).toBeTruthy();
+    expect([...rich.querySelectorAll('.rounded-full')].some((dot) => paintClasses(dot).includes('bg-accent-500'))).toBe(true);
     expect(rich.querySelector('sv-icon')).toBeTruthy();
   });
 

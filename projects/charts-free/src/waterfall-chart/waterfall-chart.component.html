@@ -21,7 +21,7 @@
 
   <!-- Title -->
   @if (title()) {
-    <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
+    <h3 data-sv-chart-title class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
   }
 
   <!-- SVG wrapper -->
@@ -193,22 +193,22 @@
   <!-- ── Legend ──────────────────────────────────────────────── -->
   @if (showLegend()) {
     <div data-sv-legend class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 pt-1">
-      <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-        <span
+      <span data-sv-legend-item class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+        <span data-sv-legend-swatch
           class="inline-block h-2.5 w-3 shrink-0 rounded-sm"
           [style.background]="posColor()"
         ></span>
         {{ labels.legendIncrease }}
       </span>
-      <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-        <span
+      <span data-sv-legend-item class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+        <span data-sv-legend-swatch
           class="inline-block h-2.5 w-3 shrink-0 rounded-sm"
           [style.background]="negColor()"
         ></span>
         {{ labels.legendDecrease }}
       </span>
-      <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-        <span
+      <span data-sv-legend-item class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+        <span data-sv-legend-swatch
           class="inline-block h-2.5 w-3 shrink-0 rounded-sm"
           [style.background]="totColor()"
         ></span>
@@ -218,8 +218,8 @@
            carries it, so a healthy chart is not asked to explain a mark it does
            not have. -->
       @if (hasFlagged()) {
-        <span class="flex items-center gap-1.5 text-xs text-warning-700 dark:text-warning-400">
-          <span
+        <span data-sv-legend-item class="flex items-center gap-1.5 text-xs text-warning-700 dark:text-warning-400">
+          <span data-sv-legend-swatch
             class="inline-block h-2.5 w-3 shrink-0 rounded-sm border border-dashed"
             [style.border-color]="FLAGGED_STROKE"
           ></span>

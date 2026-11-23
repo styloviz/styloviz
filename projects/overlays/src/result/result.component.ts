@@ -18,6 +18,7 @@ import { NgClass, isPlatformBrowser } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SvLiveAnnouncer } from '@styloviz/core/a11y';
 import { createAsyncAction, type SvDataError, type SvRequest } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_OVERLAYS_LABELS } from '@styloviz/overlays/labels';
@@ -219,6 +220,7 @@ export class SvResultComponent {
   private readonly _task = createAsyncAction({ destroyRef: inject(DestroyRef) });
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/overlays/result]');
     // ★ The "Copied" timer outliving the page would set a signal on a
     //   destroyed component — harmless today, and the shape that becomes a
     //   leak the moment anything else hangs off it.
@@ -434,10 +436,10 @@ export class SvResultComponent {
 
   readonly iconContainerClass = computed<string>(() => {
     const map: Record<ResultStatus, string> = {
-      success: 'bg-accent-50 dark:bg-accent-950/40 ring-1 ring-accent-100 dark:ring-accent-900/50',
-      error:   'bg-danger-50 dark:bg-danger-950/40 ring-1 ring-danger-100 dark:ring-danger-900/50',
-      warning: 'bg-warning-50 dark:bg-warning-950/40 ring-1 ring-warning-100 dark:ring-warning-900/50',
-      info:    'bg-info-50 dark:bg-info-950/40 ring-1 ring-info-100 dark:ring-info-900/50',
+      success: 'sv-tone-accent bg-tone-50 dark:bg-tone-950/40 ring-1 ring-tone-100 dark:ring-tone-900/50',
+      error:   'sv-tone-danger bg-tone-50 dark:bg-tone-950/40 ring-1 ring-tone-100 dark:ring-tone-900/50',
+      warning: 'sv-tone-warning bg-tone-50 dark:bg-tone-950/40 ring-1 ring-tone-100 dark:ring-tone-900/50',
+      info:    'sv-tone-info bg-tone-50 dark:bg-tone-950/40 ring-1 ring-tone-100 dark:ring-tone-900/50',
       empty:   'bg-gray-50 dark:bg-gray-800/60 ring-1 ring-gray-100 dark:ring-gray-700/50',
     };
     const sz: Record<ResultSize, string> = { sm: 'h-14 w-14', md: 'h-20 w-20', lg: 'h-28 w-28' };
@@ -446,10 +448,10 @@ export class SvResultComponent {
 
   readonly iconClass = computed<string>(() => {
     const map: Record<ResultStatus, string> = {
-      success: 'text-accent-500',
-      error:   'text-danger-500',
-      warning: 'text-warning-500',
-      info:    'text-info-500',
+      success: 'sv-tone-accent text-tone-500',
+      error:   'sv-tone-danger text-tone-500',
+      warning: 'sv-tone-warning text-tone-500',
+      info:    'sv-tone-info text-tone-500',
       empty:   'text-gray-500 dark:text-gray-400',
     };
     const sz: Record<ResultSize, string> = { sm: 'h-7 w-7', md: 'h-10 w-10', lg: 'h-14 w-14' };

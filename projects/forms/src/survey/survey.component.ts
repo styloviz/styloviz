@@ -13,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svNumberOr } from '@styloviz/core/forms';
 import { injectSvLabels, svLocale } from '@styloviz/core/i18n';
 import { svIsSafeUrl } from '@styloviz/core/security';
@@ -435,6 +436,10 @@ export class SvSurveyComponent {
     'absolute end-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-600 transition-colors ' +
     'hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ' +
     'dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white';
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/survey]');
+  }
 
   // ── Public API ────────────────────────────────────────────────────────────
 

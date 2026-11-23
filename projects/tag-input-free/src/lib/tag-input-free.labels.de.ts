@@ -12,6 +12,7 @@ export const SV_TAG_INPUT_LABELS_DE: { readonly tagInput: SvTagInputLabels } = {
     placeholder: 'Tags hinzufügen…',
     dismiss: 'Schließen',
     noResults: 'Keine Ergebnisse gefunden',
+    options: 'Optionen',
     pasteListAdded: '{count, plural, one {{n} Tag hinzugefügt} other {{n} Tags hinzugefügt}}',
     pasteListOverLimit: '{n} über dem Limit',
     pasteListDuplicate: '{n} bereits in der Liste',

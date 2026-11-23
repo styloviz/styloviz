@@ -15,6 +15,7 @@ import {
   svGapRuns,
   svIsGap,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_CHARTS_LABELS } from '@styloviz/charts/labels';
 import { NgClass } from '@angular/common';
@@ -237,6 +238,10 @@ export class SvStripLineChartComponent {
         : {}),
     };
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/line-chart]');
+  }
 
   /** A band's label and extent: a value range, or the categories a vertical band spans. */
   private bandText(b: StripBand, cats: readonly string[]): string {

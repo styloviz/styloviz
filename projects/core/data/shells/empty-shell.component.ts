@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { SvEmptyReason } from '../types';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_CORE_LABELS } from '@styloviz/core/i18n';
 
@@ -105,4 +106,8 @@ export class SvEmptyShellComponent {
   protected readonly resolvedAction = computed(
     () => this.actionLabel() || (this.reason() === 'no-results' ? this.labels.emptyClearFilters : ''),
   );
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/core/data]');
+  }
 }

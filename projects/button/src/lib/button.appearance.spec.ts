@@ -5,6 +5,7 @@ import { provideSvIcons } from '@styloviz/icons';
 import { chevronDownIcon } from '@styloviz/icons/glyph/chevron-down';
 import { plusIcon } from '@styloviz/icons/glyph/plus';
 import { SvButtonComponent } from './button.component';
+import { paintString } from '../../../../src/testing/tone';
 
 /**
  * The parts of the button nothing was exercising: the six visual styles, the
@@ -33,7 +34,7 @@ describe('SvButtonComponent — visual styles', () => {
    */
   it('paints solid with a filled background', async () => {
     const { fixture } = await setup({ label: 'A', btnStyle: 'solid', variant: 'primary' });
-    expect(control(fixture).className).toContain('bg-primary-600');
+    expect(paintString(control(fixture))).toContain('bg-primary-600');
   });
 
   it('paints outline with a border and no fill', async () => {
@@ -45,7 +46,7 @@ describe('SvButtonComponent — visual styles', () => {
 
   it('paints soft with a tinted background', async () => {
     const { fixture } = await setup({ label: 'A', btnStyle: 'soft', variant: 'primary' });
-    expect(control(fixture).className).toMatch(/bg-primary-(50|100)/);
+    expect(paintString(control(fixture))).toMatch(/bg-primary-(50|100)/);
   });
 
   it('paints ghost with no background until hover', async () => {

@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   Component,
   input,
   output,
@@ -10,6 +11,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { svPointerFraction, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvFieldErrorComponent, createFieldError, type SvServerError, svNumberOr } from '@styloviz/core/forms';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_FORMS_LABELS } from '@styloviz/forms/labels';
@@ -182,7 +184,7 @@ export class SvSliderComponent implements ControlValueAccessor {
   tickCount = input<number>(5);
 
   /** Disable interaction. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
 
   // ── Appearance ────────────────────────────────────────────────────────────
 
@@ -211,6 +213,10 @@ export class SvSliderComponent implements ControlValueAccessor {
   private readonly _autoId = svUniqueId('sv-slider');
   /** Effective id used by the single native input and its <label for>. */
   readonly resolvedId = computed(() => this.inputId() || this._autoId);
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/slider]');
+  }
 
   writeValue(val: number): void {
     if (val !== null && val !== undefined && !Number.isNaN(Number(val))) {
@@ -333,10 +339,10 @@ export class SvSliderComponent implements ControlValueAccessor {
 
   readonly fillColor = computed<string>(() => {
     const map: Record<SliderVariant, string> = {
-      primary: 'bg-primary-500',
-      success: 'bg-accent-500',
-      warning: 'bg-warning-500',
-      danger:  'bg-danger-500',
+      primary: 'sv-tone-primary bg-tone-500',
+      success: 'sv-tone-accent bg-tone-500',
+      warning: 'sv-tone-warning bg-tone-500',
+      danger:  'sv-tone-danger bg-tone-500',
       neutral: 'bg-gray-500',
     };
     // Forced colours (FI-06-M3): the fill is a background, repainted as Canvas
@@ -360,10 +366,10 @@ export class SvSliderComponent implements ControlValueAccessor {
    */
   readonly bubbleColor = computed<string>(() => {
     const map: Record<SliderVariant, string> = {
-      primary: 'bg-primary-600 text-white',
-      success: 'bg-accent-700 text-white',
-      warning: 'bg-warning-500 text-gray-900',
-      danger:  'bg-danger-600 text-white',
+      primary: 'sv-tone-primary bg-tone-600 text-white',
+      success: 'sv-tone-accent bg-tone-700 text-white',
+      warning: 'sv-tone-warning bg-tone-500 text-gray-900',
+      danger:  'sv-tone-danger bg-tone-600 text-white',
       neutral: 'bg-gray-700 text-white',
     };
     // The bubble's fill goes under forced colours; an edge keeps its shape.
@@ -380,10 +386,10 @@ export class SvSliderComponent implements ControlValueAccessor {
       lg: '[&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5', // sv-i18n-ignore: Tailwind classes
     };
     const colorMap: Record<SliderVariant, string> = {
-      primary: '[&::-webkit-slider-thumb]:bg-primary-600 [&::-webkit-slider-thumb]:ring-primary-200 [&::-moz-range-thumb]:bg-primary-600', // sv-i18n-ignore: Tailwind classes
-      success: '[&::-webkit-slider-thumb]:bg-accent-600 [&::-webkit-slider-thumb]:ring-accent-200 [&::-moz-range-thumb]:bg-accent-600', // sv-i18n-ignore: Tailwind classes
-      warning: '[&::-webkit-slider-thumb]:bg-warning-500 [&::-webkit-slider-thumb]:ring-warning-200 [&::-moz-range-thumb]:bg-warning-500', // sv-i18n-ignore: Tailwind classes
-      danger:  '[&::-webkit-slider-thumb]:bg-danger-600 [&::-webkit-slider-thumb]:ring-danger-200 [&::-moz-range-thumb]:bg-danger-600', // sv-i18n-ignore: Tailwind classes
+      primary: 'sv-tone-primary [&::-webkit-slider-thumb]:bg-tone-600 [&::-webkit-slider-thumb]:ring-tone-200 [&::-moz-range-thumb]:bg-tone-600', // sv-i18n-ignore: Tailwind classes
+      success: 'sv-tone-accent [&::-webkit-slider-thumb]:bg-tone-600 [&::-webkit-slider-thumb]:ring-tone-200 [&::-moz-range-thumb]:bg-tone-600', // sv-i18n-ignore: Tailwind classes
+      warning: 'sv-tone-warning [&::-webkit-slider-thumb]:bg-tone-500 [&::-webkit-slider-thumb]:ring-tone-200 [&::-moz-range-thumb]:bg-tone-500', // sv-i18n-ignore: Tailwind classes
+      danger:  'sv-tone-danger [&::-webkit-slider-thumb]:bg-tone-600 [&::-webkit-slider-thumb]:ring-tone-200 [&::-moz-range-thumb]:bg-tone-600', // sv-i18n-ignore: Tailwind classes
       neutral: '[&::-webkit-slider-thumb]:bg-gray-600 [&::-webkit-slider-thumb]:ring-gray-200 [&::-moz-range-thumb]:bg-gray-600', // sv-i18n-ignore: Tailwind classes
     };
     // Stronger ring on keyboard focus for a clear focus indicator.
@@ -399,10 +405,10 @@ export class SvSliderComponent implements ControlValueAccessor {
       lg: '[&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:w-5', // sv-i18n-ignore: Tailwind classes
     };
     const colorMap: Record<SliderVariant, string> = {
-      primary: '[&::-webkit-slider-thumb]:bg-primary-600 [&::-webkit-slider-thumb]:ring-primary-300 [&::-moz-range-thumb]:bg-primary-600', // sv-i18n-ignore: Tailwind classes
-      success: '[&::-webkit-slider-thumb]:bg-accent-600 [&::-webkit-slider-thumb]:ring-accent-300 [&::-moz-range-thumb]:bg-accent-600', // sv-i18n-ignore: Tailwind classes
-      warning: '[&::-webkit-slider-thumb]:bg-warning-500 [&::-webkit-slider-thumb]:ring-warning-300 [&::-moz-range-thumb]:bg-warning-500', // sv-i18n-ignore: Tailwind classes
-      danger:  '[&::-webkit-slider-thumb]:bg-danger-600 [&::-webkit-slider-thumb]:ring-danger-300 [&::-moz-range-thumb]:bg-danger-600', // sv-i18n-ignore: Tailwind classes
+      primary: 'sv-tone-primary [&::-webkit-slider-thumb]:bg-tone-600 [&::-webkit-slider-thumb]:ring-tone-300 [&::-moz-range-thumb]:bg-tone-600', // sv-i18n-ignore: Tailwind classes
+      success: 'sv-tone-accent [&::-webkit-slider-thumb]:bg-tone-600 [&::-webkit-slider-thumb]:ring-tone-300 [&::-moz-range-thumb]:bg-tone-600', // sv-i18n-ignore: Tailwind classes
+      warning: 'sv-tone-warning [&::-webkit-slider-thumb]:bg-tone-500 [&::-webkit-slider-thumb]:ring-tone-300 [&::-moz-range-thumb]:bg-tone-500', // sv-i18n-ignore: Tailwind classes
+      danger:  'sv-tone-danger [&::-webkit-slider-thumb]:bg-tone-600 [&::-webkit-slider-thumb]:ring-tone-300 [&::-moz-range-thumb]:bg-tone-600', // sv-i18n-ignore: Tailwind classes
       neutral: '[&::-webkit-slider-thumb]:bg-gray-600 [&::-webkit-slider-thumb]:ring-gray-300 [&::-moz-range-thumb]:bg-gray-600', // sv-i18n-ignore: Tailwind classes
     };
     const focusRing = 'focus-visible:[&::-webkit-slider-thumb]:ring-4 focus-visible:[&::-moz-range-thumb]:ring-2'; // sv-i18n-ignore: Tailwind classes

@@ -8,6 +8,7 @@ import type { SvNotificationCenterLabels } from './notification-center-free.labe
 export const SV_NOTIFICATION_CENTER_LABELS_ZH_CN: { readonly notificationCenter: SvNotificationCenterLabels } = {
   notificationCenter: {
     openNotifications: '打开通知',
+    openNotificationsUnread: '打开通知，{count} 条未读',
     closePanel: '关闭',
     dismissNotification: '关闭通知',
     panelTitle: '通知',

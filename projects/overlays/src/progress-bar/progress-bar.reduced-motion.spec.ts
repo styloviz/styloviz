@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { render, type ComponentInput } from '@testing-library/angular';
 import { SvProgressBarComponent } from './progress-bar.component';
+import { paintClasses } from '../../../../src/testing/tone';
 
 /**
  * FL-J3-OF-01 · OF-14-I9 / OF-14-M5 — the bar's three kinds of motion each
@@ -38,7 +39,7 @@ describe('SvProgressBarComponent — reduced motion (FL-J3-OF-01)', () => {
     // Hidden by default, shown only under reduced motion, in the variant's colour.
     expect(still.className).toContain('hidden');
     expect(still.className).toContain('motion-reduce:block');
-    expect(still.className).toContain('bg-accent-600');
+    expect(paintClasses(still)).toContain('bg-accent-600');
     expect(still.getAttribute('class')).not.toMatch(/animation/);
   });
 

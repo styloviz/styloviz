@@ -16,7 +16,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { svUniqueId } from '@styloviz/core/a11y';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
 import { svElementSize } from '@styloviz/core/layout';
 import { SV_WATERMARK_LABELS } from './watermark.labels';
@@ -227,6 +227,7 @@ export class SvWatermarkComponent {
   );
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/watermark]');
     // The observer's reading drives the tiling. Manual `measure()` still works
     // alongside it; whichever ran last wins, and both read the border box.
     effect(() => {

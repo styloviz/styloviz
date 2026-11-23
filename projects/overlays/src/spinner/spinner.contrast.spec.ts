@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { render } from '@testing-library/angular';
 import { svContrast, svToken } from '@testing/palette';
+import { paintString } from '@testing/tone';
 import { SvSpinnerComponent, type SpinnerStyle, type SpinnerVariant } from './spinner.component';
 
 /**
@@ -9,7 +10,7 @@ import { SvSpinnerComponent, type SpinnerStyle, type SpinnerVariant } from './sp
  * and dark, against everything the arc touches: its own track and the page
  * (white / gray-50 light; gray-900 / gray-950 dark). Colours come from the
  * kit's real palette (`@testing/palette`), read from the classes the
- * component actually renders. And under forced colours the ramps give way to
+ * component actually renders (the tone form read back as its family). And under forced colours the ramps give way to
  * system colours, so the turning arc never matches its track.
  */
 const VARIANTS: readonly Exclude<SpinnerVariant, 'white'>[] = ['primary', 'success', 'warning', 'danger', 'info', 'neutral'];
@@ -20,7 +21,7 @@ async function classesOf(variant: SpinnerVariant, spinnerStyle: SpinnerStyle) {
   TestBed.resetTestingModule();
   const { fixture } = await render(SvSpinnerComponent, { inputs: { variant, spinnerStyle } });
   const c = fixture.componentInstance;
-  return { track: c.trackColor(), fill: c.fillColor(), dot: c.dotColor() };
+  return { track: paintString(c.trackColor()), fill: paintString(c.fillColor()), dot: paintString(c.dotColor()) };
 }
 
 /** `prefix` + `family-step`, light (unprefixed) or `dark:`. */

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { render, screen, type ComponentInput } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { SvOtpInputComponent } from './otp-input.component';
+import { paintString } from '../../../../src/testing/tone';
 
 /**
  * The paths a code field only meets in the wild: a code pasted from an SMS that
@@ -206,24 +207,24 @@ describe('SvOtpInputComponent — status', () => {
     const { fixture } = await setup({ length: 4, value: '12', status: 'error' });
     const c = fixture.componentInstance;
     c.onFocus(0);
-    expect(c.cellColorClass(0)).toContain('ring-danger-300/40'); // focused
+    expect(paintString(c.cellColorClass(0))).toContain('ring-danger-300/40'); // focused
     c.onBlur();
-    expect(c.cellColorClass(0)).toBe('border-danger-400'); // filled, not focused
-    expect(c.cellColorClass(3)).toContain('border-danger-300'); // empty
+    expect(paintString(c.cellColorClass(0))).toBe('border-danger-400'); // filled, not focused
+    expect(paintString(c.cellColorClass(3))).toContain('border-danger-300'); // empty
   });
 
   it('colours every cell as success regardless of focus or content', async () => {
     const { fixture } = await setup({ length: 4, value: '12', status: 'success' });
     const c = fixture.componentInstance;
-    expect(c.cellColorClass(0)).toContain('border-accent-500');
-    expect(c.cellColorClass(3)).toContain('border-accent-500');
+    expect(paintString(c.cellColorClass(0))).toContain('border-accent-500');
+    expect(paintString(c.cellColorClass(3))).toContain('border-accent-500');
   });
 
   it('falls back to neutral colouring with no status', async () => {
     const { fixture } = await setup({ length: 4, value: '12' });
     const c = fixture.componentInstance;
     c.onFocus(2);
-    expect(c.cellColorClass(2)).toContain('border-primary-500');
+    expect(paintString(c.cellColorClass(2))).toContain('border-primary-500');
     c.onBlur();
     expect(c.cellColorClass(0)).toContain('border-gray-400'); // has a digit
     expect(c.cellColorClass(3)).toContain('border-gray-200'); // empty

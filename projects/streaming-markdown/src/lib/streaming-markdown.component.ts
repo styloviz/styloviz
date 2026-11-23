@@ -7,6 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { NgTemplateOutlet } from '@angular/common';
 import { SvCodeBlockComponent } from '@styloviz/code-block';
@@ -156,6 +157,10 @@ export class SvStreamingMarkdownComponent {
       ? 'text-[13px] leading-[1.65] text-gray-700 dark:text-gray-300'
       : 'text-sm leading-[1.7] text-gray-700 dark:text-gray-300',
   );
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/streaming-markdown]');
+  }
 
   /** Heading tag level after `headingOffset`, clamped to 1–6. */
   protected headingLevel(level: number | undefined): number {

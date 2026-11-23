@@ -289,7 +289,7 @@ describe('sv-notification-center (free) — redaction in every variant (OF-10-I8
         note('b'),
       ],
     });
-    const trigger = document.querySelector('[aria-label="Open notifications"]') as HTMLElement | null;
+    const trigger = document.querySelector('[aria-label^="Open notifications"]') as HTMLElement | null;
     if (trigger) {
       trigger.click();
       await new Promise((resolve) => setTimeout(resolve, 0));

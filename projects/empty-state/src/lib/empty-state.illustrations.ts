@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 
 // ─── Empty-state illustrations (SR-34) ───────────────────────────────────────
 //
@@ -29,7 +30,11 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <circle cx="128" cy="86" r="2.5" class="fill-primary-300 dark:fill-primary-500/40" />
     </svg>`,
 })
-export class SvIllustrationNoDataComponent {}
+export class SvIllustrationNoDataComponent {
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/empty-state]');
+  }
+}
 
 /** A magnifier over scattered cards — "no matching results". */
 @Component({
@@ -48,7 +53,11 @@ export class SvIllustrationNoDataComponent {}
       <path d="M97 52l14 12M111 52L97 64" class="stroke-gray-400 dark:stroke-gray-500" stroke-width="3" stroke-linecap="round" />
     </svg>`,
 })
-export class SvIllustrationNoResultsComponent {}
+export class SvIllustrationNoResultsComponent {
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/empty-state]');
+  }
+}
 
 /** A padlocked folder — "you do not have access". */
 @Component({
@@ -66,7 +75,11 @@ export class SvIllustrationNoResultsComponent {}
       <path d="M109 76v6" class="stroke-white dark:stroke-gray-900" stroke-width="3" stroke-linecap="round" />
     </svg>`,
 })
-export class SvIllustrationNoAccessComponent {}
+export class SvIllustrationNoAccessComponent {
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/empty-state]');
+  }
+}
 
 /** A cloud with a broken link — "could not load this". */
 @Component({
@@ -83,4 +96,8 @@ export class SvIllustrationNoAccessComponent {}
       <path d="M76 58l-4-6M84 74l4 6M70 66h-6M90 66h6" class="stroke-gray-400 dark:stroke-gray-500" stroke-width="2.5" stroke-linecap="round" />
     </svg>`,
 })
-export class SvIllustrationErrorComponent {}
+export class SvIllustrationErrorComponent {
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/empty-state]');
+  }
+}

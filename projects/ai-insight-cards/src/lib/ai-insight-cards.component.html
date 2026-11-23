@@ -893,8 +893,8 @@
           <sv-icon [name]="vm.row.anomaly.direction === 'above' ? 'trending-up' : 'trending-down'"
                    cssClass="h-4 w-4 shrink-0"
                    [ngClass]="vm.row.anomaly.direction === 'above'
-                                ? 'text-danger-500'
-                                : 'text-accent-500'"
+                                ? 'sv-tone-danger text-tone-500'
+                                : 'sv-tone-accent text-tone-500'"
                    [strokeWidth]="2" />
           }
           <div class="min-w-0">
@@ -928,8 +928,8 @@
                 [ngClass]="vm.row.anomaly.severity === 'none'
                              ? 'text-gray-500 dark:text-gray-400'
                              : vm.row.anomaly.direction === 'above'
-                               ? 'text-danger-600 dark:text-danger-400'
-                               : 'text-accent-700 dark:text-accent-400'"
+                               ? 'sv-tone-danger text-tone-600 dark:text-tone-400'
+                               : 'sv-tone-accent text-tone-700 dark:text-tone-400'"
                 [title]="vm.title"
                 data-sv-anomaly-sigma>
             {{ vm.sigmaText }}

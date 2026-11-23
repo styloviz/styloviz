@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { render, type ComponentInput } from '@testing-library/angular';
 import { SvNumberInputComponent } from './number-input.component';
+import { paintString } from '../../../../src/testing/tone';
 
 /**
  * The sizing and preset work is class arithmetic, and class arithmetic is
@@ -146,8 +147,8 @@ describe('SvNumberInputComponent — variant affixes', () => {
 describe('SvNumberInputComponent — error styling', () => {
   it('turns the hint red once there is an error, and leaves it grey otherwise', async () => {
     const bad = await setup({ errorMessage: 'Too many', hint: 'Up to 10' });
-    expect(bad.fixture.componentInstance.hintColorClass()).toContain('text-danger-600');
-    expect(bad.fixture.componentInstance.groupClass()).toContain('border-danger-400');
+    expect(paintString(bad.fixture.componentInstance.hintColorClass())).toContain('text-danger-600');
+    expect(paintString(bad.fixture.componentInstance.groupClass())).toContain('border-danger-400');
 
     const good = await setup({ hint: 'Up to 10' });
     expect(good.fixture.componentInstance.hintColorClass()).toContain('text-gray-500');

@@ -1,3 +1,4 @@
+import { labelInNameViolations } from '@testing/label-in-name';
 import { TestBed } from '@angular/core/testing';
 import { render } from '@testing-library/angular';
 import {
@@ -43,6 +44,12 @@ const withSources = (sources: readonly SourceRef[]) =>
   cited({ variant: 'cards', answer: DEMO_ANSWER, citations: DEMO_CITATIONS, sources });
 
 // ── AI-16-I4 — attribution is not support ───────────────────────────────────
+
+
+/** The text of what `aria-describedby` names. */
+const described = (el: Element): string =>
+  (el.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean)
+    .map((id) => el.ownerDocument.getElementById(id)?.textContent ?? '').join(' ');
 
 describe('coverage — attributed is not verified as supported', () => {
   it('says so under the coverage figure, and the progress bar is described by it', async () => {
@@ -125,10 +132,14 @@ describe('freshness in the source list', () => {
     expect(line?.querySelector('time')).toBeNull();
   });
 
-  it('puts the age in the source entry’s accessible name', async () => {
+  it('says the age in the source entry’s name and description', async () => {
     const f = await withSources([{ ...DEMO_SOURCES[0], retrievedAt: '09:41' }, DEMO_SOURCES[1]]);
-    const name = q(f, '[data-sv-source="policy"] button')?.getAttribute('aria-label') ?? '';
-    expect(name).toContain('Retrieved 09:41');
+    const button = q(f, '[data-sv-source="policy"] button') as HTMLButtonElement;
+    expect(button.textContent).toContain('Retrieved 09:41');
+    expect(described(button)).toContain('Retrieved 09:41');
+    // m-35: named by what it shows (WCAG 2.5.3); the summary is the description.
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(labelInNameViolations(f.nativeElement as HTMLElement)).toEqual([]);
   });
 
   it('renders nothing when no retrievedAt is given', async () => {
@@ -166,7 +177,7 @@ describe('access states in the source list', () => {
       const f = await withSources([DEMO_SOURCES[0], { ...DEMO_SOURCES[1], access }]);
       const entry = q(f, '[data-sv-source="disputes"]');
       expect(entry?.querySelector(`[data-sv-source-access="${access}"]`)).toBeTruthy();
-      expect(entry?.querySelector('button')?.getAttribute('aria-label')).toContain(
+      expect(described(entry!.querySelector('button')!)).toContain(
         svSourceAccess({ ...DEMO_SOURCES[1], access }, L)!.label,
       );
 

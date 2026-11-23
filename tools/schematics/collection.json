@@ -6,6 +6,18 @@
       "factory": "./ng-add/index#ngAdd",
       "schema": "./ng-add/schema.json"
     },
+    "ng-add-sources": {
+      "description": "ng add, step 8: run sources once the packages are installed, keeping the broad lines where an exact list cannot be written.",
+      "factory": "./ng-add/index#ngAddSources",
+      "schema": "./ng-add/sources-schema.json",
+      "private": true,
+      "hidden": true
+    },
+    "sources": {
+      "description": "Point Tailwind at only the kit files the app imports, in one marked block of the global stylesheet. --check fails when it is out of date; --all scans every installed kit package again.",
+      "factory": "./sources/index#sources",
+      "schema": "./sources/schema.json"
+    },
     "migrate-primeng": {
       "description": "Rewrite PrimeNG 21 component selectors and imports to their Styloviz equivalents, and report what could not be mapped.",
       "factory": "./migrate-primeng/index#migratePrimeng",

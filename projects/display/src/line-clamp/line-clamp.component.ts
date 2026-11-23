@@ -15,6 +15,7 @@ import {
 import { NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_DISPLAY_LABELS } from '@styloviz/display/labels';
 
@@ -143,6 +144,10 @@ export class SvLineClampComponent implements OnInit, OnDestroy {
   // ── Lifecycle ─────────────────────────────────────────────────────────────
 
   private resizeObserver: ResizeObserver | null = null;
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/line-clamp]');
+  }
 
   ngOnInit(): void {
     // `ResizeObserver` does not exist on the server, and this runs during a

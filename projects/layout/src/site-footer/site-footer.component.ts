@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { svUniqueId } from '@styloviz/core/a11y';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_LINK_ADAPTER, svIsModifiedClick } from '@styloviz/core/nav';
 import { svIsSafeUrl } from '@styloviz/core/security';
@@ -339,6 +339,7 @@ export class SvSiteFooterComponent {
   readonly opensNewTab = computed(() => this.externalTarget() === '_blank');
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/site-footer]');
     // `newsletterStatus` → put back the address on failure, forget it on success.
     effect(() => {
       const status = this.newsletterStatus();

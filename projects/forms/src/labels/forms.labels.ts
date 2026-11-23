@@ -54,6 +54,10 @@ export interface SvFormsLabels {
   readonly emptyValue: string;
   /** `sv-inplace-edit`'s required error (its `requiredMessage` input's default). */
   readonly fieldRequired: string;
+  /** `sv-inplace-edit`'s edit action, said after the value when the field has no `label`. */
+  readonly inplaceEdit: string;
+  /** `sv-inplace-edit`'s edit action for a named field, said after the value. `{field}` is the `label` input. */
+  readonly inplaceEditField: string;
   /** `sv-inplace-edit`'s conflict panel: the user's own value. */
   readonly conflictYours: string;
   /** `sv-inplace-edit`'s conflict panel: keep the user's value. */
@@ -304,6 +308,8 @@ export const SV_FORMS_LABELS: SvFormsLabels = {
   cannotJumpToField: '(could not jump to this field)',
   emptyValue: 'Empty',
   fieldRequired: 'This field cannot be empty',
+  inplaceEdit: 'Edit',
+  inplaceEditField: 'Edit {field}',
   conflictYours: 'Yours',
   conflictKeepMine: 'Keep mine',
   conflictTheirs: 'Theirs',

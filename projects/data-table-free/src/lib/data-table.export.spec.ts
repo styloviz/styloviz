@@ -97,6 +97,16 @@ async function setup(extra: Record<string, unknown> = {}) {
   };
 }
 
+/** The first bytes of a download — `readAsText` would drop a byte-order mark while decoding. */
+function readBytes(blob: Blob, count: number): Promise<number[]> {
+  return new Promise<number[]>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve([...new Uint8Array(reader.result as ArrayBuffer).slice(0, count)]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(blob);
+  });
+}
+
 async function csvRows(): Promise<string[]> {
   expect(downloads).toHaveLength(1);
   return (await readText(downloads[0].blob)).split('\r\n');
@@ -124,6 +134,13 @@ describe('SvDataTableComponent — the export control', () => {
 });
 
 describe('SvDataTableComponent — what gets exported', () => {
+  it('starts the file with a UTF-8 byte-order mark, so Excel on Windows reads it as UTF-8', async () => {
+    const { c } = await setup({ paginated: false });
+    c.exportCsv();
+    expect(downloads).toHaveLength(1);
+    expect(await readBytes(downloads[0].blob, 4)).toEqual([0xef, 0xbb, 0xbf, 0x4e]); // mark, then "N"
+  });
+
   it('writes a header row of the column labels, then one row per record', async () => {
     const { c } = await setup({ paginated: false });
     c.exportCsv();

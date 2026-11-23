@@ -43,6 +43,10 @@ export interface SvImageCompareLabels {
   readonly loadingImages: string;
   /** Shown when an image failed; `{name}` is its alt text. */
   readonly imageFailed: string;
+  /** Shown when neither image has been supplied. */
+  readonly noImages: string;
+  /** Shown when one image has not been supplied; `{name}` is its alt text. */
+  readonly imageMissing: string;
 }
 
 export const SV_IMAGE_COMPARE_LABELS: SvImageCompareLabels = {
@@ -73,6 +77,8 @@ export const SV_IMAGE_COMPARE_LABELS: SvImageCompareLabels = {
   positionMix: '{afterPercent}% {after}, {beforePercent}% {before}.',
   loadingImages: 'Loading the images to compare…',
   imageFailed: '{name} could not be loaded, so there is nothing to compare.',
+  noImages: 'No images to compare yet.',
+  imageMissing: '{name} has not been added yet, so there is nothing to compare.',
 };
 
 declare module '@styloviz/core/i18n' {

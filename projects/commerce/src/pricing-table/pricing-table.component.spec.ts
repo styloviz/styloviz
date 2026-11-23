@@ -292,6 +292,20 @@ describe('SvPricingTableComponent', () => {
     });
   });
 
+  describe('containment of its sr-only text (live-user test m-44)', () => {
+    // sr-only is position: absolute. A host that scrolls the table sideways on a
+    // phone (the pricing block does) clipped nothing it had no positioned box for:
+    // the billing legend escaped and widened the page by 38 px at 320 px.
+    it('gives every sr-only element a positioned ancestor inside the component', async () => {
+      const f = await mount({ features: FEATURES, layout: 'table' });
+      const root = el(f).querySelector<HTMLElement>('[data-sv-pricing-table]')!;
+      expect(root.classList).toContain('relative');
+      const hidden = [...el(f).querySelectorAll<HTMLElement>('.sr-only')];
+      expect(hidden.length).toBeGreaterThan(0);
+      for (const node of hidden) expect(root.contains(node)).toBe(true);
+    });
+  });
+
   describe('labels', () => {
     it('takes an instance override over the registry', async () => {
       const f = await mount({ labels: { pricingPopular: 'Recommended', pricingMonthly: 'Per month' } });

@@ -53,9 +53,8 @@
                      text-primary-700 hover:bg-primary-100 focus-visible:outline-none
                      focus-visible:ring-2 focus-visible:ring-primary-500
                      dark:text-primary-300 dark:hover:bg-primary-900/40"
-              [attr.aria-label]="chipAriaLabel(seg.refs)"
               [attr.data-sv-chip]="refLabel(seg.refs)"
-              (click)="numberedFor(seg.refs[0]) && toggleSource(numberedFor(seg.refs[0])!.source)">{{ refLabel(seg.refs) }}</button>
+              (click)="numberedFor(seg.refs[0]) && toggleSource(numberedFor(seg.refs[0])!.source)">{{ refLabel(seg.refs) }}<span class="sr-only"> {{ chipAriaLabel(seg.refs) }}</span></button>
       } @else {
       <span data-sv-uncited>{{ seg.text }}</span>
       }
@@ -142,7 +141,7 @@
                        focus-visible:ring-primary-500 dark:hover:bg-gray-800/60"
                 [attr.aria-expanded]="isOpen(entry.source.id)"
                 [attr.aria-controls]="citeId('src-' + entry.source.id)"
-                [attr.aria-label]="sourceAriaLabel(entry)"
+                [attr.aria-describedby]="sourceDescPrefix + $index"
                 (click)="toggleSource(entry.source)">
           <span class="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md
                        bg-primary-100 text-[10px] font-bold text-primary-700
@@ -166,6 +165,7 @@
               <span class="rounded-full bg-gray-100 px-1.5 py-px text-[9px] font-medium
                            text-gray-600 dark:bg-gray-800 dark:text-gray-400"
                     [title]="labels.spanCountHint"
+                    aria-hidden="true"
                     data-sv-source-spans>
                 ×{{ entry.spanCount }}
               </span>
@@ -195,6 +195,10 @@
                    [ngClass]="isOpen(entry.source.id) ? 'rotate-180' : ''"
                    [strokeWidth]="2" />
         </button>
+        <!-- The row is named by what it shows (WCAG 2.5.3, m-35); the summary —
+             number, source, how often it is cited, its state and age, in words —
+             is its description. -->
+        <span [id]="sourceDescPrefix + $index" hidden>{{ sourceAriaLabel(entry) }}</span>
 
         <!-- ★★★ A CITATION THAT POINTS AT A DOCUMENT IS NOT A CITATION. This is
              the passage — the words the claim actually rests on. Without it the

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { injectSvSensitivePrivacy, svMaskTail, type SvSensitiveCopyEvent } from '@styloviz/core/security';
 import { SV_CLIPBOARD, SvClipboardError, type SvClipboardFailureReason } from './clipboard.adapter';
@@ -267,6 +268,10 @@ export class SvCopyToClipboardComponent implements OnDestroy {
     const busyClass = this.busy() ? ' cursor-progress opacity-70' : '';
     return `${base} ${sizeMap[this.size()]} ${stateClass}${busyClass}`;
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/copy-to-clipboard]');
+  }
 
   // ── Actions ───────────────────────────────────────────────────────────────
 

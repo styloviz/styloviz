@@ -1,7 +1,7 @@
 {
   "name": "@styloviz/schematics",
-  "version": "2.0.2",
-  "description": "Angular schematics for the Styloviz UI kit — ng add (Tailwind 4, tokens, a demo page), migrate-primeng (PrimeNG 21 selectors to Styloviz) and the kit's ng update migrations.",
+  "version": "2.1.0",
+  "description": "Angular schematics for the Styloviz UI kit — ng add (Tailwind 4, tokens, a demo page), sources (Tailwind scans only the kit files an app imports), migrate-primeng (PrimeNG 21 selectors to Styloviz) and the kit's ng update migrations.",
   "keywords": [
     "angular",
     "schematics",
@@ -32,8 +32,10 @@
     "collection.json",
     "migration.json",
     "ng-add",
+    "sources",
     "migrate-primeng",
     "migrations",
+    "lib",
     "README.md",
     "LICENSE"
   ],

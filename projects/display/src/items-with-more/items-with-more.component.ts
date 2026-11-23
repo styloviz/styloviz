@@ -19,6 +19,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { svIsRtl, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvLabelPipe, injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { svInlineAnchor, svStackedPopup } from '@styloviz/core/overlay';
 import { SV_DISPLAY_LABELS } from '@styloviz/display/labels';
@@ -333,6 +334,7 @@ export class SvItemsWithMoreComponent implements OnInit, AfterViewInit, OnDestro
   // ── Constructor ───────────────────────────────────────────────────────────
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/items-with-more]');
     // When items change the hidden measurement span gets new text content,
     // but the host size doesn't change so ResizeObserver won't fire.
     // Re-measure explicitly via two rAFs (Angular render + browser paint).

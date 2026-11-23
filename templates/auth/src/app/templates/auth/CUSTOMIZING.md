@@ -105,12 +105,12 @@ form column alone on a plain canvas — no markup to delete.
 The wash is two radial gradients plus a grid, all in CSS: no image to download,
 and nothing that needs a second asset for dark mode.
 
-⚠️ **`AUTH_PANEL.points[].icon` is bound dynamically** (`[name]="point.icon"`),
-so `npm run check:icons` cannot see it — it only reads literal
-`<sv-icon name="…">`. This template renders through the **free** `sv-icon`, so a
-Pro-only name here renders blank with nothing failing. Check a new name against
-`projects/icons-free` before using it. (The same blind spot applies to `icon="…"`
-attributes on `sv-button`, `sv-badge` and friends.)
+⚠️ **`AUTH_PANEL.points[].icon` is bound dynamically** (`[name]="point.icon"`).
+A name the template does not use yet needs its `<name>Icon` export added to
+`auth.icons.ts`, which registers it. This template renders through the **free**
+`sv-icon`, so the name must be a free glyph — one `@styloviz/icons/glyph/<name>`
+exports; a Pro-only name renders blank (with a warning in development). The same
+applies to `icon="…"` attributes on `sv-button`, `sv-badge` and friends.
 
 ## 7. The password policy
 

@@ -43,6 +43,8 @@ export const SV_FORMS_LABELS_ZH_CN: { readonly forms: SvFormsLabels } = {
     cannotJumpToField: '（无法跳转到此字段）',
     emptyValue: '空',
     fieldRequired: '此字段不能为空',
+    inplaceEdit: '编辑',
+    inplaceEditField: '编辑{field}',
     conflictYours: '我的',
     conflictKeepMine: '保留我的',
     conflictTheirs: '对方的',

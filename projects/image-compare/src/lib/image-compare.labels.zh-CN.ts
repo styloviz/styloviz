@@ -31,5 +31,7 @@ export const SV_IMAGE_COMPARE_LABELS_ZH_CN: { readonly imageCompare: SvImageComp
     positionMix: '{afterPercent}% {after}，{beforePercent}% {before}。',
     loadingImages: '正在加载要比较的图片…',
     imageFailed: '无法加载{name}，因此无可比较。',
+    noImages: '还没有可比较的图片。',
+    imageMissing: '尚未添加{name}，因此无可比较。',
   },
 };

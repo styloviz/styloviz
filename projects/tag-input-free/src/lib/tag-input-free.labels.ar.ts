@@ -12,6 +12,7 @@ export const SV_TAG_INPUT_LABELS_AR: { readonly tagInput: SvTagInputLabels } = {
     placeholder: 'إضافة وسوم…',
     dismiss: 'تجاهل',
     noResults: 'لم يتم العثور على نتائج',
+    options: 'الخيارات',
     pasteListAdded: '{count, plural, zero {تمت إضافة {n} وسم} one {تمت إضافة وسم واحد} two {تمت إضافة وسمين} few {تمت إضافة {n} وسوم} many {تمت إضافة {n} وسمًا} other {تمت إضافة {n} وسم}}',
     pasteListOverLimit: '{n} تجاوز الحد',
     pasteListDuplicate: '{n} موجود بالفعل في القائمة',

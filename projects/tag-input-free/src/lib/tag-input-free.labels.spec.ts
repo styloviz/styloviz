@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import { provideSvLabels } from '@styloviz/core/i18n';
@@ -48,5 +49,27 @@ describe('SvTagInputComponent — visible text (FL-B1d)', () => {
     });
     expect(screen.getByPlaceholderText('Tags hinzufügen…')).toBeTruthy();
     expect(screen.queryByPlaceholderText('Add tags…')).toBeNull();
+  });
+});
+
+describe('SvTagInputComponent — the suggestion list is named (m-37)', () => {
+  async function openList(inputs: Record<string, unknown> = {}, providers: unknown[] = []): Promise<HTMLElement | null> {
+    TestBed.resetTestingModule();
+    const { fixture } = await render(SvTagInputComponent, { inputs: { options: OPTIONS, ...inputs }, providers: providers as never[] });
+    fixture.componentInstance.open();
+    fixture.detectChanges();
+    TestBed.inject(ApplicationRef).tick();
+    return document.querySelector<HTMLElement>('.sv-tag-input-portal [role="listbox"]');
+  }
+
+  afterEach(() => document.querySelectorAll('.sv-tag-input-portal').forEach((n) => n.remove()));
+
+  it('by the field\'s label', async () => {
+    expect((await openList({ label: 'Frameworks' }))?.getAttribute('aria-label')).toBe('Frameworks');
+  });
+
+  it('as "Options" without a label, or in the app\'s words', async () => {
+    expect((await openList())?.getAttribute('aria-label')).toBe(SV_TAG_INPUT_LABELS.options);
+    expect((await openList({}, [provideSvLabels({ tagInput: { options: 'Optionen' } })]))?.getAttribute('aria-label')).toBe('Optionen');
   });
 });

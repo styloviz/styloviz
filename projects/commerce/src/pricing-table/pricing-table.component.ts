@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { SvRevealFocusDirective, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { svIsSafeUrl } from '@styloviz/core/security';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -451,6 +452,10 @@ export class SvPricingTableComponent {
 
   /** @internal The tint on the highlighted plan's column in the table. */
   protected readonly highlightClass = 'bg-primary-50 dark:bg-primary-500/10';
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/commerce/pricing-table]');
+  }
 
   // ── Template handlers ─────────────────────────────────────────────────────
 

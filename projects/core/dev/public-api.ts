@@ -15,3 +15,4 @@ export {
 // ── Development aids ────────────────────────────────────────────────────────
 // Dev-mode-only diagnostics. No-ops in a production bundle.
 export { svWarnSimulating } from './simulate-warning';
+export { svCheckStyles } from './style-check';

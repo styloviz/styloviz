@@ -157,6 +157,30 @@ describe('SvJsonViewerComponent — rendering', () => {
    * never set" — and stringify renders the second as the first inside an array
    * and drops it entirely inside an object.
    */
+  /**
+   * m-12 — an unbound viewer (or one whose data has not arrived) drew one row,
+   * `root: undefined`. No value is an empty state; `undefined` INSIDE a value is
+   * still a fact and still shown, below.
+   */
+  it('says there is no data, with no tree, when the value is undefined', async () => {
+    await setup({});
+    expect(rows()).toHaveLength(0);
+    expect(document.querySelector('[role="tree"]')).toBeNull();
+    const empty = document.querySelector('[data-sv-json-empty]');
+    expect(empty?.getAttribute('role')).toBe('status');
+    expect(empty?.textContent?.trim()).toBe('No data to show.');
+    expect(document.body.textContent).not.toContain('undefined');
+  });
+
+  it('shows the tree as soon as a value arrives, and null as null', async () => {
+    const view = await setup({});
+    view.fixture.componentRef.setInput('value', null);
+    view.fixture.detectChanges();
+    expect(document.querySelector('[data-sv-json-empty]')).toBeNull();
+    expect(rows()).toHaveLength(1);
+    expect(rowFor('root')).toContain('null');
+  });
+
   it('shows null and undefined as themselves, and as different things', async () => {
     await setup({ value: { nothing: null, missing: undefined } });
     expect(rowFor('nothing')).toContain('null');

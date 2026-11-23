@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_CORE_LABELS } from '@styloviz/core/i18n';
 
@@ -91,6 +92,10 @@ export class SvSkeletonShellComponent {
 
   /** Bars for the chart variant — a fixed count reads better than `rows`. */
   protected readonly barList = computed(() => indices(9, 1, 12, 9));
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/core/data]');
+  }
 
   /**
    * Deterministic width for the bone at (row, column), between 45% and 95%.

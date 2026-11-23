@@ -21,7 +21,7 @@ import {
 } from '@angular/core';
 import { svIsRtl, svUniqueId } from '@styloviz/core/a11y';
 import { SvErrorShellComponent, type SvDataError } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
 import { svElementSize } from '@styloviz/core/layout';
 import {
@@ -624,6 +624,10 @@ export class SvBreadcrumbComponent implements OnInit, OnDestroy {
 
   /** Whether there are collapsed crumbs. */
   hasEllipsis = computed(() => this.visibleItems().includes('__ellipsis__'));
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/breadcrumb]');
+  }
 
   /**
    * Stable identity for `@for`, so a trail that changes shape does not hand a

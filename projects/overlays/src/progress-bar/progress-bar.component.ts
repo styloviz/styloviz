@@ -8,7 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_OVERLAYS_LABELS } from '@styloviz/overlays/labels';
 
@@ -166,6 +166,7 @@ export class SvProgressBarComponent {
   readonly decreasing = signal<boolean>(false);
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/overlays/progress-bar]');
     effect(() => {
       const done = !this.indeterminate() && this.percent() >= 100;
       if (done && !this._emittedComplete) {
@@ -387,11 +388,11 @@ export class SvProgressBarComponent {
 
   readonly fillClasses = computed<string>(() => {
     const variantMap: Record<ProgressBarVariant, string> = {
-      primary: 'bg-primary-500',
-      success: 'bg-accent-600 dark:bg-accent-500',
-      warning: 'bg-warning-700 dark:bg-warning-500',
-      danger:  'bg-danger-500',
-      info:    'bg-info-600 dark:bg-info-500',
+      primary: 'sv-tone-primary bg-tone-500',
+      success: 'sv-tone-accent bg-tone-600 dark:bg-tone-500',
+      warning: 'sv-tone-warning bg-tone-700 dark:bg-tone-500',
+      danger:  'sv-tone-danger bg-tone-500',
+      info:    'sv-tone-info bg-tone-600 dark:bg-tone-500',
       neutral: 'bg-gray-500 dark:bg-gray-400',
     };
 
@@ -463,11 +464,11 @@ export class SvProgressBarComponent {
    */
   readonly sweepClass = computed<string>(() => {
     const map: Record<ProgressBarVariant, string> = {
-      primary: 'bg-primary-500',
-      success: 'bg-accent-600 dark:bg-accent-500',
-      warning: 'bg-warning-700 dark:bg-warning-500',
-      danger:  'bg-danger-500',
-      info:    'bg-info-600 dark:bg-info-500',
+      primary: 'sv-tone-primary bg-tone-500',
+      success: 'sv-tone-accent bg-tone-600 dark:bg-tone-500',
+      warning: 'sv-tone-warning bg-tone-700 dark:bg-tone-500',
+      danger:  'sv-tone-danger bg-tone-500',
+      info:    'sv-tone-info bg-tone-600 dark:bg-tone-500',
       neutral: 'bg-gray-500 dark:bg-gray-400',
     };
     return `${map[this.variant()]} forced-colors:bg-[Highlight]`;

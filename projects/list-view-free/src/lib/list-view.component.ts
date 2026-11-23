@@ -17,7 +17,7 @@ import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { createTypeahead, svCollectionTarget, svIsTypeaheadKey, SvRevealFocusDirective, svWarnUnvirtualizedCeiling } from '@styloviz/core/a11y';
 import { createDebouncer, type SvDataError, SvEmptyShellComponent, SvErrorShellComponent, SvSkeletonShellComponent, warnOnDuplicateItemKeys } from '@styloviz/core/data';
-import { svWarn } from '@styloviz/core/dev';
+import { svCheckStyles, svWarn } from '@styloviz/core/dev';
 import { svIsSwipePointer, svSwipeClamp, svSwipeGesture, svSwipeLogical, svSwipeRelease, type SvSwipeRevealRule, svSwipeTrayWidth } from '@styloviz/core/gestures';
 import { injectSvLabels, svFormatLabel, SvLabelPipe, svLocale } from '@styloviz/core/i18n';
 import { svAttrSelector } from '@styloviz/core/security';
@@ -388,6 +388,7 @@ export class SvListViewComponent {
   private lastQuery: string | null = null;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/list-view]');
     inject(DestroyRef).onDestroy(() => this.stopSwipe?.());
     effect(() => this.debouncedQuery.set(this.query()));
     effect(() => {
@@ -1076,20 +1077,20 @@ export class SvListViewComponent {
 
   protected swipeToneClass(tone: ListViewSwipeTone | undefined): string {
     switch (tone) {
-      case 'primary': return 'bg-primary-600 text-white';
-      case 'success': return 'bg-accent-700 text-white';
-      case 'warning': return 'bg-warning-700 text-white';
-      case 'danger': return 'bg-danger-600 text-white';
+      case 'primary': return 'sv-tone-primary bg-tone-600 text-white';
+      case 'success': return 'sv-tone-accent bg-tone-700 text-white';
+      case 'warning': return 'sv-tone-warning bg-tone-700 text-white';
+      case 'danger': return 'sv-tone-danger bg-tone-600 text-white';
       default: return 'bg-gray-600 text-white dark:bg-gray-700';
     }
   }
 
   protected swipeMenuToneClass(tone: ListViewSwipeTone | undefined): string {
     if (tone === 'success') {
-      return 'border-accent-200 bg-accent-50 text-accent-700 hover:bg-accent-100 dark:border-accent-900/60 dark:bg-accent-900/30 dark:text-accent-300 dark:hover:bg-accent-900/45';
+      return 'sv-tone-accent border-tone-200 bg-tone-50 text-tone-700 hover:bg-tone-100 dark:border-tone-900/60 dark:bg-tone-900/30 dark:text-tone-300 dark:hover:bg-tone-900/45';
     }
     if (tone === 'warning') {
-      return 'border-warning-200 bg-warning-50 text-warning-700 hover:bg-warning-100 dark:border-warning-900/60 dark:bg-warning-900/30 dark:text-warning-300 dark:hover:bg-warning-900/45';
+      return 'sv-tone-warning border-tone-200 bg-tone-50 text-tone-700 hover:bg-tone-100 dark:border-tone-900/60 dark:bg-tone-900/30 dark:text-tone-300 dark:hover:bg-tone-900/45';
     }
     return this.actionToneClass(tone === 'primary' || tone === 'danger' ? tone : 'neutral');
   }
@@ -1474,10 +1475,10 @@ export class SvListViewComponent {
    * call, and no token family owns that idea.
    */
   callTypeClass(type: ListViewCallType | undefined): string {
-    if (type === 'incoming') return 'text-accent-700 dark:text-accent-400';
-    if (type === 'outgoing') return 'text-primary-600 dark:text-primary-400';
+    if (type === 'incoming') return 'sv-tone-accent text-tone-700 dark:text-tone-400';
+    if (type === 'outgoing') return 'sv-tone-primary text-tone-600 dark:text-tone-400';
     if (type === 'video') return 'text-violet-600 dark:text-violet-400';
-    if (type === 'missed') return 'text-danger-600 dark:text-danger-400';
+    if (type === 'missed') return 'sv-tone-danger text-tone-600 dark:text-tone-400';
     return 'text-gray-500 dark:text-gray-400';
   }
 
@@ -1493,10 +1494,10 @@ export class SvListViewComponent {
 
   actionToneClass(tone: ListViewActionTone | undefined): string {
     if (tone === 'primary') {
-      return 'border-primary-200 bg-primary-50 text-primary-700 hover:bg-primary-100 dark:border-primary-900/60 dark:bg-primary-900/30 dark:text-primary-300 dark:hover:bg-primary-900/45';
+      return 'sv-tone-primary border-tone-200 bg-tone-50 text-tone-700 hover:bg-tone-100 dark:border-tone-900/60 dark:bg-tone-900/30 dark:text-tone-300 dark:hover:bg-tone-900/45';
     }
     if (tone === 'danger') {
-      return 'border-danger-200 bg-danger-50 text-danger-700 hover:bg-danger-100 dark:border-danger-900/60 dark:bg-danger-900/30 dark:text-danger-300 dark:hover:bg-danger-900/45';
+      return 'sv-tone-danger border-tone-200 bg-tone-50 text-tone-700 hover:bg-tone-100 dark:border-tone-900/60 dark:bg-tone-900/30 dark:text-tone-300 dark:hover:bg-tone-900/45';
     }
     return 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-300 dark:hover:bg-gray-800';
   }

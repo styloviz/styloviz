@@ -88,6 +88,7 @@ export const SV_DISPLAY_LABELS_TR: { readonly display: SvDisplayLabels } = {
     jsonGetterThrew: '(getter hata verdi: {error})',
     jsonMoreChildren: '… {n} tane daha (göstermek için maxChildren değerini artırın)',
     jsonRowCeiling: '… {n} satırda durdu (daha fazlasını göstermek için maxRows değerini artırın)',
+    jsonEmpty: 'Gösterilecek veri yok.',
     jsonBinary: '{type} · {n} {count, plural, one {bayt} other {bayt}}',
     jsonOmittedNonEnumerable: '+ {n} numaralandırılamayan kendi {count, plural, one {özelliği} other {özelliği}} gösterilmiyor',
     jsonOmittedSymbolKeyed: '+ {n} sembol anahtarlı kendi {count, plural, one {özelliği} other {özelliği}} gösterilmiyor',

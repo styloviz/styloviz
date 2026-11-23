@@ -25,7 +25,7 @@ import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_MODAL_LABELS } from './modal.labels';
 import { type SvPendingDismissal } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { createWaitEscalation, type SvWaitStage } from '@styloviz/core/feedback';
 import {
   svLockBodyScroll,
@@ -782,6 +782,7 @@ export class SvModalComponent implements OnDestroy {
   private openTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/modal]');
     // ★★ THE CLOCK FOLLOWS `loading`, NOT THE MODAL. A modal can be open for
     //    ten minutes while the user reads it; only the busy state is a wait.
     //    `stop()` on the way down is what makes a second save start from zero

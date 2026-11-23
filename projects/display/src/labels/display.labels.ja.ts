@@ -88,6 +88,7 @@ export const SV_DISPLAY_LABELS_JA: { readonly display: SvDisplayLabels } = {
     jsonGetterThrew: '（ゲッターで例外: {error}）',
     jsonMoreChildren: '… ほか {n} 件（表示するには maxChildren を増やしてください）',
     jsonRowCeiling: '… {n} 行で停止しました（さらに表示するには maxRows を増やしてください）',
+    jsonEmpty: '表示するデータがありません。',
     jsonBinary: '{type} · {n} {count, plural, other {バイト}}',
     jsonOmittedNonEnumerable: '+ 列挙不可の独自{count, plural, other {プロパティ}} {n} 件は表示されていません',
     jsonOmittedSymbolKeyed: '+ シンボルキーの独自{count, plural, other {プロパティ}} {n} 件は表示されていません',

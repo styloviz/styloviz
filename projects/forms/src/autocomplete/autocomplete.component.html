@@ -80,7 +80,9 @@
           @for (grp of groupedFiltered(); track grp.label; let gi = $index) {
             @if (grp.label) {
               <li role="presentation">
-                <div [id]="groupLabelIds()[gi]"
+                <!-- aria-hidden: the group reads its name from here through
+                     aria-labelledby; visible to the tree it was a loose copy (m-34). -->
+                <div [id]="groupLabelIds()[gi]" aria-hidden="true"
                      class="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   {{ grp.label }}
                 </div>
@@ -150,14 +152,21 @@
 
       <!-- Single-sourced option row, reused by flat and grouped rendering -->
       <ng-template #optionRow let-opt="opt" let-i="i">
-        <!-- An option in an aria-activedescendant listbox is deliberately NOT
+        <!-- `aria-selected` follows the HIGHLIGHT, as the APG combobox pattern
+             has it: the option `aria-activedescendant` points at is the
+             selected one. It used to mark the committed value instead, so the
+             option being announced read as "not selected" (m-17) — and the
+             "Create" row already followed the highlight, so the two disagreed.
+             The committed value is the text in the box, and its row keeps the
+             tint and the check.
+             An option in an aria-activedescendant listbox is deliberately NOT
              focusable: the text input owns ↑↓/Enter and points at the active option via aria-activedescendant.
              Giving each option a tab stop would break that pattern and put dozens
              of stops inside one control. -->
         <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
         <li role="option"
             [id]="optionId(i)"
-            [attr.aria-selected]="value() === opt.value"
+            [attr.aria-selected]="highlightIdx() === i"
             [attr.aria-disabled]="opt.disabled || null"
             class="flex cursor-pointer items-center gap-2.5 px-3 py-2 transition-colors duration-100"
             [class.bg-primary-50]="highlightIdx() === i || value() === opt.value"

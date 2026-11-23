@@ -65,7 +65,8 @@ describe('sv-autocomplete — svAutocompleteOption rows', () => {
     expect(active.getAttribute('role')).toBe('option');
     expect(active.querySelector('[data-row]')).not.toBeNull();
     const rows = [...listbox.querySelectorAll<HTMLElement>('[role="option"]')];
-    expect(rows.map((r) => r.getAttribute('aria-selected'))).toEqual(['false', 'true']);
+    // m-17: the row aria-activedescendant points at is the selected one.
+    expect(rows.map((r) => r.getAttribute('aria-selected'))).toEqual(rows.map((r) => String(r === active)));
   });
 
   it('tells the template which row is active and which is selected', async () => {

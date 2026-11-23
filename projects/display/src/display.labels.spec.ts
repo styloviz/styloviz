@@ -83,7 +83,9 @@ describe('SvItemsWithMoreComponent — a sentence glued around data (FL-B1e)', (
         }),
       ],
     });
-    const button = (fixture.nativeElement as HTMLElement).querySelector('[data-trigger]');
-    expect(button?.getAttribute('aria-label')).toBe('2 weitere Einträge: Sales, Support');
+    const button = (fixture.nativeElement as HTMLElement).querySelector('[data-trigger]')!;
+    // m-35: the hidden items are the button's description; its name is its words.
+    const described = document.getElementById(button.getAttribute('aria-describedby') ?? '');
+    expect(described?.textContent?.trim()).toBe('2 weitere Einträge: Sales, Support');
   });
 });

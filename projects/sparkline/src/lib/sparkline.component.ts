@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import {
   applyMissing,
@@ -361,6 +362,10 @@ export class SvSparklineComponent {
 
     return parts.join(', ');
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/sparkline]');
+  }
 }
 
 /** Trim float noise without imposing a locale on the caller's data. */

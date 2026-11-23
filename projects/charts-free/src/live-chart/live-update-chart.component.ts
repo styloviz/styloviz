@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { type SvDataSummary } from '@styloviz/core/a11y';
 import { SvChartFrameComponent, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_CHARTS_LABELS } from '@styloviz/charts/labels';
 import { NgClass } from '@angular/common';
@@ -291,6 +292,10 @@ export class SvLiveUpdateChartComponent implements OnInit {
       (d, i) => d.color ?? PALETTE[i % PALETTE.length]
     )
   );
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/live-chart]');
+  }
 
   // ── Axis ──────────────────────────────────────────────────────────────────
 

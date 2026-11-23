@@ -94,8 +94,9 @@ describe('SvFileUploadComponent — labels (SR-27)', () => {
     expect(host.textContent).toContain('1 Datei(en)');
     expect(host.textContent).toContain('Alle löschen');
     expect(host.textContent).toContain('Wartend');
-    // Not overridden: the default.
-    expect(host.querySelector('[data-sv-file-clear]')!.getAttribute('aria-label')).toBe('Remove all files');
+    // m-15: named by the words it shows, so the override renames it too.
+    expect(host.querySelector('[data-sv-file-clear]')!.hasAttribute('aria-label')).toBe(false);
+    expect(host.querySelector('[data-sv-file-clear]')!.textContent?.trim()).toBe('Alle löschen');
   });
 
   it('intake refusals use the labels too', async () => {

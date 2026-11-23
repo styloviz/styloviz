@@ -2,6 +2,7 @@ import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render } from '@testing-library/angular';
 import { SvTagInputComponent, type TagOption } from './tag-input.component';
+import { listboxOwnershipViolations } from '@testing/aria-ownership';
 
 const OPTIONS = (): TagOption[] => [
   { value: 'ng', label: 'Angular' },
@@ -225,6 +226,8 @@ describe('SvTagInputComponent — Pro behaviours are absent (free tier)', () => 
     const panel = document.querySelector('.sv-tag-input-portal')!;
     expect(panel.textContent).toContain('No results found');
     expect(panel.textContent).not.toContain('Create');
+    // m-34: the line is beside the listbox, not owned by it as if it were an option.
+    expect(listboxOwnershipViolations(panel.querySelector('[role="listbox"]')!)).toEqual([]);
 
     press(inputOf(f), 'Enter');
     expect(f.componentInstance.values()).toEqual([]);

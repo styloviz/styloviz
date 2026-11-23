@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ApplicationRef,
   DestroyRef,
   ChangeDetectionStrategy,
@@ -24,6 +25,7 @@ import {
 import { type ControlValueAccessor, NG_VALUE_ACCESSOR, NG_VALIDATORS, type Validator, type AbstractControl, type ValidationErrors } from '@angular/forms';
 import { SvLiveAnnouncer, svUniqueId } from '@styloviz/core/a11y';
 import { svApplyPastedList, svPasteListSummary, svSplitPastedList, type SvPasteListResult } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svDescribedBy } from '@styloviz/core/forms';
 import { svFormatCount, svFormatLabel, injectSvLabels, SvLabelPipe, svLocale } from '@styloviz/core/i18n';
 import { createPortalHost, type SvPortalHost, svStackedPopup } from '@styloviz/core/overlay';
@@ -164,7 +166,7 @@ export class SvTagInputComponent implements OnInit, OnDestroy, ControlValueAcces
   readonly resolvedError = computed(() => this.liveServerError() || this.errorMessage());
 
   /** Disable the field. @default false */
-  disabled    = input(false);
+  disabled    = input(false, { transform: booleanAttribute });
 
   // ── ControlValueAccessor ─────────────────────────────────────────────────
   // ★ The docs and the gallery have always shown `formControlName` and
@@ -191,7 +193,7 @@ export class SvTagInputComponent implements OnInit, OnDestroy, ControlValueAcces
     if (isDisabled) this.close();
   }
   /** Mark the field as required. @default false */
-  required    = input(false);
+  required    = input(false, { transform: booleanAttribute });
 
   /** Emitted with the change (added/removed tag + full list). */
   readonly tagsChange = output<TagInputChangeEvent>();
@@ -446,6 +448,7 @@ export class SvTagInputComponent implements OnInit, OnDestroy, ControlValueAcces
   };
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/tag-input]');
     this.watchInvalidTags();
   }
 

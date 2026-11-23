@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { svUniqueId } from '@styloviz/core/a11y';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { svDescribedBy, SvFieldErrorComponent } from '@styloviz/core/forms';
 import { injectSvLabels, svFormatLabel, svLocale, SvLabelPipe } from '@styloviz/core/i18n';
 import { SV_FORMS_LABELS } from '@styloviz/forms/labels';
@@ -227,6 +227,7 @@ export class SvGroupComponent implements OnInit, AfterViewInit, OnDestroy {
   private _initialised = false;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/group]');
     // A group that carries group semantics (an error, a collapse) but has no
     // name loses its role — say so, once, in dev.
     effect(() => {

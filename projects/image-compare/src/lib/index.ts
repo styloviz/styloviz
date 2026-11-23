@@ -1,5 +1,5 @@
 export { SvImageCompareComponent } from './image-compare.component';
-export type { ImageCompareVariant, ImageCompareLandmarks } from './image-compare.component';
+export type { ImageCompareVariant, ImageCompareLandmarks, SvImageLoadState } from './image-compare.component';
 export {
   SV_ASPECT_TOLERANCE,
   SV_PAGE_STEP,

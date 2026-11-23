@@ -19,7 +19,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import { SvLiveAnnouncer } from '@styloviz/core/a11y';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import {
   createDelayedVisibility,
   createWaitEscalation,
@@ -443,6 +443,7 @@ export class SvSpinnerComponent {
   private _wasShown = false;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/overlays/spinner]');
     // Say the label once, on the first browser render. `afterNextRender` never
     // runs on the server, and it is torn down with this component — a spinner
     // destroyed before it paints says nothing.
@@ -678,11 +679,11 @@ export class SvSpinnerComponent {
    */
   readonly trackColor = computed<string>(() => {
     const map: Record<SpinnerVariant, string> = {
-      primary: 'border-primary-100 dark:border-primary-900',
-      success: 'border-accent-100 dark:border-accent-900',
-      warning: 'border-warning-100 dark:border-warning-900',
-      danger:  'border-danger-100 dark:border-danger-900',
-      info:    'border-info-100 dark:border-info-900',
+      primary: 'sv-tone-primary border-tone-100 dark:border-tone-900',
+      success: 'sv-tone-accent border-tone-100 dark:border-tone-900',
+      warning: 'sv-tone-warning border-tone-100 dark:border-tone-900',
+      danger:  'sv-tone-danger border-tone-100 dark:border-tone-900',
+      info:    'sv-tone-info border-tone-100 dark:border-tone-900',
       neutral: 'border-gray-200 dark:border-gray-700',
       white:   'border-white/20',
     };
@@ -691,11 +692,11 @@ export class SvSpinnerComponent {
 
   readonly fillColor = computed<string>(() => {
     const map: Record<SpinnerVariant, string> = {
-      primary: 'border-t-primary-600 dark:border-t-primary-400',
-      success: 'border-t-accent-600 dark:border-t-accent-400',
-      warning: 'border-t-warning-700 dark:border-t-warning-400',
-      danger:  'border-t-danger-600 dark:border-t-danger-400',
-      info:    'border-t-info-600 dark:border-t-info-400',
+      primary: 'sv-tone-primary border-t-tone-600 dark:border-t-tone-400',
+      success: 'sv-tone-accent border-t-tone-600 dark:border-t-tone-400',
+      warning: 'sv-tone-warning border-t-tone-700 dark:border-t-tone-400',
+      danger:  'sv-tone-danger border-t-tone-600 dark:border-t-tone-400',
+      info:    'sv-tone-info border-t-tone-600 dark:border-t-tone-400',
       neutral: 'border-t-gray-600 dark:border-t-gray-400',
       white:   'border-t-white',
     };
@@ -704,11 +705,11 @@ export class SvSpinnerComponent {
 
   readonly dotColor = computed<string>(() => {
     const map: Record<SpinnerVariant, string> = {
-      primary: 'bg-primary-600 dark:bg-primary-400',
-      success: 'bg-accent-600 dark:bg-accent-400',
-      warning: 'bg-warning-700 dark:bg-warning-400',
-      danger:  'bg-danger-600 dark:bg-danger-400',
-      info:    'bg-info-600 dark:bg-info-400',
+      primary: 'sv-tone-primary bg-tone-600 dark:bg-tone-400',
+      success: 'sv-tone-accent bg-tone-600 dark:bg-tone-400',
+      warning: 'sv-tone-warning bg-tone-700 dark:bg-tone-400',
+      danger:  'sv-tone-danger bg-tone-600 dark:bg-tone-400',
+      info:    'sv-tone-info bg-tone-600 dark:bg-tone-400',
       neutral: 'bg-gray-600 dark:bg-gray-400',
       white:   'bg-white',
     };

@@ -6,7 +6,7 @@
 
   <!-- ═══════════ TOOLBAR ═══════════════════════════════════════════════════ -->
   @if (resolvedShowToolbar()) {
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200/80 dark:border-gray-800/60 px-4 py-2.5 bg-white dark:bg-gray-900 print:hidden">
+    <div data-sv-table-toolbar class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200/80 dark:border-gray-800/60 px-4 py-2.5 bg-white dark:bg-gray-900 print:hidden">
 
       <!-- Left: title + row count badge -->
       <div class="flex items-center gap-2.5 min-w-0">
@@ -522,10 +522,12 @@
             }
 
           } @else if (pagedRows().length === 0) {
-            <!-- Empty state -->
+            <!-- Empty state — marked like the records and cards views', so a
+                 filter that hid every row reads differently from no data. -->
             <tr>
               <td [attr.colspan]="totalColspan()" class="px-6 py-16 text-center">
-                <div class="flex flex-col items-center gap-2.5">
+                <div class="flex flex-col items-center gap-2.5" data-sv-state="empty"
+                     [attr.data-sv-empty-reason]="activeFilterChips().length > 0 ? 'no-results' : 'no-data'">
                   <sv-icon name="table" cssClass="h-10 w-10 text-gray-300 dark:text-gray-600" [strokeWidth]="1.5" />
                   <p class="text-sm text-gray-500 dark:text-gray-400">{{ emptyMessage() }}</p>
                   @if (activeFilterChips().length > 0) {

@@ -6,10 +6,10 @@ Angular and Tailwind CSS 4 components for dashboards, admin panels and internal 
 | --- | --- |
 | Components in the kit | 189 (108 free here, the rest under a Pro license) |
 | Free packages in this repo | 54 |
-| Spec files in this repo | 737, run by CI on every push |
+| Spec files in this repo | 748, run by CI on every push |
 | App templates | 27 (3 free, in `templates/`) |
 | Angular | >=21.0.0 <23.0.0 |
-| Version | 2.0.2 |
+| Version | 2.1.0 |
 
 ```sh
 npm i @styloviz/all

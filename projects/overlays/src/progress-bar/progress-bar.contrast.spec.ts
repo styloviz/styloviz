@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { render, type ComponentInput } from '@testing-library/angular';
 import { svContrast, svMix, svToken } from '@testing/palette';
 import { SvProgressBarComponent, type ProgressBarVariant } from './progress-bar.component';
+import { paintString } from '../../../../src/testing/tone';
 
 /**
  * FL-J3-OF-19 · OF-14-I6 / X-20 — the fill boundary is the information in a
@@ -20,7 +21,9 @@ async function setup(inputs: Partial<ComponentInput<SvProgressBarComponent>>) {
   return { c: r.fixture.componentInstance, host: r.fixture.nativeElement as HTMLElement };
 }
 
-function fillToken(classes: string, mode: 'light' | 'dark'): string {
+/** The fill's token, the tone form read back as its family. */
+function fillToken(toned: string, mode: 'light' | 'dark'): string {
+  const classes = paintString(toned);
   const dark = /(?:^|\s)dark:bg-([a-z]+-\d+)(?=\s|$)/.exec(classes)?.[1];
   const light = /(?:^|\s)bg-([a-z]+-\d+)(?=\s|$)/.exec(classes)?.[1];
   const t = mode === 'dark' ? (dark ?? light) : light;

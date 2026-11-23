@@ -9,6 +9,7 @@ import {
   type SvDataError,
   type SvItemKey,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SV_MACHINE_LOCALE, injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SvTimelineComponent, type TimelineItem, type TimelineVariant } from '@styloviz/timeline';
@@ -450,6 +451,10 @@ export class SvStatusPageComponent {
 
   /** @internal Prefix for the ids the section headings and regions point at. */
   protected readonly uid = svUniqueId('sv-status-page');
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/status-page]');
+  }
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 

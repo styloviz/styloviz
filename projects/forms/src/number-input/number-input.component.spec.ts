@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { render, screen, type ComponentInput } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { SvNumberInputComponent } from './number-input.component';
+import { paintString } from '../../../../src/testing/tone';
 
 /**
  * A number input is a spinner over a text field, so the interesting behaviour
@@ -316,7 +317,7 @@ describe('SvNumberInputComponent — a description the parent owns', () => {
 
   it('makes the border agree with aria-invalid, so the two do not contradict', async () => {
     const { fixture } = await setup({ value: 5, invalid: true });
-    expect(fixture.componentInstance.groupClass()).toContain('border-danger-400');
+    expect(paintString(fixture.componentInstance.groupClass())).toContain('border-danger-400');
   });
 
   it('ignores a blank parent id instead of emitting an empty attribute', async () => {

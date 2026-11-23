@@ -6,7 +6,7 @@ import { SvPhoneInputComponent } from './phone-input.component';
 import { SV_PHONE_INPUT_LABELS } from './phone-input.labels';
 
 async function openList(fixture: { detectChanges(): void }): Promise<void> {
-  fireEvent.click(screen.getByRole('button', { name: /^\s*Phone number:/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Phone number:/ }));
   await untilRendered(fixture, () => screen.queryByRole('listbox') !== null);
 }
 
@@ -53,6 +53,6 @@ describe('SvPhoneInputComponent — text built in TypeScript (FL-B1e)', () => {
       inputs: {},
       providers: [provideSvLabels({ phoneInput: { phoneNumber: 'Telefonnummer', pickerName: '{label} – {country} ({dialCode})' } })],
     });
-    expect(screen.getByRole('button', { name: /^\s*Telefonnummer – .+ \(\+\d+\)/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Telefonnummer – .+ \(\+\d+\)/ })).toBeTruthy();
   });
 });

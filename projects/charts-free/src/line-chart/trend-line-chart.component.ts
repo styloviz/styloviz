@@ -15,6 +15,7 @@ import {
   svGapRuns,
   svIsGap,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, SvLabelPipe, svLocale } from '@styloviz/core/i18n';
 import { SV_CHARTS_LABELS } from '@styloviz/charts/labels';
 import { NgClass } from '@angular/common';
@@ -316,6 +317,10 @@ export class SvTrendLineChartComponent {
   seriesColors = computed<string[]>(() =>
     this.series().map((s, i) => s.color ?? PALETTE[i % PALETTE.length])
   );
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/line-chart]');
+  }
 
   trendColor(td: TrendLineDefinition, si: number): string {
     if (td.color) return td.color;

@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "StylovizSources",
+  "title": "Styloviz sources",
+  "type": "object",
+  "properties": {
+    "project": { "type": "string", "description": "The application whose stylesheet to update. Defaults to every application whose global stylesheet imports the kit stylesheet." },
+    "fromBuild": { "type": "boolean", "default": false, "description": "List the kit files the last production build shipped (ng build --stats-json) instead of every file the app's imports reach." },
+    "stats": { "type": "string", "description": "With --from-build: the build stats file to read. Defaults to browser-stats.json (and server-stats.json) in each app's output folder." },
+    "check": { "type": "boolean", "default": false, "description": "Write nothing; fail when the @source list is out of date (for CI)." },
+    "all": { "type": "boolean", "default": false, "description": "Scan every installed kit package again (the broad lines ng add writes)." }
+  }
+}

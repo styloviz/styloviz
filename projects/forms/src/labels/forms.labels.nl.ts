@@ -43,6 +43,8 @@ export const SV_FORMS_LABELS_NL: { readonly forms: SvFormsLabels } = {
     cannotJumpToField: '(kon niet naar dit veld springen)',
     emptyValue: 'Leeg',
     fieldRequired: 'Dit veld mag niet leeg zijn',
+    inplaceEdit: 'Bewerken',
+    inplaceEditField: '{field} bewerken',
     conflictYours: 'Van u',
     conflictKeepMine: 'Mijne behouden',
     conflictTheirs: 'Van hen',

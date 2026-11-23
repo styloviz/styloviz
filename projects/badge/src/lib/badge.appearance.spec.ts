@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { render, type ComponentInput } from '@testing-library/angular';
 import { SvBadgeComponent } from './badge.component';
+import { paintString } from '../../../../src/testing/tone';
 
 /**
  * The badge is mostly a set of class maps, and a class map is exactly the kind
@@ -104,7 +105,7 @@ describe('SvBadgeComponent — dismiss control colour', () => {
       variant: 'danger',
     });
     const btn = root(fixture).querySelector('button') as HTMLElement;
-    expect(btn.className).toContain('text-danger-500');
+    expect(paintString(btn)).toContain('text-danger-500');
     expect(btn.className).not.toContain('text-white/80');
   });
 
@@ -195,7 +196,7 @@ describe('SvBadgeComponent — every variant follows the theme', () => {
     for (const variant of VARIANTS) {
       for (const badgeStyle of STYLES) {
         const { fixture } = await setup({ label: 'New', variant, badgeStyle });
-        const classes = fixture.componentInstance.rootClasses();
+        const classes = paintString(fixture.componentInstance.rootClasses());
         expect(classes, `${variant}/${badgeStyle} names a literal palette a token family owns`)
           .not.toMatch(OWNED_LITERAL);
         expect(classes, `${variant}/${badgeStyle} names no theme token at all`).toMatch(TOKEN_FAMILY);
@@ -205,7 +206,7 @@ describe('SvBadgeComponent — every variant follows the theme', () => {
 
   it('keeps brand and primary as separate families', async () => {
     const classesFor = async (variant: 'brand' | 'primary') =>
-      (await setup({ label: 'New', variant, badgeStyle: 'filled' })).fixture.componentInstance.rootClasses();
+      paintString((await setup({ label: 'New', variant, badgeStyle: 'filled' })).fixture.componentInstance.rootClasses());
     // `toContain('brand-')` would also be satisfied by `brandaccent-600`.
     expect(await classesFor('brand')).toMatch(/\b(?:bg|text|border|ring)-brand-\d{2,3}\b/);
     expect(await classesFor('primary')).toMatch(/\b(?:bg|text|border|ring)-primary-\d{2,3}\b/);

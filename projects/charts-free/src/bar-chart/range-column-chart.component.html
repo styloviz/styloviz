@@ -13,7 +13,7 @@
 <div svChartAnim [ngClass]="['flex flex-col gap-3', customClass()]" [style.--bc-anim-dur]="animDuration()">
 
   @if (title()) {
-    <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
+    <h3 data-sv-chart-title class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
   }
 
   <div class="w-full overflow-hidden">
@@ -119,8 +119,8 @@
   @if (showLegend() && datasets().length > 1) {
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 justify-center">
       @for (ds of datasets(); track ds.label; let i = $index) {
-        <span class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-          <span class="inline-block h-2.5 w-2.5 shrink-0 rounded-sm"
+        <span data-sv-legend-item class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+          <span data-sv-legend-swatch class="inline-block h-2.5 w-2.5 shrink-0 rounded-sm"
                 [style.background-color]="seriesColors()[i]"></span>
           {{ ds.label }}
         </span>

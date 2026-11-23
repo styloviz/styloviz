@@ -65,6 +65,6 @@ describe('SvCitationSourcesComponent — names built in TypeScript (FL-B1e wave 
     });
     fixture.detectChanges();
     const chip = (fixture.nativeElement as HTMLElement).querySelector('[data-sv-chip]');
-    expect(chip?.getAttribute('aria-label')).toBe('Zitiert aus Refunds policy · p.4');
+    expect(chip?.querySelector('.sr-only')?.textContent?.trim()).toBe('Zitiert aus Refunds policy · p.4');
   });
 });

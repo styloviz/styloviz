@@ -12,6 +12,7 @@ export const SV_TAG_INPUT_LABELS_TR: { readonly tagInput: SvTagInputLabels } = {
     placeholder: 'Etiket ekle…',
     dismiss: 'Kapat',
     noResults: 'Sonuç bulunamadı',
+    options: 'Seçenekler',
     pasteListAdded: '{count, plural, one {{n} etiket eklendi} other {{n} etiket eklendi}}',
     pasteListOverLimit: '{n} tanesi sınırı aşıyor',
     pasteListDuplicate: '{n} tanesi zaten listede',

@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { SvLiveAnnouncer, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_FORMS_LABELS } from '@styloviz/forms/labels';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -269,6 +270,7 @@ export class SvFormErrorSummaryComponent {
   });
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/form-error-summary]');
     // Appearance, and every change after it.
     //
     // ★ Focus moves on APPEARANCE only. Re-running it on every change would

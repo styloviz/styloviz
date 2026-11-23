@@ -280,11 +280,33 @@ describe('SvAutocompleteComponent — choosing', () => {
     expect(s.c.highlightIdx()).toBe(2);
   });
 
-  it('marks only the chosen row aria-selected', async () => {
+  /**
+   * m-17: `aria-selected` follows the highlight — the option
+   * `aria-activedescendant` points at — as the APG combobox pattern has it.
+   * It marked the committed value, so the announced option read "not selected".
+   */
+  it('marks the highlighted row aria-selected, and only it', async () => {
     const s = await setup({ value: 'beta' });
     s.input.dispatchEvent(new Event('focus'));
     s.fixture.detectChanges();
-    expect(rows().filter((r) => r.getAttribute('aria-selected') === 'true')).toHaveLength(1);
+    s.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    s.fixture.detectChanges();
+    const active = document.getElementById(s.input.getAttribute('aria-activedescendant')!)!;
+    expect(active.getAttribute('aria-selected')).toBe('true');
+    expect(rows().filter((r) => r.getAttribute('aria-selected') === 'true')).toEqual([active]);
+
+    s.input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    s.fixture.detectChanges();
+    const next = document.getElementById(s.input.getAttribute('aria-activedescendant')!)!;
+    expect(next).not.toBe(active);
+    expect(rows().filter((r) => r.getAttribute('aria-selected') === 'true')).toEqual([next]);
+  });
+
+  it('marks exactly the highlighted row on open, whatever the committed value', async () => {
+    const s = await setup({ value: 'beta' });
+    s.input.dispatchEvent(new Event('focus'));
+    s.fixture.detectChanges();
+    rows().forEach((r, i) => expect(r.getAttribute('aria-selected')).toBe(String(i === s.c.highlightIdx())));
   });
 
   it('clears the box, the value and the highlight', async () => {

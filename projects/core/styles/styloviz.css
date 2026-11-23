@@ -14,6 +14,13 @@
 
    (The @source paths are relative to YOUR stylesheet.)
 
+   Those lines scan every installed kit package. To pay only for
+   the components you use, run  ng g @styloviz/core:sources : it
+   writes one @source per kit file your imports reach and imports
+   this stylesheet in parts (styles/parts/), only the ones your
+   app uses. ng add @styloviz/core runs it for you. Guide:
+   https://styloviz.dev/docs/stylesheet-size
+
    What it contains:
      • the design tokens (primary, accent, brand, brandaccent,
        warning, danger, info, radii) as a Tailwind @theme;
@@ -68,13 +75,14 @@
   --color-accent-950: #002c22;
 
   /* ============================================================
-     Admin Template — Brand Accent
+     Brand Accent
      ============================================================
-     The admin template (src/app/templates/admin) uses these two
-     token families for ALL of its accent styling instead of a
-     hardcoded Tailwind colour. To rebrand the entire admin shell
-     to your own colour, change the values below — every button,
-     link, ring, gradient and highlight updates in one place.
+     Every template uses these two token families for ALL of its
+     accent styling instead of a hard-coded Tailwind colour. A
+     template's `.tpl-<id>` block further down restates the values
+     for that template; these are the defaults everywhere else.
+     Change the values — every button, link, ring, gradient and
+     highlight updates in one place.
 
        brand        = primary accent (default: violet)
        brandaccent  = gradient partner / secondary (default: indigo)
@@ -154,6 +162,94 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
+}
+
+/* ---- Tone: one class set for every colour of a variant ----
+   A component that offers the same treatment in several colours writes it ONCE,
+   in `tone` utilities, and names the colour beside them in the same class string:
+     'sv-tone-danger bg-tone-600 text-white'   'sv-tone-accent bg-tone-600 text-white'
+   Tailwind then emits `bg-tone-600` once instead of once per colour. `sv-tone-<family>`
+   points the tone steps at a family; `inline` makes each utility read the variable
+   where it is used, so a `.tpl-<id>` remap of a family still applies.
+   ★ One family per element: two `sv-tone-*` classes on one element resolve by CSS
+     order, not by intent. */
+@theme inline {
+  --color-tone-50: var(--sv-tone-50);
+  --color-tone-100: var(--sv-tone-100);
+  --color-tone-200: var(--sv-tone-200);
+  --color-tone-300: var(--sv-tone-300);
+  --color-tone-400: var(--sv-tone-400);
+  --color-tone-500: var(--sv-tone-500);
+  --color-tone-600: var(--sv-tone-600);
+  --color-tone-700: var(--sv-tone-700);
+  --color-tone-800: var(--sv-tone-800);
+  --color-tone-900: var(--sv-tone-900);
+  --color-tone-950: var(--sv-tone-950);
+}
+@utility sv-tone-primary {
+  --sv-tone-50: var(--color-primary-50);
+  --sv-tone-100: var(--color-primary-100);
+  --sv-tone-200: var(--color-primary-200);
+  --sv-tone-300: var(--color-primary-300);
+  --sv-tone-400: var(--color-primary-400);
+  --sv-tone-500: var(--color-primary-500);
+  --sv-tone-600: var(--color-primary-600);
+  --sv-tone-700: var(--color-primary-700);
+  --sv-tone-800: var(--color-primary-800);
+  --sv-tone-900: var(--color-primary-900);
+  --sv-tone-950: var(--color-primary-950);
+}
+@utility sv-tone-accent {
+  --sv-tone-50: var(--color-accent-50);
+  --sv-tone-100: var(--color-accent-100);
+  --sv-tone-200: var(--color-accent-200);
+  --sv-tone-300: var(--color-accent-300);
+  --sv-tone-400: var(--color-accent-400);
+  --sv-tone-500: var(--color-accent-500);
+  --sv-tone-600: var(--color-accent-600);
+  --sv-tone-700: var(--color-accent-700);
+  --sv-tone-800: var(--color-accent-800);
+  --sv-tone-900: var(--color-accent-900);
+  --sv-tone-950: var(--color-accent-950);
+}
+@utility sv-tone-warning {
+  --sv-tone-50: var(--color-warning-50);
+  --sv-tone-100: var(--color-warning-100);
+  --sv-tone-200: var(--color-warning-200);
+  --sv-tone-300: var(--color-warning-300);
+  --sv-tone-400: var(--color-warning-400);
+  --sv-tone-500: var(--color-warning-500);
+  --sv-tone-600: var(--color-warning-600);
+  --sv-tone-700: var(--color-warning-700);
+  --sv-tone-800: var(--color-warning-800);
+  --sv-tone-900: var(--color-warning-900);
+  --sv-tone-950: var(--color-warning-950);
+}
+@utility sv-tone-danger {
+  --sv-tone-50: var(--color-danger-50);
+  --sv-tone-100: var(--color-danger-100);
+  --sv-tone-200: var(--color-danger-200);
+  --sv-tone-300: var(--color-danger-300);
+  --sv-tone-400: var(--color-danger-400);
+  --sv-tone-500: var(--color-danger-500);
+  --sv-tone-600: var(--color-danger-600);
+  --sv-tone-700: var(--color-danger-700);
+  --sv-tone-800: var(--color-danger-800);
+  --sv-tone-900: var(--color-danger-900);
+  --sv-tone-950: var(--color-danger-950);
+}
+@utility sv-tone-info {
+  --sv-tone-50: var(--color-info-50);
+  --sv-tone-100: var(--color-info-100);
+  --sv-tone-200: var(--color-info-200);
+  --sv-tone-300: var(--color-info-300);
+  --sv-tone-400: var(--color-info-400);
+  --sv-tone-500: var(--color-info-500);
+  --sv-tone-600: var(--color-info-600);
+  --sv-tone-700: var(--color-info-700);
+  --sv-tone-800: var(--color-info-800);
+  --sv-tone-900: var(--color-info-900);
+  --sv-tone-950: var(--color-info-950);
 }
 
 /* >>> theme-preset: material */
@@ -380,6 +476,12 @@
   * {
     @apply border-gray-200 dark:border-gray-800;
   }
+  /* The kit stylesheet is on the page. svCheckStyles (development only) reads
+     this before it blames an unscanned kit file, so a unit test without the
+     stylesheet stays quiet. */
+  :root {
+    --sv-kit: 1;
+  }
 }
 
 /* ============================================================
@@ -387,10 +489,10 @@
    ============================================================
    A control drawn smaller than 24×24 CSS px keeps its look and gets an
    invisible hit area of at least 24×24, centred on it: an ::after that
-   takes clicks and taps for the element it belongs to. `check:ui`
-   (`target-size-minimum`) requires it on every control a template pins
-   below 24 px, and rejects it where it cannot work — on an element that
-   clips its own ::after (`overflow-hidden`) or already uses one (`after:`).
+   takes clicks and taps for the element it belongs to. Use it on every
+   control you pin below 24 px, and never where it cannot work — on an
+   element that clips its own ::after (`overflow-hidden`) or already uses
+   one (`after:`).
    An <input> cannot carry it; wrap the input in a <label class="sv-target">.
 
    Neighbours still need room: two hit areas that overlap share the
@@ -1008,7 +1110,7 @@ html:has([data-sv-sticky='page-top'][data-sv-sticky-reach='taller']) {
    THERE: no grow, no draw, no fade. The base state of each class is
    already the drawn one, except `.lc-fade` (starts transparent) and
    `.lc-line` (carries the draw dash), which are restored explicitly.
-   `check:reduced-motion` fails any keyframe rule this block misses. */
+   A new keyframe class needs its line here too. */
 @media (prefers-reduced-motion: reduce) {
   .bc-bar-v,
   .bc-bar-h,
@@ -1180,9 +1282,8 @@ html:has([data-sv-sticky='page-top'][data-sv-sticky-reach='taller']) {
    The element stops painting itself (visibility: hidden — a child that sets
    visible still renders) and becomes a size container; ::before extends 3σ
    past it, inherits the background, and is masked with the profile the blur
-   would have produced. The models and their measured accuracy are documented
-   in scripts/generate-glow-css.mjs. GENERATED — edit the script, not this.
-   Without CSS math (exp, atan2, container units) the original filter stays.
+   would have produced. Without CSS math (exp, atan2, container units) the
+   original filter stays.
    ============================================================ */
 @property --sv-glow-rho { syntax: '<number>'; inherits: false; initial-value: 2.25; }
 @property --sv-glow-c { syntax: '<number>'; inherits: false; initial-value: 2.2; }
@@ -1218,7 +1319,7 @@ html:has([data-sv-sticky='page-top'][data-sv-sticky-reach='taller']) {
       filter: none;
       container-type: size;
       /* ★ ::before reaches 3σ past the box. Without layout containment that is
-           SCROLLABLE overflow — a glow near the page edge widened /templates/dev
+           SCROLLABLE overflow — a glow near the page edge widened the page
            by 100px. A filter's spill is ink overflow; containment makes this
            the same. */
       contain: layout;

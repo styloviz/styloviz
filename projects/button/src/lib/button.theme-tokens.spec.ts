@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { render, type ComponentInput } from '@testing-library/angular';
 import { SvButtonComponent } from './button.component';
+import { paintString } from '../../../../src/testing/tone';
 
 /**
  * Every variant follows the theme.
@@ -23,8 +24,11 @@ async function setup(inputs: ComponentInput<SvButtonComponent> = {}) {
   return render(SvButtonComponent, { inputs: { label: 'Search', ...inputs } });
 }
 
-const classesOf = (f: { nativeElement: unknown }) =>
-  (f.nativeElement as HTMLElement).querySelector('button,a')?.className ?? '';
+/** The classes the button paints, the tone form read back as its family (M-1 phase B). */
+const classesOf = (f: { nativeElement: unknown }) => {
+  const el = (f.nativeElement as HTMLElement).querySelector('button,a');
+  return el ? paintString(el) : '';
+};
 
 const STYLES = ['solid', 'outline', 'soft', 'ghost', 'link', 'gradient'] as const;
 const VARIANTS = [

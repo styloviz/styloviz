@@ -88,23 +88,23 @@ codeRoute('451', '451', '451 · Unavailable for legal reasons'),
 ```
 
 …and add the key to `ErrorsLayoutComponent.pages` if you want it in the demo
-index. `errors-pages.spec.ts` asserts the catalogue and the routes match in
-both directions, so a missed step fails the suite rather than shipping a page
-nobody can reach.
+index. Keep the catalogue and the routes matched in both directions: a page
+missing from either is a page nobody can reach.
 
 ### The rules a new entry has to keep
 
-| Rule | Enforced by |
+| Rule | Why |
 |---|---|
-| Exactly one `style: 'primary'` action | `gives every page exactly one primary action` |
-| `showReference` on 5xx only | `only offers a support reference where there is something to look up` |
-| `autoRetrySeconds` implies a manual retry action | `auto-retries only what a retry can fix` |
-| A title, a message, an icon and at least one action | `gives every entry the copy a person needs` |
+| Exactly one `style: 'primary'` action | Two solid buttons offer no obvious next step |
+| `showReference` on 5xx only | A reference is only worth showing where there is something to look up |
+| `autoRetrySeconds` implies a manual retry action | Auto-retry only what a retry can fix, and never leave a countdown without a button |
+| A title, a message, an icon and at least one action | Every entry needs the copy a person acts on |
 
-⚠️ **Icons must be in the FREE registry** (`projects/icons-free`). This template
-ships with zero Pro dependencies, and `icon` is bound dynamically
-(`[name]="error().icon"`), so `npm run check:icons` cannot see it — a Pro-only
-name renders blank with nothing failing.
+⚠️ **Icons must be free glyphs** — names `@styloviz/icons/glyph/<name>` exports.
+This template ships with zero Pro dependencies, so a Pro-only name renders blank
+(with a warning in development). `icon` is bound dynamically
+(`[name]="error().icon"`), so a name the template does not use yet also needs
+its `<name>Icon` export added to `errors.icons.ts`, which registers it.
 
 ## Tones
 

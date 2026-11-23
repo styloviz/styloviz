@@ -14,6 +14,7 @@ import { SvCheckIcon } from '@styloviz/icons/glyph/check';
 import { SvChevronRightIcon } from '@styloviz/icons/glyph/chevron-right';
 import { SvCopyIcon } from '@styloviz/icons/glyph/copy';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_CODE_BLOCK_LABELS } from '../code-block.labels';
 import { svWriteClipboard } from '../clipboard';
@@ -216,6 +217,7 @@ export class SvStackTraceComponent {
   private copyTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/code-block]');
     inject(DestroyRef).onDestroy(() => {
       if (this.copyTimer !== null) clearTimeout(this.copyTimer);
     });

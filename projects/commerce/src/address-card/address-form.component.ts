@@ -21,6 +21,7 @@ import {
   type AddressVerification,
 } from './address-schema';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
 import { SV_COMMERCE_LABELS } from '@styloviz/commerce/labels';
 
@@ -155,6 +156,10 @@ export class SvAddressFormComponent {
   };
 
   private readonly submitted = signal(false);
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/commerce/address-card]');
+  }
 
   /**
    * Read a field by schema name, for the render loop.

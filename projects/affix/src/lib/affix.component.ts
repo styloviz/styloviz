@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -13,7 +14,7 @@ import {
 } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { svUniqueId } from '@styloviz/core/a11y';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import {
   SV_FLOATING_ORDER,
@@ -93,7 +94,7 @@ export class SvAffixComponent {
   readonly container = input<HTMLElement | null>(null);
 
   /** Disable pinning entirely, e.g. below a breakpoint. @default false */
-  readonly disabled = input<boolean>(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   /**
    * Keep the placeholder at the height the content had IN FLOW while it is
@@ -222,6 +223,7 @@ export class SvAffixComponent {
   }
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/affix]');
     effect(() => {
       const { height } = this.contentSize();
       untracked(() => this.onContentResize(height));

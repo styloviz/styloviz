@@ -24,6 +24,7 @@ import {
   type SvDataError,
   type SvItemKey,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SV_MACHINE_LOCALE, injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { svIsSafeUrl } from '@styloviz/core/security';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -521,6 +522,7 @@ export class SvMediaPlayerComponent {
   private autoplayDone = false;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/media-player]');
     const destroyRef = inject(DestroyRef);
     if (this.isBrowser) {
       const stopMotion = onReducedMotionChange((reduced) => this.reducedMotion.set(reduced));

@@ -364,9 +364,9 @@ describe('SvTimePickerComponent — parsing corners', () => {
     expect(oneAfterNoon.fixture.componentInstance.displayValue()).toBe('01:00 PM');
   });
 
-  it('names the trigger by label alone when there is no value yet', async () => {
+  it('names the trigger by its label and the placeholder it shows when there is no value yet', async () => {
     const { fixture } = await setup({ value: '', label: 'Start' });
-    expect(trigger(fixture).getAttribute('aria-label')).toBe('Start');
+    expect(trigger(fixture).getAttribute('aria-label')).toBe('Start: Select time');
   });
 
   it('has no accessible name of its own when there is no label', async () => {

@@ -5,6 +5,7 @@ import {
   input,
 } from '@angular/core';
 import { SvIconComponent } from '@styloviz/icons/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 
 export type DividerOrientation = 'horizontal' | 'vertical';
 export type DividerVariant     = 'solid' | 'dashed' | 'dotted' | 'gradient' | 'text' | 'icon';
@@ -162,4 +163,8 @@ export class SvDividerComponent {
   readonly contentSpacingClass = computed(() =>
     this.isHorizontal() ? 'mx-3' : 'my-3'
   );
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/divider]');
+  }
 }

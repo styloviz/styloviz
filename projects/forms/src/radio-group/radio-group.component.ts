@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   Component,
   ElementRef,
   inject,
@@ -15,6 +16,7 @@ import {
 import { NgClass } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { svRovingTarget, svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -87,10 +89,10 @@ export class SvRadioGroupComponent implements ControlValueAccessor {
   // ── State ─────────────────────────────────────────────────────────────────
 
   /** Disable all options. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
 
   /** Mark the group as required (sets `aria-required`). @default false */
-  required = input<boolean>(false);
+  required = input(false, { transform: booleanAttribute });
 
   /** Optional legend/label for the group. */
   groupLabel = input<string>('');
@@ -193,6 +195,10 @@ export class SvRadioGroupComponent implements ControlValueAccessor {
     return opts.find(o => !this.isItemDisabled(o))?.value ?? '';
   });
 
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/radio-group]');
+  }
+
   writeValue(val: string): void         { this.value.set(val ?? ''); }
   registerOnChange(fn: (v: string) => void): void { this._onChange = fn; }
   registerOnTouched(fn: () => void): void          { this._onTouched = fn; }
@@ -294,10 +300,10 @@ export class SvRadioGroupComponent implements ControlValueAccessor {
 
   readonly variantActive = computed<string>(() => {
     const map: Record<RadioGroupVariant, string> = {
-      primary: 'border-primary-600 dark:border-primary-500',
-      success: 'border-accent-600 dark:border-accent-500',
-      warning: 'border-warning-500 dark:border-warning-400',
-      danger:  'border-danger-600 dark:border-danger-500',
+      primary: 'sv-tone-primary border-tone-600 dark:border-tone-500',
+      success: 'sv-tone-accent border-tone-600 dark:border-tone-500',
+      warning: 'sv-tone-warning border-tone-500 dark:border-tone-400',
+      danger:  'sv-tone-danger border-tone-600 dark:border-tone-500',
       neutral: 'border-gray-700 dark:border-gray-300',
     };
     return map[this.variant()];
@@ -305,10 +311,10 @@ export class SvRadioGroupComponent implements ControlValueAccessor {
 
   readonly variantDot = computed<string>(() => {
     const map: Record<RadioGroupVariant, string> = {
-      primary: 'bg-primary-600 dark:bg-primary-500',
-      success: 'bg-accent-600 dark:bg-accent-500',
-      warning: 'bg-warning-500 dark:bg-warning-400',
-      danger:  'bg-danger-600 dark:bg-danger-500',
+      primary: 'sv-tone-primary bg-tone-600 dark:bg-tone-500',
+      success: 'sv-tone-accent bg-tone-600 dark:bg-tone-500',
+      warning: 'sv-tone-warning bg-tone-500 dark:bg-tone-400',
+      danger:  'sv-tone-danger bg-tone-600 dark:bg-tone-500',
       neutral: 'bg-gray-700 dark:bg-gray-300',
     };
     // The dot is a background FILL — forced colours (Windows High Contrast)
@@ -318,10 +324,10 @@ export class SvRadioGroupComponent implements ControlValueAccessor {
 
   readonly variantButton = computed<string>(() => {
     const map: Record<RadioGroupVariant, string> = {
-      primary: 'bg-primary-600 border-primary-600 text-white',
-      success: 'bg-accent-700 border-accent-700 text-white',
-      warning: 'bg-warning-500 border-warning-500 text-gray-900 dark:bg-warning-400 dark:border-warning-400',
-      danger:  'bg-danger-600 border-danger-600 text-white',
+      primary: 'sv-tone-primary bg-tone-600 border-tone-600 text-white',
+      success: 'sv-tone-accent bg-tone-700 border-tone-700 text-white',
+      warning: 'sv-tone-warning bg-tone-500 border-tone-500 text-gray-900 dark:bg-tone-400 dark:border-tone-400',
+      danger:  'sv-tone-danger bg-tone-600 border-tone-600 text-white',
       neutral: 'bg-gray-700 border-gray-700 text-white dark:bg-gray-400 dark:border-gray-400 dark:text-gray-900',
     };
     return map[this.variant()];

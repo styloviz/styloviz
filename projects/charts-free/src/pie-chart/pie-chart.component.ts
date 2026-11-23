@@ -16,6 +16,7 @@ import {
   svShareSummaryRows,
   type SvValuePolicy,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvChartAnimDirective } from '@styloviz/core/directives';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_CHARTS_LABELS } from '@styloviz/charts/labels';
@@ -186,6 +187,10 @@ export class SvPieChartComponent {
 
   /** Resolved accessible name — explicit override or the generated summary. */
   readonly resolvedAriaLabel = computed<string>(() => this.ariaLabel() || this.chartDescription());
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/pie-chart]');
+  }
 
   /** Percentage share for the data table. */
   pct(value: number): string { return toPercent(value, this.total()); }

@@ -1,7 +1,15 @@
+import { labelInNameViolations } from '@testing/label-in-name';
 import { TestBed } from '@angular/core/testing';
 import { render, type ComponentInput } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { SvItemsWithMoreComponent, type ItemsWithMoreItem } from './items-with-more.component';
+
+/** The text of what `aria-describedby` names — m-35 moved "Show N more items: …" there. */
+const describedText = (el: Element): string | null => {
+  const id = el.getAttribute('aria-describedby');
+  return id ? (el.ownerDocument.getElementById(id)?.textContent?.trim() ?? null) : null;
+};
+
 
 /**
  * "Three tags and +4 more". The split itself is arithmetic, and the part worth
@@ -133,18 +141,29 @@ describe('SvItemsWithMoreComponent — the split', () => {
 });
 
 describe('SvItemsWithMoreComponent — the more control', () => {
+  /**
+   * m-35: "+2 more" was NAMED "Show 2 more items: Sales, Support", so someone
+   * using voice control who said what is on the button matched nothing (WCAG
+   * 2.5.3). It is named by its words; the hidden items are its description.
+   */
+  it('is named by the words it shows', async () => {
+    const { fixture } = await setup({ maxVisible: 3 });
+    expect(trigger(fixture).hasAttribute('aria-label')).toBe(false);
+    expect(labelInNameViolations(fixture.nativeElement as HTMLElement)).toEqual([]);
+  });
+
   it('names what it is hiding, not just how many', async () => {
     // ★★ "+2 more" is a COUNT, not an answer. It said two things were hidden
     //    and nothing about whether the one the reader came for was among them —
     //    and with `moreDropdown` off, which is the default, there is no panel
     //    to open to find out. The names were simply unavailable.
     const { fixture } = await setup({ maxVisible: 3 });
-    expect(trigger(fixture).getAttribute('aria-label')).toBe(
+    expect(describedText(trigger(fixture))).toBe(
       'Show 2 more items: Sales, Support',
     );
 
     const { fixture: one } = await setup({ maxVisible: 4 });
-    expect(trigger(one).getAttribute('aria-label')).toBe('Show 1 more item: Support');
+    expect(describedText(trigger(one))).toBe('Show 1 more item: Support');
   });
 
   it('hands the hidden items to the host when pressed', async () => {

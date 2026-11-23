@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ApplicationRef,
   ChangeDetectionStrategy,
   Component,
@@ -26,6 +27,7 @@ import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { SvInputMaskComponent, type InputMaskSize, type InputMaskVariant } from '@styloviz/forms/input-mask';
 import { PHONE_COUNTRIES, type PhoneCountry } from './phone-countries';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svDigitsOnly, injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import {
   createAnchorScrollGuard,
@@ -106,7 +108,7 @@ export class SvPhoneInputComponent implements ControlValueAccessor {
   /** Field size, forwarded to `sv-input-mask`. @default 'md' */
   size = input<InputMaskSize>('md');
   /** Disable the whole control. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
   /** Field label. @default 'Phone number' */
   label = input<string>(this.labels.phoneNumber);
   /** Error message, forwarded to `sv-input-mask`. */
@@ -119,7 +121,7 @@ export class SvPhoneInputComponent implements ControlValueAccessor {
   /** Placeholder for the number field. Empty shows the plan's own shape. @default '' */
   placeholder = input<string>('');
   /** Mark the number required. @default false */
-  required = input<boolean>(false);
+  required = input(false, { transform: booleanAttribute });
   /** The `name` the number submits under in a native form. @default '' */
   name = input<string>('');
   /** Field style, forwarded to `sv-input-mask`. @default 'default' */
@@ -618,6 +620,7 @@ export class SvPhoneInputComponent implements ControlValueAccessor {
   });
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/phone-input]');
     // Clean up the portal on host destroy (the `DestroyRef` is the owner —
     // a `ngOnDestroy` that throws before reaching its teardown would
     // otherwise leave a static-positioned block at the end of <body>).

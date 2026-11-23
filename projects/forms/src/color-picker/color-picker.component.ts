@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ApplicationRef,
   DestroyRef,
   ChangeDetectionStrategy,
@@ -33,6 +34,7 @@ import {
   type SvWcagGrade,
   svUniqueId,
 } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svListenWhile, type SvListenWhileRef } from '@styloviz/core/directives';
 import { SvFieldErrorComponent, createFieldError, type SvServerError } from '@styloviz/core/forms';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
@@ -154,7 +156,7 @@ export class SvColorPickerComponent implements OnInit, OnDestroy, ControlValueAc
   /** Preset swatch palette. @default DEFAULT_SWATCHES — named in the `forms` labels */
   swatches  = input<readonly ColorSwatch[]>(defaultSwatches(this.labels));
   /** Disable the picker. @default false */
-  disabled  = input<boolean>(false);
+  disabled  = input(false, { transform: booleanAttribute });
   /** Accessible label for the control. */
   label     = input<string>('');
   /** Show the alpha (transparency) channel. @default false */
@@ -419,6 +421,7 @@ export class SvColorPickerComponent implements OnInit, OnDestroy, ControlValueAc
   private readonly _moves: SvListenWhileRef;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/color-picker]');
     // ★ Moves are listened to only during the drag (1.0 audit, M2) — a document-level
     //   @HostListener ran change detection on every mouse move anywhere on the page.
     this._moves = svListenWhile(() => this._dragActive(), 'document', {

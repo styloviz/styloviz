@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   DestroyRef,
+  PLATFORM_ID,
   afterNextRender,
   booleanAttribute,
   computed,
@@ -15,6 +16,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 
 import {
@@ -32,6 +34,7 @@ import {
   type SignatureValue,
 } from './signature-pad.types';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_FORMS_LABELS } from '@styloviz/forms/labels';
 
@@ -120,6 +123,7 @@ export class SvSignaturePadComponent {
   protected readonly labels = injectSvLabels('forms', SV_FORMS_LABELS);
   private readonly hostRef = inject(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
 
@@ -173,7 +177,7 @@ export class SvSignaturePadComponent {
   readonly showBaseline = input<boolean>(true);
 
   /** Nothing can be drawn, and the actions are hidden. @default false */
-  readonly disabled = input<boolean>(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   /**
    * Show a signature that has already been given: nothing can be drawn, typed,
@@ -184,7 +188,7 @@ export class SvSignaturePadComponent {
    *   contract summary is the record, not a control the user cannot use, and
    *   it should not look greyed out (`SR-20`).
    */
-  readonly readonly = input<boolean>(false);
+  readonly readonly = input(false, { transform: booleanAttribute });
 
   /** Drawing, typing and the actions are all off — `disabled` or `readonly`. */
   protected readonly locked = computed<boolean>(() => this.disabled() || this.readonly());
@@ -330,6 +334,7 @@ export class SvSignaturePadComponent {
   );
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/signature-pad]');
     // ★ The pen inputs are read per segment, so changing one used to repaint
     //   nothing until the next undo (`SR-12`). Strokes that carry their own ink
     //   keep it; the rest — theme ink, records from before per-stroke ink —
@@ -634,6 +639,9 @@ export class SvSignaturePadComponent {
   }
 
   private redraw(): void {
+    // ★ The pen-input effect runs during a prerender too, and the server's
+    //   `<canvas>` has no drawing surface: `getContext` throws there.
+    if (!this.isBrowser) return;
     const el = this.canvasRef()?.nativeElement;
     const ctx = el?.getContext('2d');
     if (!el || !ctx) return;

@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   Component,
   input,
   model,
@@ -12,6 +13,7 @@ import {
 import { NgClass } from '@angular/common';
 import { prefersReducedMotion, svUniqueId } from '@styloviz/core/a11y';
 import { createOptimisticEdit, svRequestKey, toSvDataError, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatCount, svLocale, SvLabelPipe } from '@styloviz/core/i18n';
 import { SV_FORMS_LABELS } from '@styloviz/forms/labels';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -126,7 +128,7 @@ export class SvLikeComponent {
   readonly locale = input<string>(svLocale());
 
   /** Disabled state. @default false */
-  readonly disabled = input<boolean>(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   /**
    * True while the toggle is being written.
@@ -357,6 +359,7 @@ export class SvLikeComponent {
   private _burstTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/like]');
     inject(DestroyRef).onDestroy(() => this._clearBurst());
   }
 

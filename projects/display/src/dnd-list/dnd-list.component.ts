@@ -21,6 +21,7 @@ import {
   warnOnDuplicateItemKeys,
   type SvDataError,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svLocale, injectSvLabels, SvLabelPipe, svFormatLabel } from '@styloviz/core/i18n';
 import { SV_DISPLAY_LABELS } from '@styloviz/display/labels';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
@@ -152,6 +153,7 @@ export class SvDndListComponent {
   protected readonly rtl = signal(false);
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/display/dnd-list]');
     afterNextRender(() => this.rtl.set(svIsRtl(this.host.nativeElement)));
   }
 

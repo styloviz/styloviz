@@ -12,6 +12,7 @@ import {
   SvSkeletonShellComponent,
   type SvDataError,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, SvLabelPipe, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_TIMELINE_LABELS } from './timeline-free.labels';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -437,6 +438,10 @@ export class SvTimelineComponent {
 
   /** Whether the timeline has nothing to show. */
   readonly isEmpty = computed(() => this.items().length === 0);
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/timeline]');
+  }
 
   /** Ask the host for another page at one end. */
   onLoadMore(direction: TimelineLoadDirection): void {

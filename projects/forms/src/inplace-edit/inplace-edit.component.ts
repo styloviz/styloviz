@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -16,6 +17,7 @@ import { NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { svUniqueId } from '@styloviz/core/a11y';
 import { createOptimisticEdit, svRequestKey, toSvDataError, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvAutosizeDirective } from '@styloviz/core/directives';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
@@ -271,13 +273,13 @@ export class SvInplaceEditComponent {
   protected readonly maxlengthAttr = computed(() => (this.maxlength() > 0 ? this.maxlength() : null));
 
   /** Refuse to commit an empty value, and say why. @default false */
-  readonly required = input<boolean>(false);
+  readonly required = input(false, { transform: booleanAttribute });
 
   /** Message shown when a `required` field is committed empty. */
   readonly requiredMessage = input<string>(this.labels.fieldRequired);
 
   /** Not editable — the read view renders as plain text. @default false */
-  readonly disabled = input<boolean>(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   /** Show the save / cancel buttons. Never shown in `select` mode. @default true */
   readonly showActions = input<boolean>(true);
@@ -423,6 +425,7 @@ export class SvInplaceEditComponent {
   private wantsFocus = false;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/inplace-edit]');
     /**
      * ★★ Move focus INTO the conflict choice when it replaces what had it.
      *
@@ -560,10 +563,15 @@ export class SvInplaceEditComponent {
     return this.localMessage();
   });
 
-  /** Accessible name of the trigger — the value alone never says what it is. */
+  /**
+   * What pressing the trigger does — "Edit Display name". The value alone never
+   * says which field it is. The pencil button is named by this; the value
+   * button says it AFTER the value, so its name still contains the words it
+   * shows (WCAG 2.5.3) and "click Ada Lovelace" works by voice.
+   */
   protected readonly triggerLabel = computed<string>(() => {
     const field = this.label().trim();
-    return field ? `Edit ${field}` : 'Edit';
+    return field ? svFormatLabel(this.labels.inplaceEditField, { field }) : this.labels.inplaceEdit;
   });
 
   /** Actions are meaningless in `select` mode, where picking IS committing. */

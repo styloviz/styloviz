@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvLabelPipe, injectSvLabels } from '@styloviz/core/i18n';
 import { SV_AVATAR_LABELS } from './avatar-free.labels';
 
@@ -216,6 +217,10 @@ export class SvAvatarComponent {
     source: this.src,
     computation: () => false,
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/avatar]');
+  }
 
   onImageLoad(): void {
     this.imgLoaded.set(true);

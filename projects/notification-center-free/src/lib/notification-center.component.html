@@ -15,7 +15,7 @@
         (click)="togglePanel($event)"
         [attr.aria-expanded]="_open()"
         aria-haspopup="true"
-        [attr.aria-label]="labels.openNotifications"
+        [attr.aria-label]="bellLabel()"
         class="relative inline-flex items-center justify-center w-10 h-10 rounded-xl
                text-gray-500 dark:text-gray-400
                hover:text-gray-700 dark:hover:text-gray-200

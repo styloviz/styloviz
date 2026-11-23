@@ -12,6 +12,7 @@ export const SV_TAG_INPUT_LABELS_ZH_CN: { readonly tagInput: SvTagInputLabels } 
     placeholder: '添加标签…',
     dismiss: '关闭',
     noResults: '未找到结果',
+    options: '选项',
     pasteListAdded: '{count, plural, other {已添加 {n} 个标签}}',
     pasteListOverLimit: '{n} 个超出限制',
     pasteListDuplicate: '{n} 个已在列表中',

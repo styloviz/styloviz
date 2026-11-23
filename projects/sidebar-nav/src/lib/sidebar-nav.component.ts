@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { svIsSwipePointer, svSwipeGesture } from '@styloviz/core/gestures';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { svElementSize } from '@styloviz/core/layout';
@@ -341,6 +342,7 @@ export class SvSidebarNavComponent {
   private typedAt = 0;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/sidebar-nav]');
     // A gesture in progress when the sidebar goes away must not keep its
     // document listeners.
     inject(DestroyRef).onDestroy(() => this.stopSwipe?.());

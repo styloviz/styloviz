@@ -11,6 +11,8 @@ export interface SvTagInputLabels {
   readonly dismiss: string;
   /** Shown when the query matches no option. */
   readonly noResults: string;
+  /** The suggestion list's accessible name when the field has no `label`. */
+  readonly options: string;
   /** Paste summary: tags accepted. `{count}` picks the plural, `{n}` is the number shown. */
   readonly pasteListAdded: string;
   /** Paste summary: tags past `maxTags`. `{count}`, `{n}`. */
@@ -37,6 +39,7 @@ export const SV_TAG_INPUT_LABELS: SvTagInputLabels = {
   placeholder: 'Add tags…',
   dismiss: 'Dismiss',
   noResults: 'No results found',
+  options: 'Options',
   pasteListAdded: '{count, plural, one {{n} tag added} other {{n} tags added}}',
   pasteListOverLimit: '{n} over the limit',
   pasteListDuplicate: '{n} already in the list',

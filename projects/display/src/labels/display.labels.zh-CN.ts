@@ -88,6 +88,7 @@ export const SV_DISPLAY_LABELS_ZH_CN: { readonly display: SvDisplayLabels } = {
     jsonGetterThrew: '（getter 抛出异常：{error}）',
     jsonMoreChildren: '… 另外 {n} 项（提高 maxChildren 以显示）',
     jsonRowCeiling: '… 已在 {n} 行处停止（提高 maxRows 以显示更多）',
+    jsonEmpty: '没有可显示的数据。',
     jsonBinary: '{type} · {n} {count, plural, other {字节}}',
     jsonOmittedNonEnumerable: '+ {n} 个不可枚举的自有{count, plural, other {属性}}未显示',
     jsonOmittedSymbolKeyed: '+ {n} 个以 Symbol 为键的自有{count, plural, other {属性}}未显示',

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output } from '@angular/core';
 import { svUniqueId } from '@styloviz/core/a11y';
 import { SvErrorShellComponent, SvSkeletonShellComponent, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvLabelPipe, injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
 import {
@@ -152,6 +153,7 @@ export class SvBarcode1dComponent {
   readonly scanSizeWarning = output<SvBarcodeScanSize>();
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/barcode-1d]');
     // ★ Both of these used to be emitted from inside a `computed`. A computed
     // must be pure: it is memoised, may not run at all when nothing reads it,
     // and may run again when something does — so the emission was neither

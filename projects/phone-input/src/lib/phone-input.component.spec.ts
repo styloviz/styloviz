@@ -1,3 +1,4 @@
+import { labelInNameViolations } from '@testing/label-in-name';
 import { TestBed } from '@angular/core/testing';
 import { render, screen, fireEvent } from '@testing-library/angular';
 import { untilRendered } from '../../../../src/testing/async';
@@ -118,10 +119,12 @@ describe('SvPhoneInputComponent — label position (SR-03)', () => {
     expect(label.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('names the country button with the field label + selected country', async () => {
-    await render(SvPhoneInputComponent, {});
-    const button = screen.getByRole('button', { name: /Phone number: United States/ });
-    expect(button).not.toBeNull();
+  it('names the country button with what it shows, then the field label + selected country', async () => {
+    const { fixture } = await render(SvPhoneInputComponent, {});
+    // m-35: "+1 US" is on the button, so the name starts with it (WCAG 2.5.3).
+    const button = screen.getByRole('button', { name: '+1 US Phone number: United States (+1)' });
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(labelInNameViolations(fixture.nativeElement as HTMLElement)).toEqual([]);
   });
 
   it('names the number input via aria-label, not a redundant <label>', async () => {

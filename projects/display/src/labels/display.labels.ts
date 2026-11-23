@@ -110,6 +110,8 @@ export interface SvDisplayLabels {
   readonly jsonMoreChildren: string;
   /** `sv-json-viewer`'s notice when the tree hits `maxRows` — `{n}` arrives as digits. */
   readonly jsonRowCeiling: string;
+  /** `sv-json-viewer` with no value at all (`value` is `undefined`). */
+  readonly jsonEmpty: string;
   /** `sv-json-viewer`'s one-leaf summary of bytes (ArrayBuffer, typed array, Blob): `{type}`, `{n}` formatted, `{count}` drives the plural. */
   readonly jsonBinary: string;
   /** `sv-json-viewer`'s hidden-properties note. `{count}` drives the plural; `{n}`, `{nonEnumerable}`, `{symbolKeyed}` are shown. */
@@ -389,6 +391,7 @@ export const SV_DISPLAY_LABELS: SvDisplayLabels = {
   jsonGetterThrew: '(getter threw: {error})',
   jsonMoreChildren: '… {n} more (raise maxChildren to show)',
   jsonRowCeiling: '… stopped at {n} rows (raise maxRows to show more)',
+  jsonEmpty: 'No data to show.',
   jsonBinary: '{type} · {n} {count, plural, one {byte} other {bytes}}',
   jsonOmittedNonEnumerable: '+ {n} non-enumerable own {count, plural, one {property} other {properties}} not shown',
   jsonOmittedSymbolKeyed: '+ {n} symbol-keyed own {count, plural, one {property} other {properties}} not shown',

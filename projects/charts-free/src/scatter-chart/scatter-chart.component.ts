@@ -21,6 +21,7 @@ import {
   type SvDataError,
   type SvPointBin,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale, SV_MACHINE_LOCALE, SvLabelPipe } from '@styloviz/core/i18n';
 import { SV_CHARTS_LABELS } from '@styloviz/charts/labels';
 import {
@@ -503,6 +504,7 @@ export class SvScatterChartComponent {
   );
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/scatter-chart]');
     effect(() => {
       const plan = this.rasterPlan();
       const w = this.width();

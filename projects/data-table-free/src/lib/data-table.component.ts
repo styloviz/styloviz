@@ -14,8 +14,9 @@ import {
 } from '@angular/core';
 import { SvLiveAnnouncer, svWarnUnvirtualizedCeiling, svUniqueId, SvRevealFocusDirective, svCollectionTarget, svIsRtl, svLogicalArrowKey } from '@styloviz/core/a11y';
 import { SvErrorShellComponent, createDebouncer, resolveItemKey, warnOnDuplicateItemKeys, type SvDataError, type SvDataQuery, type SvItemKey } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvStopPropagationDirective } from '@styloviz/core/directives';
-import { svToCsv, svDownloadText } from '@styloviz/core/export';
+import { svToCsv, svDownloadCsv } from '@styloviz/core/export';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
 import { svRestoreFocusedItem, svSnapshotFocusedItem } from '@styloviz/core/overlay';
@@ -59,6 +60,15 @@ export type SelectMode    = 'multi' | 'single';
 export type FilterType    = 'text' | 'select' | 'none';
 export type LoadingStyle  = 'skeleton' | 'overlay';
 
+/**
+ * Read a column's value from a row by its key. Rows are typed `T extends
+ * object` so a row model can be an `interface` (live-user test m-5); an
+ * interface has no index signature, and a column's `key` is a string.
+ */
+function rowField(row: object, key: string): unknown {
+  return (row as Record<string, unknown>)[key];
+}
+
 export interface TableColumn<T = Record<string, unknown>> {
   /** Unique key matching the row data property. */
   key:             string;
@@ -73,7 +83,7 @@ export interface TableColumn<T = Record<string, unknown>> {
   /** Maximum column width with text truncation. */
   maxWidth?:       string;
   /** Custom cell render function returning a plain-text string. */
-  render?:         (row: T, col: TableColumn<T>) => string;
+  render?(row: T, col: TableColumn<T>): string;
   /** Render cell value as a status badge pill. */
   badge?:          boolean;
   /** Map of cell values → Tailwind color classes for badge rendering. */
@@ -105,7 +115,7 @@ export interface TableColumn<T = Record<string, unknown>> {
    * per-group figure; the two have the same signature and different scopes,
    * which is exactly why this needs saying.
    */
-  footerFn?:       (rows: readonly T[]) => string;
+  footerFn?(rows: readonly T[]): string;
   /** Allow inline cell editing — double-click the cell, or F2 on it from the keyboard. Emit editComplete to persist. */
   editable?:       boolean;
   /**
@@ -121,7 +131,7 @@ export interface TableColumn<T = Record<string, unknown>> {
    *   validate: v => /^\d+$/.test(v) ? null : 'Whole numbers only' }
    * ```
    */
-  validate?:       (value: string, row: T) => string | null;
+  validate?(value: string, row: T): string | null;
   /** Initially hidden — user can show via the column-toggle panel. */
   hidden?:         boolean;
 }
@@ -132,9 +142,9 @@ export interface TableRowAction<T = Record<string, unknown>> {
   /** Icon-library name for the action. Was `iconPath` (a raw `d`). */
   icon?:  string;
   /** Called with the row when the action is triggered. */
-  handler:    (row: T) => void;
+  handler(row: T): void;
   /** Return true to hide this action for a specific row. */
-  hidden?:    (row: T) => boolean;
+  hidden?(row: T): boolean;
   /** Renders with red / danger styling. */
   danger?:    boolean;
 }
@@ -232,7 +242,7 @@ const DENSITY_OPTIONS: readonly {
   templateUrl: './data-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SvDataTableComponent<T extends Record<string, unknown> = Record<string, unknown>> {
+export class SvDataTableComponent<T extends object = Record<string, unknown>> {
   /** The glyphs this template draws by name (FL-B4). */
   protected readonly svIcons = registerDataTableIcons();
 
@@ -250,6 +260,7 @@ export class SvDataTableComponent<T extends Record<string, unknown> = Record<str
   private readonly announcer = inject(SvLiveAnnouncer);
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/data-table]');
     effect(() => {
       if (this.typed.value() === 0) return;
       untracked(() => this.emitServerEvent());
@@ -372,17 +383,19 @@ export class SvDataTableComponent<T extends Record<string, unknown> = Record<str
 
   /**
    * Show the toolbar strip. Left unset it is derived from whether the toolbar
-   * has anything to put in it — binding `tableTitle` or `[searchable]` is
-   * enough to show it.
+   * has anything to put in it: a `tableTitle`, or any control it holds —
+   * `searchable`, `showDensityToggle`, `showColumnToggle` or `exportable`.
    *
    * Set it explicitly to force the strip on (an empty bar as a spacer) or off
-   * (a title used only as the accessible name).
+   * (a title used only as the accessible name, or the controls dropped).
    */
   showToolbar       = input<boolean | undefined>(undefined);
 
   /** `showToolbar` when set, otherwise "does the toolbar have any content?". */
   protected readonly resolvedShowToolbar = computed(
-    () => this.showToolbar() ?? (!!this.tableTitle() || this.searchable()),
+    () => this.showToolbar() ?? (
+      !!this.tableTitle() || this.searchable() || this.showDensityToggle() || this.showColumnToggle() || this.exportable()
+    ),
   );
   /** Title shown in the toolbar. */
   tableTitle        = input<string>('');
@@ -563,13 +576,13 @@ export class SvDataTableComponent<T extends Record<string, unknown> = Record<str
     return this.rows().filter(row => {
       if (q) {
         const hit = cols.some(col =>
-          String(row[col.key] ?? '').toLowerCase().includes(q)
+          String(rowField(row, col.key) ?? '').toLowerCase().includes(q)
         );
         if (!hit) return false;
       }
       for (const [key, val] of Object.entries(colFltrs)) {
         if (!val) continue;
-        if (!String(row[key] ?? '').toLowerCase().includes(val.toLowerCase()))
+        if (!String(rowField(row, key) ?? '').toLowerCase().includes(val.toLowerCase()))
           return false;
       }
       return true;
@@ -584,7 +597,7 @@ export class SvDataTableComponent<T extends Record<string, unknown> = Record<str
 
     return data.sort((a, b) => {
       for (const s of sorts) {
-        const av = a[s.key], bv = b[s.key];
+        const av = rowField(a, s.key), bv = rowField(b, s.key);
         if (av == null && bv == null) continue;
         if (av == null) return 1;
         if (bv == null) return -1;
@@ -987,12 +1000,12 @@ export class SvDataTableComponent<T extends Record<string, unknown> = Record<str
 
   cellValue(row: T, col: TableColumn<T>): string {
     if (col.render) return col.render(row, col);
-    const val = row[col.key];
+    const val = rowField(row, col.key);
     return val == null ? '' : String(val);
   }
 
   badgeClass(row: T, col: TableColumn<T>): string {
-    const val    = String(row[col.key] ?? '').toLowerCase().replace(/\s+/g, '_');
+    const val    = String(rowField(row, col.key) ?? '').toLowerCase().replace(/\s+/g, '_');
     const colors = { ...DEFAULT_BADGE_COLORS, ...col.badgeColors };
     return colors[val] ?? 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300';
   }
@@ -1469,7 +1482,7 @@ export class SvDataTableComponent<T extends Record<string, unknown> = Record<str
       cols.map((c) => c.label),
       data.map((row) => cols.map((col) => this.cellValue(row, col))),
     );
-    svDownloadText(document, `export-${Date.now()}.csv`, csv); // sv-i18n-ignore: download filename
+    svDownloadCsv(document, `export-${Date.now()}.csv`, csv); // sv-i18n-ignore: download filename
   }
 
   // ── Track helpers ─────────────────────────────────────────────────────────

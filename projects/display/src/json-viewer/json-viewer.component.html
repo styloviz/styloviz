@@ -9,6 +9,7 @@
   while focus moves between them; the rows are the focusable elements (roving
   tabindex), so this container deliberately is not.
 -->
+@if (rows().length) {
 <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
 <div
   role="tree"
@@ -95,3 +96,8 @@
     }
   }
 </div>
+} @else {
+  <!-- No value at all: a status, not an empty tree — a `role="tree"` with no
+       items is announced as an empty widget with nothing to say why. -->
+  <p role="status" [ngClass]="rootClasses()" class="text-gray-500 dark:text-gray-400" data-sv-json-empty>{{ labels.jsonEmpty }}</p>
+}

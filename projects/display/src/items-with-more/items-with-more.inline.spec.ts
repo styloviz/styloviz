@@ -2,6 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { render, type ComponentInput } from '@testing-library/angular';
 import { SvItemsWithMoreComponent } from './items-with-more.component';
 
+/** The text of what `aria-describedby` names — m-35 moved "Show N more items: …" there. */
+const describedText = (el: Element): string | null => {
+  const id = el.getAttribute('aria-describedby');
+  return id ? (el.ownerDocument.getElementById(id)?.textContent?.trim() ?? null) : null;
+};
+
+
 /**
  * The `inline` more-variant, which decides between "…and 3 more" and the full
  * list by measuring a hidden span against its container, plus the frame
@@ -311,13 +318,13 @@ describe('SvItemsWithMoreComponent — every variant names what is hidden (DD-18
   });
 
   it.each(['badge', 'chip', 'text'] as const)(
-    '%s: the trigger’s accessible name lists the hidden items',
+    '%s: the trigger’s accessible description lists the hidden items',
     async (moreVariant) => {
       const f = await setup({ moreVariant, maxVisible: 3 });
-      const button = el(f).querySelector<HTMLButtonElement>('button[aria-label]')!;
+      const button = el(f).querySelector<HTMLButtonElement>('button[aria-describedby]')!;
       expect(button).toBeTruthy();
       expect(button.textContent?.trim()).toBe('+2 more');
-      expect(button.getAttribute('aria-label')).toBe('Show 2 more items: Sales, Support');
+      expect(describedText(button)).toBe('Show 2 more items: Sales, Support');
     },
   );
 
@@ -330,13 +337,13 @@ describe('SvItemsWithMoreComponent — every variant names what is hidden (DD-18
 
     const button = el(f).querySelector<HTMLButtonElement>('p button')!;
     expect(button.textContent?.trim()).toBe('+2 more');
-    expect(button.getAttribute('aria-label')).toBe('Show 2 more items: Sales, Support');
+    expect(describedText(button)).toBe('Show 2 more items: Sales, Support');
 
     button.click();
     f.detectChanges();
     // "Less" is already an honest name; a stale list of names would not be.
     expect(button.textContent?.trim()).toBe('Less');
-    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(button.hasAttribute('aria-describedby')).toBe(false);
   });
 });
 

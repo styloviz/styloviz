@@ -38,6 +38,7 @@
        (pointercancel)="onPointerUp()"
        data-sv-box>
 
+    @if (beforeSrc()) {
     <img class="block w-full"
          [src]="beforeSrc()"
          [alt]="beforeAlt()"
@@ -45,11 +46,13 @@
          (error)="onImageError('before')"
          draggable="false"
          data-sv-before />
+    }
 
     <!-- ★★ THE "AFTER" IS ABSOLUTELY POSITIONED OVER THE "BEFORE" AND CLIPPED.
          The before image alone is what gives the box its height, so the two are
          guaranteed to occupy the same rectangle — and `aria-hidden` because the
          pair is announced once, in words, by the read-out below. -->
+    @if (afterSrc()) {
     <img class="absolute inset-0 block h-full w-full object-cover"
          [src]="afterSrc()"
          [alt]="afterAlt()"
@@ -59,9 +62,11 @@
          draggable="false"
          aria-hidden="true"
          data-sv-after />
+    }
 
     <!-- Until both images are in, the wipe is covered: half a pair compares
-         nothing. The message is a status so it is announced once. -->
+         nothing. The message is a status so it is announced once. With an
+         image not supplied it says which, rather than calling it a failure. -->
     @if (loadState(); as state) {
     <div class="absolute inset-0 z-10 grid place-items-center bg-gray-100 p-4 text-center text-xs text-gray-600
                 dark:bg-gray-800 dark:text-gray-300"

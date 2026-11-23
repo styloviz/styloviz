@@ -99,13 +99,15 @@
      every overflow / transform ancestor and is never clipped or mispositioned.
 ──────────────────────────────────────────────────────────────────────────────── -->
 <ng-template #panelTpl>
+  <!-- m-34: the scroller is the listbox, not the panel, so the "no results" line
+       beside it is not owned by the list as if it were an option. -->
   <!-- sv-physical: viewport px from the field's getBoundingClientRect on a fixed portal panel -->
-  <div [style.left.px]="panelLeft()" [attr.id]="listboxId" role="listbox"
+  <div [style.left.px]="panelLeft()" data-sv-tag-panel
     class="fixed overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl dark:border-gray-700 dark:bg-gray-900"
     [style.zIndex]="_stackedPopup.zIndex() ?? 9999"
     [style.top.px]="panelTop()" [style.bottom.px]="panelBottom()"
     [style.width.px]="panelWidth()" [style.max-height.px]="panelMaxHeight()">
-    <div role="presentation" class="overflow-y-auto overscroll-contain" style="max-height: inherit">
+    <div [attr.id]="listboxId" role="listbox" [attr.aria-label]="label() || labels.options" class="overflow-y-auto overscroll-contain" style="max-height: inherit">
       @for (opt of filteredOptions(); track opt.value; let i = $index) {
         <!-- An option in an aria-activedescendant listbox is deliberately NOT
              focusable: the text input owns ↑↓/Enter and points at the active option via aria-activedescendant.
@@ -122,9 +124,9 @@
           }
         </div>
       }
-      @if (noResults()) {
-        <div role="presentation" class="px-4 py-5 text-center text-xs text-gray-500 dark:text-gray-400">{{ labels.noResults }}</div>
-      }
     </div>
+    @if (noResults()) {
+      <div role="status" data-sv-state="empty" class="px-4 py-5 text-center text-xs text-gray-500 dark:text-gray-400">{{ labels.noResults }}</div>
+    }
   </div>
 </ng-template>

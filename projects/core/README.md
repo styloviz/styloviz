@@ -42,6 +42,14 @@ The stylesheet ships in `@styloviz/core` — add it to your install if it is not
 there already. Dark mode is class-based (`class="dark"` on `<html>`). Rebrand by
 redeclaring a token after the import: `@theme { --color-primary-600: #0f766e; }`.
 
+Those two `@source` lines scan every installed kit package, used or not. Once
+your app imports what it uses, run `ng g @styloviz/core:sources`: it replaces
+them with one line per kit file your imports reach, and imports only the parts
+of the kit stylesheet you use. Run it again after importing another kit
+component — in development, a component missing from the list says so in the
+console. `ng add @styloviz/core` sets all of this up for you. More:
+https://styloviz.dev/docs/stylesheet-size
+
 ## Documentation
 
 https://styloviz.dev/docs

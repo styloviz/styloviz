@@ -103,9 +103,8 @@ export const AUTH_PANEL: AuthPanel = {
  * Where "I still cannot get in" goes.
  *
  * ★ Point both at destinations your product really has. The demo used to ship
- *   `/support` and `/status` — app routes that exist in no app, so on the live
- *   demo both links fell through to the kit's home page, and in a downloaded
- *   project to whatever the host's wildcard route does. The defaults are now
+ *   `/support` and `/status` — app routes that exist in no app, so both links
+ *   fell through to whatever the host's wildcard route does. The defaults are now
  *   real destinations of the invented brand: a `mailto:` that opens the
  *   visitor's mail client, and a status page on a reserved `.example` host
  *   (the convention every template uses for invented addresses), opened in a

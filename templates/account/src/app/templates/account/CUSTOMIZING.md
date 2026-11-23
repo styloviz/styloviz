@@ -101,10 +101,11 @@ Wrap the page body in `<sv-account-async>` and read through `accountRecord` /
 `accountSource` — that is what gives it the same loading, failure and retry
 frames as every other page, for free.
 
-⚠️ **Icons must be in the FREE registry** (`projects/icons-free`). This
-template ships with zero Pro dependencies, and `icon` is bound dynamically in
-the layout (`[name]="t.icon"`), so `npm run check:icons` cannot see it — a
-Pro-only name renders blank with nothing failing.
+⚠️ **Icons must be free glyphs** — names `@styloviz/icons/glyph/<name>` exports.
+This template ships with zero Pro dependencies, so a Pro-only name renders blank
+(with a warning in development). `icon` is bound dynamically in the layout
+(`[name]="t.icon"`), so a name the template does not use yet also needs its
+`<name>Icon` export added to `account.icons.ts`, which registers it.
 
 ## Profile completeness
 

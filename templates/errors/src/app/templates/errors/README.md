@@ -71,8 +71,7 @@ claiming to be something else.
 
 **Exactly one primary action per page.** Two solid buttons side by side is two
 things claiming to be the obvious next step, which is the same as none. The 500
-page shipped with "Try again" and "Go home" both solid until a test existed for
-it.
+page has "Try again" solid and "Go home" quiet for that reason.
 
 **A reference is for 5xx only.** On a 404 it is noise, and it teaches people to
 quote a number that means nothing to whoever picks up the ticket.

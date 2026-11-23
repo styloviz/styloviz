@@ -26,9 +26,7 @@ import { ACCOUNT_API } from './account.config';
  * ============================================================
  *  Account Template — the one place data comes from
  * ============================================================
- *  Same shape as the admin template's `admin.data.ts` (see that file for the
- *  full rationale), trimmed to what this smaller template needs: a
- *  collection source for the team list, and a single editable record for
+ *  What this template needs from a backend: a collection source for the team list, and a single editable record for
  *  profile/security/notifications. Point `ACCOUNT_API.baseUrl` in
  *  `account.config.ts` at your backend and both pages start talking to it —
  *  there is no second edit.
@@ -101,7 +99,6 @@ function accountResource<T>(
    * The app is zoneless, so the latency timer below is invisible to Angular:
    * without this the page counts as settled while the payload is still
    * outstanding, and prerendering serialises the skeleton instead of the data.
-   * Same wiring, same reason, as `admin.data.ts`.
    */
   const pendingTasks = injector
     ? runInInjectionContext(injector, () => inject(PendingTasks))
@@ -227,7 +224,13 @@ export function accountRecord<T>(
   };
 }
 
-/** Update one record. PATCH, not PUT — see `admin.data.ts` for why. */
+/**
+ * Update one record.
+ *
+ * PATCH, not PUT: a page usually knows the one field the user changed, and
+ * sending back a whole record it may have fetched minutes ago is how one user
+ * silently overwrites another's edit.
+ */
 export async function accountUpdate<T>(
   path: string,
   id: string | number,

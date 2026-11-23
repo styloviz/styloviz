@@ -88,6 +88,7 @@ export const SV_DISPLAY_LABELS_NL: { readonly display: SvDisplayLabels } = {
     jsonGetterThrew: '(getter gaf fout: {error})',
     jsonMoreChildren: '… nog {n} (verhoog maxChildren om te tonen)',
     jsonRowCeiling: '… gestopt bij {n} rijen (verhoog maxRows om meer te tonen)',
+    jsonEmpty: 'Geen gegevens om te tonen.',
     jsonBinary: '{type} · {n} {count, plural, one {byte} other {bytes}}',
     jsonOmittedNonEnumerable: '+ {n} niet-opsombare eigen {count, plural, one {eigenschap} other {eigenschappen}} niet getoond',
     jsonOmittedSymbolKeyed: '+ {n} eigen {count, plural, one {eigenschap} other {eigenschappen}} met symboolsleutel niet getoond',

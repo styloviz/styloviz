@@ -102,3 +102,36 @@ export function svDownloadText(
 ): void {
   svDownloadBlob(doc, filename, new Blob([content], { type: mime }));
 }
+
+/** U+FEFF — at the start of a file, the UTF-8 byte-order mark. */
+const UTF8_BOM = '\uFEFF';
+
+export interface SvCsvDownloadOptions {
+  /**
+   * Start the file with a UTF-8 byte-order mark. @default true
+   *
+   * Excel on Windows opens a CSV that has none in the system code page
+   * (Windows-1252 in Western Europe and the Americas), so "Ünïcödé GmbH" or
+   * Bengali text shows as garbled letters; with the mark it reads UTF-8. Google
+   * Sheets, Numbers and LibreOffice read either. Turn it off for a file that a
+   * program reads byte for byte — Python's `open()`, for one, keeps the mark in
+   * the first header unless it reads with `encoding='utf-8-sig'`.
+   */
+  readonly bom?: boolean;
+}
+
+/**
+ * Downloads CSV text as a file a spreadsheet opens as UTF-8: the byte-order
+ * mark first (see {@link SvCsvDownloadOptions.bom}), never twice, and the
+ * `text/csv` type. {@link svToCsv} stays mark-free, because its string is
+ * also what code receives.
+ *
+ * @example
+ * ```ts
+ * svDownloadCsv(document, 'orders.csv', svToCsv(['Order', 'Customer'], rows));
+ * ```
+ */
+export function svDownloadCsv(doc: Document, filename: string, csv: string, options: SvCsvDownloadOptions = {}): void {
+  const mark = (options.bom ?? true) && !csv.startsWith(UTF8_BOM) ? UTF8_BOM : '';
+  svDownloadText(doc, filename, mark + csv, 'text/csv;charset=utf-8');
+}

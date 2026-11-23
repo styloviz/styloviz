@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { prefersReducedMotion } from '@styloviz/core/a11y';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_FLOATING_ORDER, svFloatingInset, svFloatingRegion } from '@styloviz/core/layout';
 import { svIsFocusable } from '@styloviz/core/overlay';
@@ -171,6 +171,10 @@ export class SvScrollToTopComponent implements AfterViewInit, OnDestroy {
 
   private _scrollEl: Element | null = null;
   private _listener = () => this._onScroll();
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/scroll-to-top]');
+  }
 
   ngAfterViewInit(): void {
     if (this.demo()) { this.visible.set(true); this.progress.set(65); return; }

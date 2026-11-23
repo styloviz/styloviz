@@ -15,7 +15,7 @@
   <!-- ── Header ─────────────────────────────────────────────────────────── -->
   @if (title()) {
     <div>
-      <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ title() }}</h3>
+      <h3 data-sv-chart-title class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ title() }}</h3>
       @if (subtitle()) {
         <p class="mt-0.5 text-[11px] text-gray-500 dark:text-gray-400">{{ subtitle() }}</p>
       }
@@ -211,8 +211,8 @@
 
       <!-- Series -->
       @for (s of series(); track s.label; let i = $index) {
-        <div class="flex items-center gap-1.5">
-          <span class="h-px w-5 rounded-full"
+        <div data-sv-legend-item class="flex items-center gap-1.5">
+          <span data-sv-legend-swatch class="h-px w-5 rounded-full"
                 [style.background-color]="seriesColors()[i]"
                 style="height:2px;display:inline-block;"></span>
           <span class="text-[11.5px] text-gray-600 dark:text-gray-400">{{ s.label }}</span>
@@ -222,8 +222,8 @@
       <!-- Strip bands -->
       @for (b of strips(); track $index) {
         @if (b.label) {
-          <div class="flex items-center gap-1.5">
-            <span class="h-3 w-3 rounded-sm"
+          <div data-sv-legend-item class="flex items-center gap-1.5">
+            <span data-sv-legend-swatch class="h-3 w-3 rounded-sm"
                   [style.background-color]="b.color"
                   [style.opacity]="(b.opacity ?? 0.15) * 4"></span>
             <span class="text-[11.5px] text-gray-500 dark:text-gray-400">{{ b.label }}</span>

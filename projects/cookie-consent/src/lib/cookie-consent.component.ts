@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { svUniqueId } from '@styloviz/core/a11y';
 import { svPersistedStore, type SvPersistedStore } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { svIsSafeUrl } from '@styloviz/core/security';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -360,6 +361,7 @@ export class SvCookieConsentComponent {
   private storeKey = '';
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/cookie-consent]');
     // A host-supplied record restores the choices and decides whether to ask.
     effect(() => {
       const record = this.record();

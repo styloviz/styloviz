@@ -1,3 +1,4 @@
+import { labelInNameViolations } from '@testing/label-in-name';
 import { TestBed } from '@angular/core/testing';
 import { render, screen, type ComponentInput } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -144,7 +145,11 @@ describe('SvAddressCardComponent — as a picker', () => {
     expect(root.getAttribute('role')).toBe('radio');
     expect(root.getAttribute('aria-checked')).toBe('false');
     expect(root.getAttribute('tabindex')).toBe('0');
-    expect(root.getAttribute('aria-label')).toBe('Select address for Sazzad Hossain');
+    // m-35: named by its content, so two addresses of one person differ and
+    // voice control can say what is on the card (WCAG 2.5.3).
+    expect(root.hasAttribute('aria-label')).toBe(false);
+    expect(root.textContent).toContain('Sazzad Hossain');
+    expect(labelInNameViolations(root)).toEqual([]);
   });
 
   it('shows the selection the parent gave it', async () => {

@@ -21,7 +21,7 @@ import {
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { prefersReducedMotion, SvLiveAnnouncer, svUniqueId, svIsRtl } from '@styloviz/core/a11y';
 import { type SvUnresolvedValue } from '@styloviz/core/data';
-import { svWarnOnce } from '@styloviz/core/dev';
+import { svCheckStyles, svWarnOnce } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { svNavParam, svNavRecorder, type SvNavIntent } from '@styloviz/core/nav';
 import { svRecoverFocus } from '@styloviz/core/overlay';
@@ -215,6 +215,10 @@ export class SvTabsComponent implements OnDestroy {
    * mismatch. Reproduced in `core`'s `unique-id.spec.ts` before it was fixed.
    */
   private readonly uid = svUniqueId('sv-tabs');
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/tabs]');
+  }
 
   /** DOM id of a tab button. */
   tabDomId(tabId: string): string {

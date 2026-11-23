@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { render, screen, within, type ComponentInput } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import type { Provider, EnvironmentProviders } from '@angular/core';
+import { provideSvLabels } from '@styloviz/core/i18n';
+import { labelInNameViolations } from '@testing/label-in-name';
 import { SvInplaceEditComponent } from './inplace-edit.component';
 
 /**
@@ -19,12 +22,23 @@ import { SvInplaceEditComponent } from './inplace-edit.component';
  * screen and only misbehaves at the moment it matters.
  */
 
-async function setup(inputs: ComponentInput<SvInplaceEditComponent> = {}) {
+async function setup(
+  inputs: ComponentInput<SvInplaceEditComponent> = {},
+  providers: (Provider | EnvironmentProviders)[] = [],
+) {
   TestBed.resetTestingModule();
-  return render(SvInplaceEditComponent, { inputs: { label: 'Display name', ...inputs } });
+  return render(SvInplaceEditComponent, { inputs: { label: 'Display name', ...inputs }, providers });
 }
 
-const trigger = () => screen.getByRole('button', { name: /^Edit/ }) as HTMLButtonElement;
+/** The read-view trigger: named "<value>, Edit <field>", or "Edit <field>" as the pencil. */
+// (jsdom's name computation puts a space where the hidden span starts; a browser does not.)
+const trigger = () => screen.getByRole('button', { name: /(^|,\s)Edit\b/ }) as HTMLButtonElement;
+/** What the trigger SHOWS — its text without the visually hidden part of its name. */
+const shown = (el: Element): string => {
+  const copy = el.cloneNode(true) as Element;
+  copy.querySelectorAll('.sr-only').forEach((n) => n.remove());
+  return copy.textContent?.trim() ?? '';
+};
 const editor = () => screen.getByLabelText('Display name') as HTMLInputElement;
 const saveBtn = () => screen.getByRole('button', { name: 'Save' });
 const cancelBtn = () => screen.getByRole('button', { name: 'Cancel' });
@@ -49,16 +63,37 @@ describe('SvInplaceEditComponent — the read view', () => {
     await setup({ value: 'Ada Lovelace' });
     const btn = trigger();
     expect(btn.tagName).toBe('BUTTON');
-    expect(btn.textContent?.trim()).toBe('Ada Lovelace');
+    expect(shown(btn)).toBe('Ada Lovelace');
   });
 
   /**
    * ★★ The button's own text is the VALUE, so on its own a screen reader says
-   * "Ada Lovelace, button" and never says what pressing it edits.
+   * "Ada Lovelace, button" and never says what pressing it edits — and an
+   * `aria-label` saying "Edit Display name" REPLACES the value, so someone
+   * using voice control who says "click Ada Lovelace" matches nothing
+   * (WCAG 2.5.3, m-15). The name is both: the value, then the action.
    */
-  it('names itself after the field, not after the value', async () => {
-    await setup({ value: 'Ada Lovelace', label: 'Display name' });
-    expect(trigger().getAttribute('aria-label')).toBe('Edit Display name');
+  it('names itself after the value it shows, then the field it edits', async () => {
+    const { container } = await setup({ value: 'Ada Lovelace', label: 'Display name' });
+    const btn = screen.getByRole('button', { name: /^Ada Lovelace\s?, Edit Display name$/ });
+    expect(btn.hasAttribute('aria-label')).toBe(false);
+    expect(labelInNameViolations(container)).toEqual([]);
+  });
+
+  it('says only the action when the field has no label', async () => {
+    await setup({ value: 'Ada Lovelace', label: '' });
+    expect(screen.getByRole('button', { name: /^Ada Lovelace\s?, Edit$/ })).toBeTruthy();
+  });
+
+  it('names the pencil of button-trigger mode by the action alone', async () => {
+    const { container } = await setup({ value: 'Ada Lovelace', label: 'Display name', trigger: 'button' });
+    expect(screen.getByRole('button', { name: 'Edit Display name' })).toBeTruthy();
+    expect(labelInNameViolations(container)).toEqual([]);
+  });
+
+  it('says the action in the configured language', async () => {
+    await setup({ value: 'Ada', label: 'Name' }, [provideSvLabels({ forms: { inplaceEditField: '{field} bearbeiten' } })]);
+    expect(screen.getByRole('button', { name: /^Ada\s?, Name bearbeiten$/ })).toBeTruthy();
   });
 
   /**
@@ -69,13 +104,13 @@ describe('SvInplaceEditComponent — the read view', () => {
   it('falls back to placeholder text when there is nothing to show', async () => {
     await setup({ value: '' });
     const btn = trigger();
-    expect(btn.textContent?.trim()).toBe('Empty');
-    expect(btn.textContent?.trim().length).toBeGreaterThan(0);
+    expect(shown(btn)).toBe('Empty');
+    expect(shown(btn).length).toBeGreaterThan(0);
   });
 
   it('lets the host word the empty state', async () => {
     await setup({ value: '', emptyText: 'Add a bio' });
-    expect(trigger().textContent?.trim()).toBe('Add a bio');
+    expect(shown(trigger())).toBe('Add a bio');
   });
 
   /** A disabled field is text. A button that refuses to do anything is worse. */
@@ -87,7 +122,7 @@ describe('SvInplaceEditComponent — the read view', () => {
 
   it('puts the affordance beside the text in button-trigger mode', async () => {
     const { container } = await setup({ value: 'Ada Lovelace', trigger: 'button' });
-    expect(trigger().textContent?.trim()).toBe('');
+    expect(shown(trigger())).toBe('');
     expect(container.textContent).toContain('Ada Lovelace');
   });
 });
@@ -114,7 +149,7 @@ describe('SvInplaceEditComponent — committing', () => {
 
     expect(saved).toEqual(['Grace']);
     expect(fixture.componentInstance.value()).toBe('Grace');
-    expect(trigger().textContent?.trim()).toBe('Grace');
+    expect(shown(trigger())).toBe('Grace');
   });
 
   it('commits from the Save button', async () => {
@@ -177,7 +212,7 @@ describe('SvInplaceEditComponent — backing out', () => {
     expect(saved).toEqual([]);
     expect(cancelled).toBe(1);
     expect(fixture.componentInstance.value()).toBe('Ada');
-    expect(trigger().textContent?.trim()).toBe('Ada');
+    expect(shown(trigger())).toBe('Ada');
   });
 
   /**
@@ -316,7 +351,7 @@ describe('SvInplaceEditComponent — select mode', () => {
    */
   it('reads out the option label, never the raw value', async () => {
     await setup({ value: 'done', mode: 'select', options: OPTIONS });
-    expect(trigger().textContent?.trim()).toBe('Done');
+    expect(shown(trigger())).toBe('Done');
   });
 
   it('commits the moment a choice is made, with no action buttons', async () => {
@@ -328,7 +363,7 @@ describe('SvInplaceEditComponent — select mode', () => {
     await user.selectOptions(editor() as unknown as HTMLSelectElement, 'done');
 
     expect(saved).toEqual(['done']);
-    expect(trigger().textContent?.trim()).toBe('Done');
+    expect(shown(trigger())).toBe('Done');
   });
 });
 
@@ -443,7 +478,7 @@ describe('SvInplaceEditComponent — host control', () => {
     b.autoDetectChanges();
     await b.whenStable();
     const inB = within(b.nativeElement as HTMLElement);
-    await a.user.click(inB.getByRole('button', { name: /^Edit/ }));
+    await a.user.click(inB.getByRole('button', { name: /(^|,\s)Edit\b/ }));
     await a.user.keyboard('{Enter}');
     const idB = inB.getByRole('alert').id;
 

@@ -16,7 +16,8 @@ import {
 import { NgClass } from '@angular/common';
 import { svUniqueId } from '@styloviz/core/a11y';
 import { svRequestKey, toSvDataError, type SvDataError } from '@styloviz/core/data';
-import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
+import { svCheckStyles } from '@styloviz/core/dev';
+import { injectSvLabels } from '@styloviz/core/i18n';
 import { svFirstFocusableWithin, svIsFocusable, svRecoverFocus } from '@styloviz/core/overlay';
 import { svMaskTail } from '@styloviz/core/security';
 import { SV_COMMERCE_LABELS } from '@styloviz/commerce/labels';
@@ -136,7 +137,7 @@ export interface AddressActionEvent {
 @Component({
   selector: 'sv-address-card',
   standalone: true,
-  imports: [SvIconComponent, NgClass, SvLabelPipe],
+  imports: [SvIconComponent, NgClass],
   templateUrl: './address-card.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -162,6 +163,7 @@ export class SvAddressCardComponent {
   private _removalNeighbours: { next: Element | null; previous: Element | null; container: Element | null } | null = null;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/commerce/address-card]');
     inject(DestroyRef).onDestroy(() => {
       const neighbours = this._removalNeighbours;
       if (!neighbours) return;

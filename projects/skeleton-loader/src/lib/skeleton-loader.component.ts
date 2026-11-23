@@ -33,6 +33,7 @@ import { isPlatformBrowser } from '@angular/common';
  *   hiding it. Two independent causes, one symptom.
  */
 import { SvLiveAnnouncer } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { createDelayedVisibility, createWaitEscalation, type SvWaitStage } from '@styloviz/core/feedback';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_SKELETON_LOADER_LABELS } from './skeleton-loader.labels';
@@ -343,6 +344,7 @@ export class SvSkeletonLoaderComponent {
   private readonly _announcer = inject(SvLiveAnnouncer).scoped();
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/skeleton-loader]');
     // Browser-only and torn down with the component: a skeleton destroyed
     // before it paints says nothing. Several skeletons with the same label in
     // one tick are one announcement — the announcer de-duplicates.

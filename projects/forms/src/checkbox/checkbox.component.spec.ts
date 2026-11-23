@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { render, screen, type ComponentInput } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { SvCheckboxComponent } from './checkbox.component';
+import { paintString } from '../../../../src/testing/tone';
 
 /**
  * The visible box in this control is a `<span>`. The thing a screen reader and
@@ -244,11 +245,11 @@ describe('SvCheckboxComponent — appearance', () => {
     expect(fixture.componentInstance.boxClasses()).not.toContain('bg-danger-600');
 
     fixture.componentInstance.checked.set(true);
-    expect(fixture.componentInstance.boxClasses()).toContain('bg-danger-600');
+    expect(paintString(fixture.componentInstance.boxClasses())).toContain('bg-danger-600');
   });
 
   it('colours the box while mixed, without being checked', async () => {
     const { fixture } = await setup({ label: 'A', indeterminate: true });
-    expect(fixture.componentInstance.boxClasses()).toContain('bg-primary-600');
+    expect(paintString(fixture.componentInstance.boxClasses())).toContain('bg-primary-600');
   });
 });

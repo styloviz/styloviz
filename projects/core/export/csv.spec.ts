@@ -1,4 +1,4 @@
-import { svDownloadBlob, svDownloadText, svToCsv } from './csv';
+import { svDownloadBlob, svDownloadCsv, svDownloadText, svToCsv } from './csv';
 
 /**
  * `svToCsv` is the one serialiser every tier shares — the free data-table, the
@@ -182,6 +182,53 @@ describe('svDownloadText', () => {
     expect((seen as unknown as Blob).type).toBe('application/json');
   });
 });
+
+describe('svDownloadCsv', () => {
+  function capture(run: () => void): Blob {
+    let seen: Blob | null = null;
+    const view = window as unknown as { URL: typeof URL };
+    const origCreate = view.URL.createObjectURL;
+    const origClick = HTMLAnchorElement.prototype.click;
+    view.URL.createObjectURL = (b: Blob | MediaSource) => {
+      seen = b as Blob;
+      return 'blob:fake';
+    };
+    HTMLAnchorElement.prototype.click = () => undefined;
+    try {
+      run();
+    } finally {
+      HTMLAnchorElement.prototype.click = origClick;
+      view.URL.createObjectURL = origCreate;
+    }
+    return seen as unknown as Blob;
+  }
+
+  it('starts the file with the UTF-8 byte-order mark Excel needs, as text/csv', async () => {
+    const blob = capture(() => svDownloadCsv(document, 'a.csv', 'Name\r\nÜnïcödé GmbH'));
+    expect(blob.type).toBe('text/csv;charset=utf-8');
+    expect(await readBytes(blob)).toEqual([0xef, 0xbb, 0xbf, ...new TextEncoder().encode('Name\r\nÜnïcödé GmbH')]);
+  });
+
+  it('never writes the mark twice', async () => {
+    const blob = capture(() => svDownloadCsv(document, 'a.csv', '\uFEFFa,b'));
+    expect(await readBytes(blob)).toEqual([0xef, 0xbb, 0xbf, 0x61, 0x2c, 0x62]);
+  });
+
+  it('leaves the mark out with bom: false', async () => {
+    const blob = capture(() => svDownloadCsv(document, 'a.csv', 'a,b', { bom: false }));
+    expect(await readBytes(blob)).toEqual([0x61, 0x2c, 0x62]);
+  });
+});
+
+/** Every byte of a blob — `readAsText` would drop a byte-order mark while decoding. */
+function readBytes(blob: Blob): Promise<number[]> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve([...new Uint8Array(reader.result as ArrayBuffer)]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsArrayBuffer(blob);
+  });
+}
 
 /** jsdom implements no `Blob.text()`, so read through FileReader instead. */
 function readBlob(blob: Blob): Promise<string> {

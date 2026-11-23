@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -12,6 +13,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT, NgClass } from '@angular/common';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_LINK_ADAPTER, svNavRecorder, type SvLinkTarget } from '@styloviz/core/nav';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -193,7 +195,7 @@ export class SvJumpMenuComponent {
   size = input<JumpMenuSize>('md');
 
   /** Prevents any destination from being chosen. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
 
   /**
    * Text for the placeholder option shown while `value` matches no destination.
@@ -286,6 +288,7 @@ export class SvJumpMenuComponent {
   private static readonly HOLD_MS = 900;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/jump-menu]');
     effect(() => {
       const id = this.activeId();
       if (id === null) return;

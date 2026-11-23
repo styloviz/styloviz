@@ -19,6 +19,11 @@ import { svIconWarn } from './warn-once';
  * components, by `provideSvIcons([...])`, or all of them with
  * `provideSvIcons(svAllIcons)`. Nothing is bundled by name (FL-B4); an
  * unregistered name renders nothing and warns once in development.
+ *
+ * A free glyph is drawn first. Where the free set has no glyph of that name, a
+ * Pro glyph the app registered (`provideSvIcons([folderPlusProIcon])`, from
+ * `@styloviz-pro/icons`) is drawn — which is what lets a free component's
+ * `icon` input take a Pro name: `<sv-button icon="folder-plus" />`.
  */
 @Component({
   selector: 'sv-icon',
@@ -44,7 +49,7 @@ import { svIconWarn } from './warn-once';
 export class SvIconComponent {
   private readonly registry = inject(SvIconRegistry);
 
-  /** Icon name. Built-in names are type-checked; registered custom names are also accepted. */
+  /** Icon name. Built-in names are type-checked; registered custom names and registered Pro glyphs are also accepted. */
   readonly name = input.required<IconName | (string & {})>();
   /** Rendered size in px, or a named token (`sm`/`md`/`lg`). @default 'md' */
   readonly size = input<IconSize>('md');
@@ -77,15 +82,41 @@ export class SvIconComponent {
 
 const warned = new Set<string>();
 
-/** One development warning per unregistered name. @internal */
-export function svWarnUnregisteredIcon(name: string, nodes: readonly IconNode[] | null, selector: string): void {
+/**
+ * Test-only: forget which unregistered names were already reported. @internal
+ *
+ * The set is module state, and spec files that share a worker share the
+ * module — so a spec asserting on the warning resets it first.
+ */
+export function svResetIconWarnings(): void {
+  warned.clear();
+}
+
+/**
+ * One development warning per unregistered name. @internal
+ *
+ * `set` is the glyph set the element prefers. Free glyphs are exported as
+ * `<name>Icon` with the whole set as `svAllIcons`, Pro ones as `<name>ProIcon`
+ * with `svAllProIcons`. Both elements can draw a glyph of either set, and the
+ * name alone does not say which — so each hint names both exports, its own
+ * set's first (live-user test m-4).
+ */
+export function svWarnUnregisteredIcon(
+  name: string,
+  nodes: readonly IconNode[] | null,
+  selector: string,
+  set: 'free' | 'pro' = 'free',
+): void {
   // A development aid, like Angular's own warnings: a production console is the
   // buyer's users', not the buyer's (FL-L1).
   if (nodes || !isDevMode() || warned.has(`${selector}:${name}`)) return;
   warned.add(`${selector}:${name}`);
-  svIconWarn(
-    `[styloviz] <${selector} name="${name}"> is not registered, so it renders nothing. ` +
-      `Register the glyph — provideSvIcons([${name.replace(/-(\w)/g, (_, c: string) => c.toUpperCase())}Icon]) — ` +
-      `or opt into the whole set with provideSvIcons(svAllIcons).`,
-  );
+  const id = name.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+  const register =
+    set === 'pro'
+      ? `Register the glyph — provideSvIcons([${id}ProIcon]) from @styloviz-pro/icons, or [${id}Icon] from @styloviz/icons ` +
+        `if it is a free glyph — or opt into every glyph with provideSvIcons(svAllProIcons, svAllIcons).`
+      : `Register the glyph — provideSvIcons([${id}Icon]), or [${id}ProIcon] from @styloviz-pro/icons if it is a Pro glyph — ` +
+        `or opt into the whole free set with provideSvIcons(svAllIcons).`;
+  svIconWarn(`[styloviz] <${selector} name="${name}"> is not registered, so it renders nothing. ${register}`);
 }

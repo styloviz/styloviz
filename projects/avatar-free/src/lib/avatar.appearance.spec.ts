@@ -1,5 +1,6 @@
+import { labelInNameViolations } from '@testing/label-in-name';
 import { TestBed } from '@angular/core/testing';
-import { render, type ComponentInput } from '@testing-library/angular';
+import { render, screen, type ComponentInput } from '@testing-library/angular';
 import { SvAvatarComponent } from './avatar.component';
 
 /**
@@ -311,17 +312,23 @@ describe('SvAvatarComponent — how it is announced', () => {
     expect(root(fixture).getAttribute('aria-label')).toBeNull();
   });
 
-  it('labels the root once it is a button', async () => {
-    const { fixture } = await setup({ name: 'Ada Lovelace', clickable: true });
-    expect(root(fixture).getAttribute('aria-label')).toBe('Ada Lovelace');
+  /**
+   * m-35: a clickable avatar is a `button` named by its content — name, then
+   * status — not by `aria-label="name"`, which hid the status (a button's
+   * children are presentational) and left out words it shows (WCAG 2.5.3).
+   */
+  it('names a button avatar by its content, status included', async () => {
+    const { fixture } = await setup({ name: 'Ada Lovelace', clickable: true, status: 'online' });
+    expect(screen.getByRole('button', { name: /^Ada Lovelace\s*Status: Online$/ }).hasAttribute('aria-label')).toBe(false);
+    expect(labelInNameViolations(fixture.nativeElement as HTMLElement)).toEqual([]);
   });
 
   it('falls back to alt, then to "Avatar", for a clickable avatar', async () => {
-    const withAlt = await setup({ alt: 'Portrait', clickable: true });
-    expect(root(withAlt.fixture).getAttribute('aria-label')).toBe('Portrait');
+    await setup({ alt: 'Portrait', clickable: true });
+    expect(screen.getByRole('button', { name: 'Portrait' })).toBeTruthy();
 
-    const bare = await setup({ clickable: true });
-    expect(root(bare.fixture).getAttribute('aria-label')).toBe('Avatar');
+    await setup({ clickable: true });
+    expect(screen.getByRole('button', { name: 'Avatar' })).toBeTruthy();
   });
 
   /**

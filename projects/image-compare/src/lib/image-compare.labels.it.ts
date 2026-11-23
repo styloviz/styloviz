@@ -31,5 +31,7 @@ export const SV_IMAGE_COMPARE_LABELS_IT: { readonly imageCompare: SvImageCompare
     positionMix: '{afterPercent}% {after}, {beforePercent}% {before}.',
     loadingImages: 'Caricamento delle immagini da confrontare…',
     imageFailed: 'Impossibile caricare {name}, quindi non c’è nulla da confrontare.',
+    noImages: 'Ancora nessuna immagine da confrontare.',
+    imageMissing: 'Manca ancora {name}, quindi non c’è nulla da confrontare.',
   },
 };

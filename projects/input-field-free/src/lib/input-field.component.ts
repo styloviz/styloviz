@@ -1,4 +1,5 @@
 import {
+  booleanAttribute,
   AfterViewInit,
   Component,
   input,
@@ -22,6 +23,7 @@ import {
   ValidationErrors,
 } from '@angular/forms';
 import { svUniqueId } from '@styloviz/core/a11y';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvAutosizeDirective } from '@styloviz/core/directives';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import {
@@ -84,6 +86,11 @@ export interface InputOption {
 @Component({
   selector: 'sv-input-field',
   standalone: true,
+  // ★ min-w-0: as a flex or grid item (`class="flex-1"` beside a button) the field
+  //   could not shrink below its input's intrinsic width, so a row like "promo code
+  //   + Apply" pushed the page sideways on a 320 px phone. The input inside already
+  //   shrinks (`min-w-0 flex-1`); the host was the floor.
+  host: { class: 'min-w-0' },
   imports: [SvAutosizeDirective, NgClass, SvIconComponent, SvSpinnerArcComponent, SvAutofillDirective],
   templateUrl: './input-field.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -106,6 +113,10 @@ export class SvInputFieldComponent implements AfterViewInit, ControlValueAccesso
 
   /** @internal Accessible names — English unless `provideSvLabels({ inputField })` says otherwise. */
   protected readonly labels = injectSvLabels('inputField', SV_INPUT_FIELD_LABELS);
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/input-field]');
+  }
 
   /**
    * `autofocus` is an input that used to do nothing.
@@ -153,7 +164,7 @@ export class SvInputFieldComponent implements AfterViewInit, ControlValueAccesso
   label       = input<string>('');
 
   /** Marks the label with a red asterisk. @default false */
-  required    = input<boolean>(false);
+  required    = input(false, { transform: booleanAttribute });
 
   /** Optional label (replaces asterisk with a soft "(optional)" tag). @default false */
   optionalTag = input<boolean>(false);
@@ -264,10 +275,10 @@ export class SvInputFieldComponent implements AfterViewInit, ControlValueAccesso
   // ── State ─────────────────────────────────────────────────────────────────
 
   /** Disable the input. @default false */
-  disabled  = input<boolean>(false);
+  disabled  = input(false, { transform: booleanAttribute });
 
   /** Read-only mode. @default false */
-  readonly  = input<boolean>(false);
+  readonly  = input(false, { transform: booleanAttribute });
 
   /** Show a loading spinner in the trailing position. @default false */
   loading   = input<boolean>(false);
@@ -342,7 +353,7 @@ export class SvInputFieldComponent implements AfterViewInit, ControlValueAccesso
   spellcheck = input<boolean | null>(null);
 
   /** Autofocus the control on render. @default false */
-  autofocus = input<boolean>(false);
+  autofocus = input(false, { transform: booleanAttribute });
 
   // ── Outputs ───────────────────────────────────────────────────────────────
   // Note: `value = model<string>('')` already auto-emits `valueChange` when

@@ -178,17 +178,17 @@
       ★ A BUTTON, not a div with a click handler.
 
       The read view is the only way into edit mode, so it has to be reachable by
-      keyboard and announced as pressable. `aria-label` says what pressing it
-      edits — the button's own text is the VALUE, which on its own announces
-      "Ada Lovelace, button" and never says which field that is.
+      keyboard and announced as pressable. Its name is the VALUE it shows, then
+      what pressing it does: "Ada Lovelace, Edit Display name". Not an
+      `aria-label` — that would REPLACE the value, and someone using voice
+      control who says the words on screen would match nothing (WCAG 2.5.3).
     -->
     <button
       type="button"
       data-sv-inplace-trigger
       [ngClass]="triggerClasses()"
-      [attr.aria-label]="triggerLabel()"
       (click)="beginEdit()"
-    >{{ mode() === 'select' ? selectedLabel() : displayText() }}</button>
+    >{{ mode() === 'select' ? selectedLabel() : displayText() }}<span class="sr-only">, {{ triggerLabel() }}</span></button>
 
     <!--
       ★ `auto` adds a pencil that is ALWAYS visible on a touch screen.

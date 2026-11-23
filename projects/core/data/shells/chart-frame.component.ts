@@ -3,6 +3,7 @@ import { SvEmptyShellComponent } from './empty-shell.component';
 import { SvErrorShellComponent } from './error-shell.component';
 import { SvSkeletonShellComponent } from './skeleton-shell.component';
 import type { SvDataError } from '../types';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SV_CORE_LABELS } from '@styloviz/core/i18n';
 import { SvDataSummaryTableComponent } from '@styloviz/core/a11y';
@@ -135,4 +136,8 @@ export class SvChartFrameComponent {
     const h = this.height();
     return `${Number.isFinite(h) && h > 0 ? h : 240}px`;
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/core/data]');
+  }
 }

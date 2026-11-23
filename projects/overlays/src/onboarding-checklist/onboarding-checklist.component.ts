@@ -15,6 +15,7 @@ import {
   SvSkeletonShellComponent,
   type SvDataError,
 } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { svIsSafeUrl } from '@styloviz/core/security';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -304,6 +305,7 @@ export class SvOnboardingChecklistComponent {
   private lastComplete: boolean | null = null;
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/overlays/onboarding-checklist]');
     // `completed` fires on the CHANGE to complete. A checklist that loads
     // already complete is a returning user, not an achievement.
     effect(() => {

@@ -5,6 +5,7 @@ import { ICON_REGISTRY } from '@styloviz/icons/registry';
 import { SvChipComponent } from './chip.component';
 import { provideSvIcons } from '@styloviz/icons';
 import { starIcon } from '@styloviz/icons/glyph/star';
+import { paintClasses, paintString } from '../../../../src/testing/tone';
 
 /** Glyph names this spec hands the component as data — a host registers those (FL-B4). */
 const HOST_ICONS = provideSvIcons([starIcon]);
@@ -247,7 +248,7 @@ describe('SvChipComponent — appearance', () => {
     expect(fixture.componentInstance.rootClasses()).not.toContain('bg-primary-700');
 
     fixture.componentInstance.selected.set(true);
-    expect(fixture.componentInstance.rootClasses()).toContain('bg-primary-700');
+    expect(paintString(fixture.componentInstance.rootClasses())).toContain('bg-primary-700');
   });
 
   it('offers a pointer only when there is something to click', async () => {
@@ -256,5 +257,28 @@ describe('SvChipComponent — appearance', () => {
 
     const { fixture: live } = await setup({ selectable: true });
     expect(live.componentInstance.rootClasses()).toContain('cursor-pointer');
+  });
+});
+
+describe('SvChipComponent — a selected outline chip shows its fill (m-38)', () => {
+  // `bg-transparent` written beside the active fill won by Tailwind's name order
+  // over every family but warning, so only a warning chip showed it was selected.
+  const VARIANTS = ['default', 'primary', 'success', 'warning', 'danger', 'info', 'purple'] as const;
+
+  it.each(VARIANTS)('%s: clear while idle, filled once selected', async (variant) => {
+    const idle = await setup({ variant, chipStyle: 'outline', selectable: true });
+    expect(root(idle.fixture).classList).toContain('bg-transparent');
+
+    const picked = await setup({ variant, chipStyle: 'outline', selectable: true, selected: true });
+    const classes = paintClasses(root(picked.fixture));
+    expect(classes).not.toContain('bg-transparent');
+    expect([...classes].some((c) => /^bg-(gray|primary|accent|warning|danger|info|brand)-(50|100)$/.test(c))).toBe(true);
+  });
+
+  it('keeps the filled and soft styles as they were', async () => {
+    for (const chipStyle of ['filled', 'soft'] as const) {
+      const { fixture } = await setup({ variant: 'primary', chipStyle, selectable: true, selected: true });
+      expect(root(fixture).classList).not.toContain('bg-transparent');
+    }
   });
 });

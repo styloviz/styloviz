@@ -40,6 +40,14 @@ The stylesheet ships in `@styloviz/core` — add it to your install if it is not
 there already. Dark mode is class-based (`class="dark"` on `<html>`). Rebrand by
 redeclaring a token after the import: `@theme { --color-primary-600: #0f766e; }`.
 
+Those two `@source` lines scan every installed kit package, used or not. Once
+your app imports what it uses, run `ng g @styloviz/core:sources`: it replaces
+them with one line per kit file your imports reach, and imports only the parts
+of the kit stylesheet you use. Run it again after importing another kit
+component — in development, a component missing from the list says so in the
+console. `ng add @styloviz/core` sets all of this up for you. More:
+https://styloviz.dev/docs/stylesheet-size
+
 ## Usage
 
 ```ts
@@ -55,7 +63,7 @@ import { SvDataTableComponent } from '@styloviz/data-table';
 export class DemoComponent {}
 ```
 
-> **Icons you name are registered once, in the app config.** `icon="plus"` draws only after `provideSvIcons([plusIcon])` (`import { plusIcon } from '@styloviz/icons/glyph/plus'`), or `provideSvIcons(svAllIcons)` from `@styloviz/icons` to start with every free glyph. The same goes for a name inside the items you pass. An unregistered name warns in the console with the line to add.
+> **Icons you name are registered once, in the app config.** `icon="plus"` draws only after `provideSvIcons([plusIcon])` (`import { plusIcon } from '@styloviz/icons/glyph/plus'`), or `provideSvIcons(svAllIcons)` from `@styloviz/icons` to start with every free glyph. In an app with `@styloviz-pro/icons`, a Pro glyph you register draws here too (`provideSvIcons([folderPlusProIcon])`). The same goes for a name inside the items you pass. An unregistered name warns in the console with the line to add.
 
 ## Inputs
 
@@ -83,7 +91,7 @@ export class DemoComponent {}
 | `maxHeight` | `string \| null` | `null` | Max body height (CSS length) before the table scrolls. |
 | `showScrollHint` | `boolean` | `true` | Show a hint when the table is horizontally scrollable. |
 | `rowClassFn` | `((row: T) => string) \| null` | `null` | Callback returning extra Tailwind classes for a given row. |
-| `showToolbar` | `boolean \| undefined` | `undefined` | Show the toolbar strip. Left unset it is derived from whether the toolbar has anything to put in it — binding `tableTitle` or `[searchable]` is enough to show it. Set it explicitly to force the strip on (an empty bar as a spacer) or off (a title used only as the accessible name). |
+| `showToolbar` | `boolean \| undefined` | `undefined` | Show the toolbar strip. Left unset it is derived from whether the toolbar has anything to put in it: a `tableTitle`, or any control it holds — `searchable`, `showDensityToggle`, `showColumnToggle` or `exportable`. Set it explicitly to force the strip on (an empty bar as a spacer) or off (a title used only as the accessible name, or the controls dropped). |
 | `tableTitle` | `string` | `''` | Title shown in the toolbar. |
 | `searchable` | `boolean` | `false` | Show a search box in the toolbar. |
 | `showColumnToggle` | `boolean` | `false` | Show the column visibility toggle. |

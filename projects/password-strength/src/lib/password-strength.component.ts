@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import {
   evaluatePassword,
@@ -168,6 +169,7 @@ export class SvPasswordStrengthComponent {
   );
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/password-strength]');
     // afterRenderEffect, not effect(): it runs in the browser only, so the
     // announcement timer cannot hold up server-side rendering.
     let emittedBand: PasswordStrengthBand | null = null;

@@ -14,6 +14,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { svUniqueId, svIsRtl, svPointerFraction } from '@styloviz/core/a11y';
 import { createOptimisticEdit, svRequestKey, toSvDataError, type SvDataError } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvFieldErrorComponent, createFieldError, type SvServerError, svNumberOr } from '@styloviz/core/forms';
 import { svFormatCount, svLocale, injectSvLabels, svFormatLabel, SvLabelPipe } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -104,11 +105,11 @@ export class SvRatingComponent implements ControlValueAccessor {
   /** Icon set: star, heart, fire or thumb. @default 'star' */
   variant  = input<RatingVariant>('star');
   /** Display-only mode — no hover or click. @default false */
-  readonly = input<boolean>(false);
+  readonly = input(false, { transform: booleanAttribute });
   /** Allow half-step ratings. @default false */
   half     = input<boolean>(false);
   /** Disable interaction. @default false */
-  disabled = input<boolean>(false);
+  disabled = input(false, { transform: booleanAttribute });
   /** Accessible label for the rating control. */
   label    = input<string>('');
   /** Show the rating count next to the icons. @default false */
@@ -224,6 +225,10 @@ export class SvRatingComponent implements ControlValueAccessor {
   private readonly _formDisabled = signal(false);
   /** Merged disabled — the `[disabled]` input OR a disabled parent FormControl. */
   readonly resolvedDisabled = computed(() => this.disabled() || this._formDisabled());
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/forms/rating]');
+  }
 
   writeValue(v: number): void { this.value.set(typeof v === 'number' ? v : 0); }
   registerOnChange(fn: (v: number) => void): void { this._onChange = fn; }

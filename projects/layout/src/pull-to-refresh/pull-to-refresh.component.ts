@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked, viewChild } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked, viewChild } from '@angular/core';
 import { NgClass } from '@angular/common';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { injectSvLabels } from '@styloviz/core/i18n';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SV_LAYOUT_LABELS, type SvLayoutLabels } from '@styloviz/layout/labels';
@@ -72,7 +73,7 @@ export class SvPullToRefreshComponent {
   readonly resistance = input<number>(0.5);
 
   /** Turn the pull and the button off. @default false */
-  readonly disabled = input<boolean>(false);
+  readonly disabled = input(false, { transform: booleanAttribute });
 
   /** How the non-gesture Refresh button shows. @default 'focus' */
   readonly refreshButton = input<SvPullToRefreshButton>('focus');
@@ -123,6 +124,7 @@ export class SvPullToRefreshComponent {
   });
 
   constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/layout/pull-to-refresh]');
     effect(() => {
       const state = this.state();
       untracked(() => {

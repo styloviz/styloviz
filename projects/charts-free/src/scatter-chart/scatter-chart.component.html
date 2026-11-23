@@ -12,7 +12,7 @@
 
 <div class="flex flex-col gap-2" [class]="customClass()">
   @if (title()) {
-    <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
+    <h3 data-sv-chart-title class="text-sm font-semibold text-gray-700 dark:text-gray-300">{{ title() }}</h3>
   }
 
   <div class="relative overflow-visible">
@@ -174,8 +174,8 @@
        bins are, because a shade with no scale beside it is decoration. -->
   <div class="flex flex-wrap items-center gap-4">
     @for (s of series(); track s.name) {
-      <div class="flex items-center gap-1.5">
-        <span class="inline-block h-3 w-3 rounded-full border-2"
+      <div data-sv-legend-item class="flex items-center gap-1.5">
+        <span data-sv-legend-swatch class="inline-block h-3 w-3 rounded-full border-2"
               [style.background]="s.color + 'BF'"
               [style.border-color]="s.color"></span>
         <span class="text-[11px] font-medium text-gray-600 dark:text-gray-400">{{ s.name }}</span>

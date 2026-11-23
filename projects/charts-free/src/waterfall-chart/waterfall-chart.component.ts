@@ -9,6 +9,7 @@ import {
 import { NgClass } from '@angular/common';
 import { type SvDataSummary } from '@styloviz/core/a11y';
 import { svApplyValuePolicy, SvChartFrameComponent, type SvDataError, type SvValuePolicy } from '@styloviz/core/data';
+import { svCheckStyles } from '@styloviz/core/dev';
 import { SvChartAnimDirective } from '@styloviz/core/directives';
 import { injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
 import { SV_CHARTS_LABELS } from '@styloviz/charts/labels';
@@ -542,6 +543,10 @@ export class SvWaterfallChartComponent {
       };
     });
   });
+
+  constructor() {
+    svCheckStyles('[--sv-scan:@styloviz/charts/waterfall-chart]');
+  }
 
   /**
    * One sentence about a bar the chart is flagging, label-free so the same text
