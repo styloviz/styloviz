@@ -304,10 +304,19 @@ export class SvSegmentedControlComponent implements ControlValueAccessor {
 
   readonly wrapperClass = computed(() => {
     const v = this.variant();
-    const base = 'inline-flex items-center transition-all duration-150';
+    // ★ Never wider than its box: it scrolls sideways inside itself instead.
+    //   It is one line by design, and five segments in a phone-width form ran
+    //   16 px out of it with the last one cut (mobile review 2026-12-01, C-55).
+    //   Focusing a segment scrolls it into view, so the keyboard reaches all of
+    //   them; `overflow-y-hidden` because a horizontal scroller is otherwise a
+    //   vertical one too, and nothing here should move that way.
+    const base = 'inline-flex max-w-full items-center overflow-x-auto overflow-y-hidden overscroll-x-contain transition-all duration-150 ' +
+      '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden'; // sv-i18n-ignore: Tailwind classes
     if (v === 'default')   return base + ' rounded-xl bg-gray-100 p-0.5 dark:bg-gray-800/70';
     if (v === 'pills')     return base + ' gap-1';
-    if (v === 'underline') return base + ' border-b border-gray-200 dark:border-gray-700 gap-0';
+    // The baseline is an inset shadow, not a border the tabs hang 1 px over
+    // (`-mb-px`): a scroller clips whatever hangs out of it.
+    if (v === 'underline') return base + ' gap-0 shadow-[inset_0_-1px_0_var(--color-gray-200)] dark:shadow-[inset_0_-1px_0_var(--color-gray-700)]';
     if (v === 'bordered')  return base + ' rounded-xl border border-gray-200 dark:border-gray-700 p-0.5';
     if (v === 'swatch')    return 'flex flex-wrap items-center gap-2';
     return base;
@@ -316,9 +325,13 @@ export class SvSegmentedControlComponent implements ControlValueAccessor {
   buttonClass(opt: SegmentOption): string {
     const active = this.value() === opt.value;
     const v = this.variant();
-    const base = `relative inline-flex items-center justify-center font-medium
+    // `shrink-0`: a segment keeps its label and the track scrolls. The focus
+    // ring is inset where the track has no padding to draw it in (pills,
+    // underline) — the scroller would clip an outer one.
+    const base = `relative inline-flex shrink-0 items-center justify-center font-medium
       whitespace-nowrap select-none outline-none transition-all duration-150
       focus-visible:ring-2 focus-visible:ring-primary-400/50 focus-visible:z-10
+      ${v === 'pills' || v === 'underline' ? 'focus-visible:ring-inset' : ''}
       ${FORCED_FOCUS}
       ${this.sizeClass()}
       ${opt.disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`;
@@ -337,7 +350,7 @@ export class SvSegmentedControlComponent implements ControlValueAccessor {
         : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800');
     }
     if (v === 'underline') {
-      return base + ' rounded-none border-b-2 -mb-px ' + (active
+      return base + ' rounded-none border-b-2 ' + (active
         ? 'border-primary-600 text-primary-600 dark:border-primary-400 dark:text-primary-400 forced-colors:border-[Highlight]'
         : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 forced-colors:border-[Canvas]'); // sv-i18n-ignore: Tailwind classes
     }

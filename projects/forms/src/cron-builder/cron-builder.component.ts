@@ -103,8 +103,12 @@ const CUSTOM_INPUT_VALID =
 const CUSTOM_INPUT_INVALID = 'border-danger-500 focus-visible:ring-danger-500/40 dark:border-danger-400'; // sv-i18n-ignore: Tailwind classes
 
 /** A day toggle's face: the visually hidden checkbox before it is the `peer`. */
+// ★ No minimum width of its own: the chip fills its cell and the GRID decides
+//   how wide a cell is. It carried `min-w-10`, and seven 40 px chips in a
+//   phone-width field's seven 32 px cells overlapped their neighbours (mobile
+//   review 2026-12-01, C-49).
 const DAY_CLASS =
-  'inline-flex h-9 min-w-10 w-full cursor-pointer select-none items-center justify-center rounded-lg border px-2 text-sm font-medium ' +
+  'inline-flex h-9 w-full min-w-0 cursor-pointer select-none items-center justify-center rounded-lg border px-1 text-sm font-medium sm:px-2 ' +
   'border-gray-300 bg-white text-gray-700 transition-colors hover:border-primary-400 ' +
   'peer-checked:border-primary-600 peer-checked:bg-primary-600 peer-checked:text-white ' +
   'peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-2 dark:peer-focus-visible:ring-offset-gray-900 ' +
@@ -140,6 +144,7 @@ const range = (from: number, to: number): number[] => Array.from({ length: to - 
   imports: [NgTemplateOutlet, SvSegmentedControlComponent, SvFieldErrorComponent, SvIconComponent],
   templateUrl: './cron-builder.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SvCronBuilderComponent), multi: true },
     { provide: NG_VALIDATORS, useExisting: forwardRef(() => SvCronBuilderComponent), multi: true },

@@ -24,7 +24,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { svIsRtl, svUniqueId } from '@styloviz/core/a11y';
+import { svIsRtl, svTouchKeyboardLikely, svUniqueId } from '@styloviz/core/a11y';
 import {
   createDebouncer,
   createRequestGuard,
@@ -106,6 +106,7 @@ export interface SelectGroup {
     SvErrorShellComponent, SvSpinnerArcComponent,
     SvStaleDirective, SvLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   templateUrl: './select-dropdown.component.html',
   providers: [
     {
@@ -463,21 +464,21 @@ export class SvSelectDropdownComponent implements ControlValueAccessor, OnDestro
       }
     });
 
-    // When the selected values change in uncapped multi-mode, reset visible
-    // count to all, then measure which chips actually fit after the next render.
+    // When the selected values change in multi-mode — capped by `maxSelected` or not —
+    // reset the visible count to all, then measure which chips fit after the next render.
     effect(() => {
       this.selectedValues(); // track
-      if (this.multiple() && !this.maxSelected()) {
+      if (this.multiple()) {
         this.visibleChipCount.set(999);
         setTimeout(() => this.measureVisibleChips());
       }
     });
 
-    // Close only when the trigger has actually MOVED, not merely when something
-    // emitted a scroll — see createAnchorScrollGuard for why those differ. The
-    // grace window covers opening: focusing the in-panel search input makes a
-    // short viewport scroll to reveal it, which really does move the trigger,
-    // but the user did not ask for the panel to shut.
+    // FOLLOW the trigger while it is on screen; close only once it has left. The
+    // panel makes the page move by being used — focusing its search box raises a
+    // phone's keyboard and the browser scrolls the box into view — so closing on
+    // a moved trigger shut it on the gesture meant to use it. The grace window
+    // still forgives a close in the moments after opening.
     this._scrollGuard = createAnchorScrollGuard({
       anchor:  () => this.triggerRef()?.nativeElement,
       portal:  () => this.portalEl,
@@ -485,6 +486,9 @@ export class SvSelectDropdownComponent implements ControlValueAccessor, OnDestro
       // when the keyboard opens) is not a reason to close it.
       isOpen:  () => this.isOpen() && !this.asSheet(),
       onMoved: () => this.closeDropdown(),
+      // ★ Called from a scroll event only, but declared in the constructor, which
+      //   runs during a prerender: the statement carries its own platform guard.
+      onFollow: () => { if (typeof window !== 'undefined') this.computePanelPosition(); },
       graceMs: SCROLL_CLOSE_GRACE_MS,
     });
     this._boundScrollClose = this._scrollGuard.handler;
@@ -663,14 +667,14 @@ export class SvSelectDropdownComponent implements ControlValueAccessor, OnDestro
   // ── Overflow chip count ────────────────────────────────────────────────────
   visibleChips = computed<SelectOption[]>(() => {
     const sel = this.selectedOptions();
-    // When maxSelected is set use legacy cap of 3; otherwise use measured count.
-    const cap = this.maxSelected() > 0 ? 3 : this.visibleChipCount();
+    // At most 3 with `maxSelected` — and never more than fit: the cap alone drew a chip the row then cut mid-word (C-56).
+    const cap = this.maxSelected() > 0 ? Math.min(3, this.visibleChipCount()) : this.visibleChipCount();
     return sel.slice(0, cap);
   });
 
   overflowCount = computed(() => {
     const total = this.selectedOptions().length;
-    const cap   = this.maxSelected() > 0 ? 3 : this.visibleChipCount();
+    const cap   = this.maxSelected() > 0 ? Math.min(3, this.visibleChipCount()) : this.visibleChipCount();
     return Math.max(0, total - cap);
   });
 
@@ -805,7 +809,7 @@ export class SvSelectDropdownComponent implements ControlValueAccessor, OnDestro
       this.portalView.rootNodes.forEach((n: Node) => this.portalEl!.appendChild(n));
       this.portalHost.attach();
     }
-    if (this.resolvedSearchable()) {
+    if (this.resolvedSearchable() && !svTouchKeyboardLikely()) { // H-10: a tap on the field raises the keyboard, opening the list does not
       setTimeout(() => this.searchRef()?.nativeElement.focus(), 30);
     }
   }
@@ -875,10 +879,10 @@ export class SvSelectDropdownComponent implements ControlValueAccessor, OnDestro
   @HostListener('window:resize')
   onWindowResize(): void {
     if (!this.isOpen()) return;
-    // A sheet re-anchors: on a phone the virtual keyboard opening for the
-    // search box IS a resize, and closing on it would make search unusable.
-    if (this.asSheet()) { this.computePanelPosition(); return; }
-    this.closeDropdown();
+    // A sheet re-anchors whatever changed. An anchored panel closes only when the WIDTH
+    // changed: a phone's address bar and keyboard are resizes too (`viewportWidthChanged`).
+    if (!this.asSheet() && this._scrollGuard.viewportWidthChanged()) { this.closeDropdown(); return; }
+    this.computePanelPosition();
   }
 
   private computePanelPosition(): void {

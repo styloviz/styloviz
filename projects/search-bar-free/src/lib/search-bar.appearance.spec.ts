@@ -364,3 +364,49 @@ describe('SvSearchBarComponent — where the panel is put', () => {
     expect(panel()).toBeNull();
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-54. With filter chips in a phone-width field the
+ * input was a sliver beside the chips and the clear button wrapped away on its
+ * own — below the field's border, because the track had a fixed height.
+ * Measured in headless Chrome at 236 px: the track grows to 60 px and the
+ * entry (input 101 px + clear) takes the second line, inside it.
+ */
+describe('SvSearchBarComponent — filter chips in a narrow field', () => {
+  const entry = (f: Fixture) => el(f).querySelector<HTMLElement>('[data-sv-search-entry]')!;
+  const FILTERS: SearchFilter[] = [
+    { id: 'open', label: 'Open' },
+    { id: 'mine', label: 'Assigned to me' },
+  ];
+
+  it('keeps the input and its trailing controls in one flex item', async () => {
+    const { fixture } = await setup({ filters: FILTERS, value: 'abc' });
+    fixture.detectChanges();
+    const box = entry(fixture);
+    expect(box.querySelector('input[role="combobox"]')).not.toBeNull();
+    expect(box.querySelector('button')).not.toBeNull(); // the clear button
+    expect(box.classList.contains('flex-1')).toBe(true);
+    expect(box.classList.contains('min-w-[min(8rem,100%)]')).toBe(true);
+  });
+
+  it('lets the track grow when it wraps, and keeps its exact height when it cannot', async () => {
+    const withChips = await setup({ filters: FILTERS });
+    const track = entry(withChips.fixture).parentElement!;
+    expect(track.classList.contains('flex-wrap')).toBe(true);
+    expect(track.classList.contains('min-h-10')).toBe(true);
+    expect(track.classList.contains('h-10')).toBe(false);
+
+    const plain = await setup();
+    const plainTrack = entry(plain.fixture).parentElement!;
+    expect(plainTrack.classList.contains('h-10')).toBe(true);
+    expect(plainTrack.classList.contains('flex-wrap')).toBe(false);
+    // No chips, no wrapping: the entry holds no floor that a narrow field would have to honour.
+    expect(entry(plain.fixture).classList.contains('min-w-0')).toBe(true);
+  });
+
+  it('may shrink below its input\'s intrinsic width as a flex item', async () => {
+    const { fixture } = await setup();
+    expect(el(fixture).classList.contains('[:where(&)]:min-w-0')).toBe(true);
+    expect(el(fixture).classList.contains('block')).toBe(true);
+  });
+});

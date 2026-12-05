@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { render, type ComponentInput } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { SvTimePickerComponent } from './time-picker.component';
+import { resizeViewportHeight, rotateViewport } from '@testing/viewport-resize';
 
 /**
  * Placement, the scroll tracker, and the parsing corners.
@@ -296,21 +297,30 @@ describe('SvTimePickerComponent — toggle, escape and resize', () => {
     expect(touched).toBe(false);
   });
 
-  it('closes on a window resize, and ignores one while closed', async () => {
+  it('closes when the viewport width changes, and ignores a resize while closed', async () => {
     const { fixture } = await setup({ value: '09:00' });
     let touched = false;
     fixture.componentInstance.registerOnTouched(() => (touched = true));
 
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     fixture.detectChanges();
     expect(touched).toBe(false); // nothing was open to close
 
     fixture.componentInstance.toggle();
     fixture.detectChanges();
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     fixture.detectChanges();
     expect(panel()).toBeNull();
     expect(touched).toBe(true);
+  });
+
+  it('stays open when only the viewport height changes — an address bar or a keyboard', async () => {
+    const { fixture } = await setup({ value: '09:00' });
+    fixture.componentInstance.toggle();
+    fixture.detectChanges();
+    resizeViewportHeight();
+    fixture.detectChanges();
+    expect(panel()).not.toBeNull();
   });
 });
 

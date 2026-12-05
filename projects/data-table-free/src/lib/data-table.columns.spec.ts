@@ -705,14 +705,91 @@ describe('SvDataTableComponent — scroll container', () => {
     expect(area.className).not.toContain('overflow-y-auto');
   });
 
-  it('hides the decorative scroll hint from assistive tech', async () => {
-    const { el } = await setup();
-    expect(el.querySelector('[aria-hidden="true"].pointer-events-none')).toBeTruthy();
+  // ── Scroll hints (mobile review 2026-12-01, C-1) ─────────────────────────
+  // The fade used to be an absolute child of the scroller: it was laid out
+  // against the content, scrolled away with the columns and came to rest
+  // mid-table as a dark band. It now sits on a frame that does not scroll, one
+  // per side, and only while that side really hides columns.
+  const scrollTo = async (fixture: { detectChanges(): void }, el: HTMLElement, scrollLeft: number, scrollWidth = 900): Promise<HTMLElement> => {
+    const scroller = el.querySelector<HTMLElement>('[data-sv-table-scroller]')!;
+    for (const [key, value] of Object.entries({ scrollWidth, clientWidth: 300, scrollLeft })) {
+      Object.defineProperty(scroller, key, { configurable: true, value });
+    }
+    scroller.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+    fixture.detectChanges();
+    return scroller;
+  };
+  const hint = (el: HTMLElement, side: 'start' | 'end') => el.querySelector<HTMLElement>(`[data-sv-scroll-hint="${side}"]`);
+
+  it('draws no scroll hint on a table that fits', async () => {
+    const { el, fixture } = await setup();
+    await scrollTo(fixture, el, 0, 300);
+    expect(hint(el, 'start')).toBeNull();
+    expect(hint(el, 'end')).toBeNull();
   });
 
-  it('drops the scroll hint entirely when it is turned off', async () => {
-    const { el } = await setup({ showScrollHint: false });
-    expect(el.querySelector('[aria-hidden="true"].pointer-events-none')).toBeNull();
+  it('fades only the side that still hides columns, and follows the scroll', async () => {
+    const { el, fixture } = await setup();
+
+    await scrollTo(fixture, el, 0);
+    expect(hint(el, 'start')).toBeNull();
+    expect(hint(el, 'end')).toBeTruthy();
+
+    await scrollTo(fixture, el, 250);
+    expect(hint(el, 'start')).toBeTruthy();
+    expect(hint(el, 'end')).toBeTruthy();
+
+    await scrollTo(fixture, el, 600);
+    expect(hint(el, 'start')).toBeTruthy();
+    expect(hint(el, 'end')).toBeNull();
+  });
+
+  it('★ keeps the hints and the loading overlay OUT of the scroller, on the frame', async () => {
+    const { el, fixture } = await setup({ loading: true, loadingStyle: 'overlay' });
+    const scroller = await scrollTo(fixture, el, 250);
+    const frame = el.querySelector<HTMLElement>('[data-sv-table-frame]')!;
+
+    for (const layer of [hint(el, 'start')!, hint(el, 'end')!, el.querySelector<HTMLElement>('[role="status"][aria-busy="true"]')!]) {
+      expect(layer.parentElement).toBe(frame);
+      expect(scroller.contains(layer)).toBe(false);
+    }
+    // The frame is what they are positioned against, and it must not scroll.
+    expect(frame.classList.contains('relative')).toBe(true);
+    expect(frame.className).not.toMatch(/overflow-(x-|y-)?(auto|scroll)/);
+  });
+
+  it('draws no fade over a side a pinned column holds', async () => {
+    const { el, fixture } = await setup({
+      columns: COLUMNS.map((col, i) => (i === 0 ? { ...col, pinned: 'left' as const } : col)),
+    });
+    await scrollTo(fixture, el, 250);
+    expect(hint(el, 'start')).toBeNull();
+    expect(hint(el, 'end')).toBeTruthy();
+  });
+
+  // C-3: the pager is wider than a phone's footer; it wraps instead of being cut.
+  it('lets the pager wrap inside the footer', async () => {
+    const { el } = await setup();
+    const pager = el.querySelector<HTMLElement>('[data-sv-table-pager]')!;
+    expect(pager.classList.contains('flex-wrap')).toBe(true);
+    expect(pager.classList.contains('max-w-full')).toBe(true);
+    expect(pager.parentElement!.classList.contains('flex-wrap')).toBe(true);
+  });
+
+  it('hides the decorative scroll hints from assistive tech', async () => {
+    const { el, fixture } = await setup();
+    await scrollTo(fixture, el, 250);
+    for (const side of ['start', 'end'] as const) {
+      expect(hint(el, side)!.getAttribute('aria-hidden')).toBe('true');
+      expect(hint(el, side)!.classList.contains('pointer-events-none')).toBe(true);
+    }
+  });
+
+  it('drops the scroll hints entirely when they are turned off', async () => {
+    const { el, fixture } = await setup({ showScrollHint: false });
+    await scrollTo(fixture, el, 250);
+    expect(el.querySelector('[data-sv-scroll-hint]')).toBeNull();
   });
 });
 

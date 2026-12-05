@@ -186,6 +186,7 @@ interface SvTabPanelView {
   imports: [NgClass, NgTemplateOutlet, SvIconComponent],
   templateUrl: './tabs.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvTabsComponent implements OnDestroy {
   /** The glyphs this template draws by name (FL-B4). */

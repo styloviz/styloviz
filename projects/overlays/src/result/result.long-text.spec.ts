@@ -9,6 +9,9 @@ import { SvResultComponent } from './result.component';
  * `wrap-anywhere` (overflow-wrap:anywhere — the only value that lets an
  * unbreakable word's min-content shrink inside a centred flex column),
  * `hyphens-auto`, and a max width on the title.
+ *
+ * The description wraps anywhere but is NOT auto-hyphenated (mobile review
+ * C-67): in a narrow column that hyphenated ordinary words — "mes-sages".
  */
 const TITLE = 'Datenschutzgrundverordnungskonformitätsprüfung fehlgeschlagen';
 const DESCRIPTION = 'Käyttöoikeustarkistusjärjestelmänvalvontapalvelu ei vastannut.';
@@ -31,6 +34,7 @@ describe('SvResultComponent — long localized text (FL-J3-OF-15)', () => {
 
   it('wraps a long description', async () => {
     const { description } = await setup();
-    for (const cls of ['max-w-md', 'wrap-anywhere', 'hyphens-auto']) expect(description.className).toContain(cls);
+    for (const cls of ['max-w-md', 'wrap-anywhere']) expect(description.className).toContain(cls);
+    expect(description.className).not.toContain('hyphens-auto');
   });
 });

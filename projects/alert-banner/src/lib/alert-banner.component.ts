@@ -893,7 +893,11 @@ export class SvAlertBannerComponent implements AfterViewInit, OnDestroy {
         ? 'inline-flex items-center rounded-lg px-3 py-1 text-xs font-medium text-gray-900/80 hover:text-gray-900 underline-offset-2 hover:underline transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900'
         : 'inline-flex items-center rounded-lg px-3 py-1 text-xs font-medium text-white/90 hover:text-white underline-offset-2 hover:underline transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white';
     }
-    return 'inline-flex items-center rounded-lg px-3 py-1 text-xs font-medium opacity-70 hover:opacity-100 underline-offset-2 hover:underline transition-opacity duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-current';
+    // ★ /85, not /70. The dimming is over the tone's ink, and at 70% the
+    //   warning tone measured 4.1:1 (soft) and 3.6:1 (outlined) on its amber
+    //   wash. 85% is the message text's own level and clears AA on every
+    //   tone (worst: outlined warning, 4.9:1).
+    return 'inline-flex items-center rounded-lg px-3 py-1 text-xs font-medium opacity-85 hover:opacity-100 underline-offset-2 hover:underline transition-opacity duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-current';
   });
 
   // ── Dismiss button classes ────────────────────────────────────────────────

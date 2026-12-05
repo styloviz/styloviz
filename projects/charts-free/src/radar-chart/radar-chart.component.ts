@@ -61,6 +61,7 @@ const RADAR_LABEL_FONT_PX = 10;
   selector: 'sv-radar-chart',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   imports: [SvChartFrameComponent],
   templateUrl: './radar-chart.component.html',
 })

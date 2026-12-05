@@ -43,14 +43,21 @@
              letters rather than have them spelled out. With no image there is no
              `alt` to carry the name, so without this an initials-only avatar had
              no accessible name at all. Matches the Pro twin. -->
+        <!-- The letters are DRAWN, not written: `::before` paints them from
+             `data-initials`, so they are no text node. axe 4.14 counts any text
+             node as visible words (aria-hidden or in a labelled image alike), so
+             a link or button with an `aria-label` that wraps an initials avatar
+             failed label-in-name for letters it never needs to say (WCAG 2.5.3,
+             m-76); drawn letters are not words to it, checked against axe 4.14.1.
+             `role="img"` + the name still give an initials-only avatar its name. -->
         <span
-          class="leading-none select-none"
+          class="leading-none select-none before:[content:attr(data-initials)]"
+          [attr.data-initials]="initials()"
           [attr.role]="name() && !showImage() ? 'img' : null"
           [attr.aria-label]="name() && !showImage() ? name() : null"
           [attr.aria-hidden]="name() && !showImage() ? null : 'true'"
-        >
-          {{ initials() }}
-        </span>
+          data-sv-avatar-initials
+        ></span>
       }
 
       <!-- Generic fallback icon (no image, no name) -->

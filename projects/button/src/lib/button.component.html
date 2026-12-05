@@ -81,7 +81,14 @@
   }
 
   @if (iconPosition() !== 'only') {
-    <span>{{ displayLabel() }}</span>
+    @if (displayLabel()) {
+      <span>{{ displayLabel() }}</span>
+    } @else {
+      <!-- Projected content, when there is no label (m-67). `contents`, so the
+           text sits in the button's flex row as the label does, and an empty
+           slot adds no gap beside an icon. -->
+      <span class="contents" data-sv-button-content><ng-content /></span>
+    }
   }
 
   @if (!loading() && iconPosition() === 'trailing') {
@@ -108,13 +115,21 @@
     }
   }
 
+  @if (hasCounter() && !accessibleLabel()) {
+    <!-- Named by its content, so the count is said from here: "Inbox, 3 unread",
+         as a labelled button says it. -->
+    <span class="sr-only">{{ ', ' + counterWords() }}</span>
+  }
+
   @if (hasCounter()) {
+    <!-- Opens with `&ngsp;`: axe joins the label's text and the badge's with
+         nothing between, and "Messages12" is a word no name holds (m-76). -->
     <span
       class="absolute -top-1.5 -end-1.5 flex h-4 min-w-[1rem] items-center justify-center
              rounded-full bg-danger-600 px-1 text-[9px] font-bold leading-none text-white
              ring-2 ring-white dark:ring-gray-950"
       aria-hidden="true"
-    >{{ counterText() }}</span>
+    >&ngsp;{{ counterText() }}</span>
   }
 
 </ng-template>

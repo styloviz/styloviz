@@ -256,6 +256,7 @@ function uploadErrorMessage(reason: unknown, fallback: string): string {
   standalone: true,
   imports: [NgClass, SvIconComponent, SvFieldErrorComponent, SvSpinnerArcComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   templateUrl: './file-upload.component.html',
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SvFileUploadComponent), multi: true },

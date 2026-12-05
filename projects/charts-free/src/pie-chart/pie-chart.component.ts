@@ -61,6 +61,7 @@ import {
   ],
   templateUrl: './pie-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvPieChartComponent {
   protected readonly labels = injectSvLabels('charts', SV_CHARTS_LABELS);

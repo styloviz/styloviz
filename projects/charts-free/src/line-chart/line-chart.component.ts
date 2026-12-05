@@ -235,6 +235,7 @@ const DEFAULT_COLORS: readonly string[] = [
   ],
   templateUrl: './line-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvLineChartComponent {
   protected readonly labels = injectSvLabels('charts', SV_CHARTS_LABELS);

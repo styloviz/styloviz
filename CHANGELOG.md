@@ -11,6 +11,1164 @@ Every package in the kit shares one version, sourced from `packages.json`.
 
 ---
 
+## [2.2.0] — 2026-12-03
+
+### Fixed — time picker writing an old time back after a pick
+
+- `sv-time-picker` (`@styloviz/forms`): the panel's text field now follows
+  every pick in the columns. It used to keep the time it opened with, and the
+  field commits on blur — so picking an hour, clicking into the field, and
+  then clicking a minute or AM/PM wrote the old time back first. Picking 12
+  from 09:00 AM and then PM could land on 9 PM instead of noon. A value the
+  host or a form writes while the panel is open reaches the field too. A pick
+  in the columns replaces text that was typed but not committed, including a
+  time the field had refused.
+
+### Fixed — rich text editor falling apart in fullscreen on a phone
+
+- `sv-rich-text-editor`: on a touch-first device (no hover, coarse pointer)
+  the fullscreen button no longer uses the browser's Fullscreen API. That is an
+  immersive mode built for video; with a soft keyboard it hid parts of the
+  editor, showed its black backdrop over some or all of the screen, and could
+  be thrown out of fullscreen by the keyboard itself. **Changed:** there the
+  editor is *maximised* in the page instead — lifted into the top layer as a
+  manual popover where the Popover API exists (above every stacking context,
+  as native fullscreen was), and sized to the *visible* viewport so the
+  toolbar stays on screen and the status bar sits above the keyboard. Desktop
+  behaviour is unchanged (native fullscreen, Esc leaves it). The fallback when
+  a browser has no Fullscreen API, or refuses it, is the same maximised mode.
+- The editor's frame no longer animates `top` / `height` / `position`
+  (`transition-all`), which drew it half-way between two layouts for 300 ms on
+  every toggle and keyboard frame (phone check 2026-12-02).
+
+### Fixed — compact activity log squeezing its event column on a phone
+
+- `sv-ai-agent-activity-log` (`variant="compact"`): the table has three
+  columns (icon, event, time) in a box narrower than 28rem and five from there
+  up. The Tokens and Duration cells used to be hidden below the `sm` viewport
+  breakpoint while the grid kept their tracks, which left the event column
+  about 20 px wide beside 144 px of nothing. **Changed:** the two columns now
+  follow the component's own width, not the viewport's — in a narrow sidebar
+  on a wide screen they are hidden too. The run header wraps instead of
+  breaking the run name over two lines (phone check 2026-12-02).
+
+### Fixed — media player playlist row out of step with the play button
+
+- `sv-media-player`: the current playlist row shows the same glyph as the
+  play button (▶ when paused, ⏸ when playing) and a tap on it plays or
+  pauses. It used to show the opposite glyph, as a status mark, and the tap
+  did nothing (phone check 2026-12-02).
+
+### Fixed — cascader hiding checked items without saying so
+
+- `sv-cascader` (multiple): the one-line trigger draws only the chips that
+  fit, whole, and counts the rest in a "+N" badge whose tooltip names them.
+  It used to clip the row: with four paths checked a phone showed two and a
+  half chips and no sign of the fourth. The trigger's accessible name already
+  listed every path and still does (phone check 2026-12-02).
+
+### Fixed — tag input dropping to a second line with room to spare
+
+- `sv-tag-input`: once there are tags the entry (input + clear + chevron) only
+  needs room to type, not room for the placeholder, so its floor is 5rem
+  instead of 9rem and it stays beside the chips while it fits
+  (phone check 2026-12-02).
+
+### Added — `replay()` on the number ticker
+
+- `sv-number-ticker`: public `replay()` counts from `from` to the current value
+  again (delay and reduced motion honoured; a ticker still parked by
+  `startOnView` is left to its observer). There was no way to re-run a count:
+  changing `[from]` does nothing after mount, so the gallery's own "Replay
+  animation" buttons, which bumped a nonce bound to `[from]`, did nothing
+  (phone check 2026-12-02).
+
+### Fixed — workspace switcher search icon out of place
+
+- `sv-workspace-switcher`: the search icon sits inside the field again. The
+  field had ended up outside the positioned label the icon centres in, so the
+  icon was drawn above the field's top-left corner (phone check 2026-12-02).
+
+### Fixed — page header actions running off a phone
+
+- `sv-page-header`: below `sm`, where the header is stacked, the actions row
+  wraps. Three projected controls no longer push the last one, and the page,
+  past a 360 px screen. From `sm` up the row is one line as before
+  (mobile review 2026-12-01, S-3).
+
+### Fixed — accordion titles cut off on a phone
+
+- `sv-accordion`, `sv-accordion-pro`: a title too long for the header wraps
+  instead of being truncated — the header is the only place it is shown. A
+  title that fits on one line looks as before (mobile review 2026-12-01, C-62).
+
+### Fixed — multi-select chips cut mid-word when `maxSelected` is set
+
+- `sv-select-dropdown`, `sv-select-dropdown-pro`: with `maxSelected`, the
+  field showed three chips whatever its width, so a narrow field cut the
+  second chip mid-word. It now shows as many as fit, up to three, and counts
+  the rest as "+N more" (mobile review 2026-12-01, C-56).
+
+### Fixed — a segmented control wider than its box
+
+- `sv-segmented-control`: it scrolls sideways inside itself instead of running
+  out of a narrow form with its last segment cut off. The `underline`
+  variant's baseline is drawn inside the track, and the `pills` / `underline`
+  focus ring is inset, so nothing is clipped by the scroller
+  (mobile review 2026-12-01, C-55).
+
+### Fixed — search bar: filter chips in a narrow field, and the bar in a flex row
+
+- `sv-search-bar`, `sv-search-bar-pro`: with filter chips, the field grows to
+  hold what wraps (it had a fixed height, and the clear button was drawn under
+  its border), and the input moves to the next line together with its clear
+  button instead of staying beside the chips as a sliver.
+- Placed directly in a flex row, the bar can shrink below its input's
+  intrinsic width instead of running out of the row
+  (mobile review 2026-12-01, C-54).
+
+### Fixed — inplace edit in a flex row
+
+- `sv-inplace-edit`: placed directly in a flex row, the field could not shrink
+  and its pencil ran out of the card. The host can now give way, the value
+  truncates inside it, and the pencil keeps its size
+  (mobile review 2026-12-01, C-50).
+
+### Fixed — cron builder: day chips that touched
+
+- `sv-cron-builder`: in a narrow field the weekday and month-day chips
+  overlapped their neighbours. Weekdays take as many columns as fit (a name is
+  never cut), month days stay seven across and shrink with their cells
+  (mobile review 2026-12-01, C-49).
+
+### Fixed — tag input (Pro): a placeholder cut in an empty field
+
+- `sv-tag-input-pro` `variant="overflow"`: with no tags the input takes the
+  whole row, so its placeholder is read in full. Beside tags it is 60 px, as
+  before (mobile review 2026-12-01, C-57).
+
+### Fixed — tag input: the field controls on a line of their own
+
+- `sv-tag-input`: in a narrow field, one chip was enough to push the clear
+  button and the chevron onto an otherwise empty second line. The input and
+  the controls now wrap together, and the input gives way first
+  (mobile review 2026-12-01, C-48).
+
+### Fixed — horizontal stat cards in a narrow card
+
+- `sv-stat-card`, `sv-stat-card-pro` `layout="horizontal"`: the metric drops
+  under the title when both do not fit side by side, instead of the title
+  running out of the card. With room, the layout is unchanged
+  (mobile review 2026-12-01, C-46).
+
+### Fixed — a barcode wider than its box
+
+- `sv-barcode-1d`: on screen a symbol wider than its box scales down to fit
+  instead of running out of it (41 px, in a phone-width card). Print is
+  untouched — the printed width is still the X-dimension times the module
+  count (mobile review 2026-12-01, C-44).
+
+### Fixed — widget-grid layouts in a phone-width card
+
+- `sv-widget-grid` `variant="analytics"` and `"ecommerce"`: a ranked row
+  (Traffic by channel, Top products) put its bar under the name and figures
+  until its card is 28rem wide; on one line the figures ran out of the card.
+- `variant="glassmorphism"`: the summary strip's cells wrap (floor 7rem)
+  instead of three fixed columns whose figures overlapped
+  (mobile review 2026-12-01, C-41).
+- `variant="crm-pipeline"`: a funnel stage is never narrower than its own
+  text. In a phone-width card the last stages were cut to "Negotiation 18 de";
+  they now stop narrowing at their content (C-42).
+
+### Fixed — a gift card too narrow for its own text
+
+- `sv-gift-card`: the 1.6 : 1 shape is now a minimum. A narrow card grows to
+  hold its content instead of cutting off the bottom row (recipient, Verify);
+  a card with room is exactly 1.6 : 1, as before. The code row and the
+  to / from row wrap (mobile review 2026-12-01, C-40).
+
+### Fixed — cart lines in a narrow cart
+
+- `sv-cart-line-item`: the product name was cut to "St…" beside the price, and
+  a price-change note ran over the variant chip. The price now drops under the
+  name when both do not fit, and the name takes two lines before it is cut
+  (mobile review 2026-12-01, C-39).
+
+### Fixed — product cards in a narrow grid
+
+- `sv-product-card`: the title may take two lines instead of one (it was cut
+  to "Aurora…" in a two-up phone grid), and the review count wraps under the
+  stars instead of being clipped (mobile review 2026-12-01, C-38).
+
+### Docs — fixed-column tiles on a phone
+
+- `sv-tiles`: the `columns` input now says what a fixed count means at phone
+  width, and the Bento, Image Gallery and Uniform Aspect demos (and their
+  code) give each tile a narrow-screen span. On a phone the 4-column bento
+  had 55 px columns with figures running out of their tiles
+  (mobile review 2026-12-01, C-37). The component itself is unchanged.
+
+### Fixed — the transcript's search on a phone
+
+- `sv-transcript`: beside the copy / export buttons the search field collapsed
+  to about 40 px, with the typed text under its own icon. The buttons now take
+  a second row when the field would get less than 12rem
+  (mobile review 2026-12-01, C-36).
+
+### Fixed — list rows that cut the title to keep the meta
+
+- `sv-list-view`, `sv-list-view-pro`: when a title and its meta (city, time)
+  do not fit on one line, the meta drops under the title instead of the title
+  being truncated beside it. A truncated title carries its full text as a
+  tooltip. Rows where both fit are unchanged (mobile review 2026-12-01, C-34).
+
+### Fixed — a QR code wider than its box
+
+- `sv-qr-code`: `size` is now the width the code wants, not one it insists on.
+  In a narrower box it shrinks to fit and stays square, instead of running out
+  of the card (a 260 px code in a 230 px card on a phone). The bitmap is
+  unchanged, so it scans the same (mobile review 2026-12-01, C-35).
+
+### Fixed — the heatmap calendar opens on this week
+
+- `sv-heatmap-calendar`: in a box narrower than the grid (any phone, at 53
+  weeks) it opened scrolled to its oldest week, with the current one out of
+  sight. It now opens on the newest week, and returns there when `weeks`
+  changes (mobile review 2026-12-01, C-32).
+
+### Changed — a phone-narrow Gantt chart opens on its timeline
+
+- `sv-gantt-chart`: below 480 px of its own width the chart opens in the
+  **Chart** view (the timeline alone) instead of **Split**, where the task
+  list took 60% and left the timeline about 100 px. The list is one tap away
+  in the toolbar, and once a view is picked there it is kept whatever the
+  width becomes. Wider charts are unchanged (mobile review 2026-12-01, C-31).
+
+### Fixed — the file-explorer tree's size column
+
+- `sv-tree-view-pro` `variant="file-explorer"`: a row had no end padding, so a
+  file's size sat against the card's border (cut off on a phone) and out of
+  line with its SIZE heading. Rows and heading now end on the same edge; the
+  size column is 4rem instead of 5, which a narrow row gives back to the file
+  name; a truncated name carries its full text as a tooltip
+  (mobile review 2026-12-01, C-30).
+
+### Fixed — text squeezed beside a button in rows that were meant to wrap
+
+- `sv-file-display`: the reason an upload failed was 46 px wide beside Retry
+  in a narrow card; Retry now drops under it. The download-anyway and
+  confirm-remove prompts get the same floor (mobile review 2026-12-01, C-29).
+- The same shape — `flex-1` text beside a rigid part in a wrapping row, which
+  never actually wraps — fixed in `sv-agent-approval` (header, argument rows,
+  change list), `sv-agent-task-queue` (plan steps, rewind prompt),
+  `sv-ai-workflow-builder` (step rows, connect-to select),
+  `sv-mcp-tool-registry` (server header) and `sv-file-upload` (add-from-URL
+  field). `check:ui` now refuses it (`wrap-row-zero-basis-text`).
+
+### Fixed — compact empty and error states in a narrow box
+
+- `sv-empty-shell` and `sv-error-shell` with `compact`: the action (Retry,
+  Clear filters, or whatever the host projects) drops under the text when the
+  box is too narrow for both, instead of squeezing the text to one word per
+  line. Seen in `sv-slot-picker`, whose "Next free day" link sat over its
+  message on a phone; every component that renders a compact shell gets it
+  (mobile review 2026-12-01, C-28).
+
+### Fixed — the compact calendar on a phone
+
+- `sv-event-calendar` `variant="compact"`: beside the month grid, a phone left
+  the day's events a column too narrow to read (titles cut to "L.", 18 px past
+  the card). The list now sits under the grid when both do not fit side by
+  side — by the component's own width, so in a narrow dashboard cell too
+  (mobile review 2026-12-01, C-26).
+
+### Fixed — the calendar and the scheduler header, and the week view, on a phone
+
+- `sv-event-calendar`, `sv-scheduler`: the header clipped 41 px on a phone —
+  Today, two arrows and a title that could not go under 160 px. The title now
+  wraps there; with room, the arrows hold their place as before
+  (mobile review 2026-12-01, C-27).
+- `sv-event-calendar` week view: each day column has a floor of 6rem and the
+  week scrolls sideways when seven do not fit (they were 38 px each on a
+  phone). When the week opens, its own scroller brings today into view.
+
+### Fixed — container queries that collapsed a component in a centring parent
+
+Found while fixing the calendar: `container-type: inline-size` gives a box no
+intrinsic width, so three components changed earlier on this branch were 0 px
+wide inside a shrink-to-fit parent (`flex justify-center`, `flex-col
+items-center`). None of this was released.
+
+- `sv-empty-state` `layout="horizontal"`: stacks by wrapping, with a floor
+  under the text — the host is no longer a query container.
+- `sv-ai-insight-cards` `variant="inline"`: same; the actions sit at the end
+  of their own row when wrapped.
+- `sv-stepper` / `sv-stepper-pro`: the narrow caption still needs a container
+  query, so its box now has an intrinsic width (the width at which every label
+  fits) and the host can give way in a narrower parent. A width class on the
+  host still wins.
+
+### Fixed — an interactive timeline row wider than the timeline
+
+- `sv-timeline` `displayMode="interactive"` (and `sv-audit-log`, which uses
+  it): a row's hover / selected highlight extended 8 px past the timeline's
+  outer edge, so it stuck out of the card around it. It now extends toward the
+  dot only (mobile review 2026-12-01, C-25).
+
+### Fixed — the guardrail panel on a phone
+
+- `sv-guardrail-panel` rules: a rule's name was cut to two letters beside the
+  action chip, the hit count and the toggle. The row wraps (hits and toggle on
+  a second line) and a name or its category line is never truncated.
+- Feed: below 28rem of a row's width "show original" sits under the event
+  instead of beside it, where it left the text a 55 px column
+  (mobile review 2026-12-01, C-23).
+
+### Fixed — the sentiment trend chart in a narrow box
+
+- `sv-sentiment-analysis-widget` `variant="timeline"`: the chart was a
+  600-unit drawing scaled into its box, so in a phone-width card it was 46 px
+  tall with 3 px axis figures. Below 600 px the drawing now follows the box
+  (one unit per pixel): the height and the type keep their size
+  (mobile review 2026-12-01, C-20).
+
+### Fixed — the agent task queue on a phone
+
+- `sv-agent-task-queue` `variant="compact"`: a row's title was cut to "S…" and
+  Cancel / Retry crossed the card's edge. The row wraps: progress and controls
+  take a second line when there is no room (mobile review 2026-12-01, C-16).
+- Task cards: the title wraps instead of being truncated beside the status
+  chip and Cancel, which drop to a second line in a narrow card (C-17).
+
+### Fixed — the prompt library's list card in a narrow box
+
+- `sv-prompt-template-library` `variant="list"`: a template's meta (uses,
+  variables, tokens, date) is one wrapping line under the description, and a
+  right-aligned column only when the card is wide enough to hold it beside the
+  text (mobile review 2026-12-01, C-14).
+
+### Fixed — the writing assistant's toolbar on a phone
+
+- `sv-ai-writing-assistant` `variant="toolbar"`: the header was squeezed beside
+  the readability badge, the last category filter was cut off, and shortcut
+  hints crowded the action labels. The header and the filters wrap, and
+  keyboard-shortcut hints are hidden on devices without hover
+  (mobile review 2026-12-01, C-12).
+
+### Fixed — writing-assistant suggestions in a narrow card
+
+- `sv-ai-writing-assistant` `variant="suggestions"`: the accepted / dismissed
+  chips were cut off and a suggestion's confidence chip ran out of its card.
+  The header, the accept-all bar and each suggestion's header now wrap
+  (mobile review 2026-12-01, C-11).
+
+### Fixed — insight cards (feed and inline) in a narrow box
+
+- `sv-ai-insight-cards` `variant="feed"`: a card's meta line was squeezed to
+  one word per line beside Accept / Dismiss; it now moves under them when
+  there is no room (mobile review 2026-12-01, C-4).
+- `variant="inline"`: where the text would get less than 16rem beside the icon
+  and the actions, the three become rows instead of columns, so the text is no
+  longer a narrow strip (C-5). With more room, nothing changes.
+
+### Fixed — the model selector's settings card on a phone
+
+- `sv-ai-model-selector` `variant="settings"`: Reset / Save ran 19 px out of
+  the card and the "System Prompt" tab broke onto two lines. The buttons move
+  under the title when there is no room beside it, and the tabs stay on one
+  line that scrolls sideways (mobile review 2026-12-01, C-8).
+
+### Fixed — the token dashboard's budget cards on a phone
+
+- `sv-ai-token-dashboard` `variant="budget"`: in a narrow card the budget
+  figure ran 59 px out of the card and the status badge 4 px. The gauge now
+  sits above the figures when there is no room beside them, and the header
+  wraps (mobile review 2026-12-01, C-10).
+
+### Fixed — the knowledge base's recent runs on a phone
+
+- `sv-rag-knowledge-base` overview: the stage chips ran 9 px past the card and
+  a past run's start time was cut to "1…". The chips wrap, and a run's row
+  wraps with the time kept whole (mobile review 2026-12-01, C-18).
+
+### Fixed — the knowledge base's source rows on a phone
+
+- `sv-rag-knowledge-base` `variant="sources"`: a source's name and its sync
+  line were squeezed to 32 px beside the status, progress and action buttons.
+  Those now drop under the name when the row is too narrow
+  (mobile review 2026-12-01, C-19).
+
+### Fixed — an A2UI Row of weighted children wraps on a phone
+
+- `sv-a2ui-renderer`: a Row whose children carry a `weight` never wrapped, so
+  three stat cards on a phone were three 73 px columns with their figures cut
+  off. A weighted child now has a floor of 8rem; below it the Row wraps, and
+  each child still grows by its weight (mobile review 2026-12-01, C-22).
+
+### Fixed — the insight panel on a phone
+
+- `sv-ai-insight-cards` `variant="panel"`: the confidence ring was pushed past
+  the header and clipped, and "6 insights remaining" was cut off in the action
+  bar. The ring drops under the title and the action bar wraps when there is
+  no room (mobile review 2026-12-01, C-6, C-7).
+
+### Fixed — the voice assistant's status text on a phone
+
+- `sv-voice-assistant`: the turn label and its hint were squeezed to 36 px
+  between the microphone button and the level meter, one word to a line. The
+  meter now drops to its own line when the three do not fit
+  (mobile review 2026-12-01, C-21).
+
+### Fixed — the token dashboard's model breakdown on a phone
+
+- `sv-ai-token-dashboard`: in the per-model breakdown the name and its notes
+  were squeezed into a 32 px column beside the figures, with the cache note set
+  one word to a line. The figures now drop under the model's name when the two
+  do not fit side by side (mobile review 2026-12-01, C-9).
+
+### Fixed — the prompt template library fits a phone
+
+- `sv-prompt-template-library` picker: the selected template's meta column ran
+  58 px past its card and made the whole page pan sideways. It now wraps under
+  the description when the two do not fit side by side (C-15).
+- Editor headers (grid, list and editor variants): the Copy button no longer
+  squeezes the heading beside it into a narrow column; it drops to its own row
+  when there is no room (mobile review 2026-12-01, C-13).
+
+### Fixed — the dock's labels on a phone and in a narrow dock
+
+- `sv-dock`: an item's floating label stayed up after a tap or a click, because
+  it was shown while the item had focus. It now shows on hover and on keyboard
+  focus only; a touch screen shows none (the name is in the control).
+- While the dock is narrow enough to scroll, the floating labels were cut off
+  at its edge. They are not drawn there, and each item carries a native
+  `title` instead (mobile review 2026-12-01, B-6).
+
+### Fixed — the notification centre's tabs fit a phone
+
+- `sv-notification-center` (free and Pro, every layout): the tab row scrolls
+  sideways when its tabs are wider than the panel, instead of the last tab
+  ("System") being cut off (mobile review 2026-12-01, C-70).
+
+### Fixed — a horizontal empty state stacks in a narrow box
+
+- `sv-empty-state layout="horizontal"`: in a narrow box the icon column
+  squeezed the text to one side and the buttons were clipped. Where the text
+  would get less than 16rem beside the icon, the icon now sits above it — by
+  the component's own width, so it also holds in a narrow dashboard cell
+  (mobile review 2026-12-01, C-66).
+
+### Fixed — the mega menu's drawer shows what the panel shows
+
+- `sv-mega-menu`: below `mobileBreakpoint` every variant opened the same plain
+  drawer — a heading and link labels. A link in the drawer now carries its
+  thumbnail or icon, its badge and its description, in both `mobileLayout`
+  modes, and the item's featured cards (promo, stats, testimonial — its own and
+  each tab's, a shared one once) follow its links. Following a card closes the
+  drawer, as a link does (mobile review 2026-12-01, H-9).
+- A `searchable` item is searchable in the drawer too: the same query and the
+  same matching as its panel (label, description, keywords), with the match
+  count announced. The field is not focused when the item opens, so a phone
+  does not raise its keyboard over the links.
+
+### Fixed — controls that only appeared on hover are visible on a touch screen
+
+A phone has no hover, so a control shown by `group-hover` stayed invisible
+there for good (mobile review 2026-12-01, H-5). Where there is no hover these
+are now always shown; with a mouse nothing changes.
+
+- `sv-data-table`, `sv-data-table-pro`: the row action button.
+- `sv-notification-center` (free and Pro): the dismiss button on a notification.
+- `sv-tag-input-pro`: the remove button on a tag.
+- `sv-event-calendar`: the add and remove buttons on a day and an event card.
+- `sv-image-gallery`: the caption overlay with its buttons, and the tags.
+- `sv-product-card`: the Quick view bar.
+- `sv-ai-insight-cards`, `sv-ai-agent-activity-log`: the per-row action.
+
+### Fixed — the property card's photos can be paged on a phone
+
+- `sv-property-card`: the counter read "1/24" and a touch screen had no way to
+  photo 2 — both arrows stayed invisible until hover, and there was no swipe.
+  The arrows are now always shown where there is no hover, and a horizontal
+  swipe over the photo turns it (touch and pen; reversed right-to-left). A
+  vertical drag is still the page's scroll. The live region announces the photo
+  as before (mobile review 2026-12-01, H-5).
+
+### Fixed — dropdowns stay open on a phone
+
+Found on a 360 px Android phone (mobile review 2026-12-01): a dropdown opened
+and closed at once, most reliably one with a search box.
+
+- **Every body-portal panel** (20 components: selects, date and time pickers,
+  cascader, tree-select, mention, command and context menus, workspace
+  switcher, model selector, phone input and the rest) closed on any window
+  `resize`. On a phone the address bar sliding away and the keyboard coming up
+  are resizes. A panel now closes only when the viewport **width** changes (a
+  rotation, a real window resize) and re-anchors on a height change (B-1).
+- A panel whose trigger moved while it stayed on screen — the page settling
+  after the keyboard — was closed by its scroll guard. It now follows the
+  trigger; it still closes when the trigger leaves the screen (B-2).
+- Scrolling a list to its end carried on into the page behind the panel. The
+  in-panel scrollers are `overscroll-contain` (B-3).
+- New in `@styloviz/core/overlay`: `createViewportResizeWatch()`, and an
+  `onFollow` option on `createAnchorScrollGuard`.
+
+### Fixed — the date-range picker's days can be picked with a tap or a click
+
+- `sv-date-range-picker`: no day could be selected with a pointer — on a phone
+  or with a mouse; the keyboard worked. Three decorative layers sat on top of
+  each day's button and took the tap. They no longer take pointer events (H-1).
+
+### Fixed — a chart's loading state fills its frame
+
+- Every chart built on `sv-chart-frame`: while loading, the skeleton was a
+  64 px sliver at the left, taller than its box. It now fills the frame at the
+  chart's own height (H-2).
+
+### Changed — opening a searchable dropdown on a phone no longer raises the keyboard
+
+- `sv-select-dropdown`, `sv-select-dropdown-pro`, `sv-cascader`,
+  `sv-tree-select` and `sv-workspace-switcher`: on a device whose primary
+  pointer is a finger, opening the panel no longer focuses its search box —
+  the keyboard used to cover half the list before an option could be read.
+  Focus goes to the list (or stays on the trigger, for the selects); a tap on
+  the search box focuses it as before. With a mouse nothing changes.
+- New in `@styloviz/core/a11y`: `svTouchKeyboardLikely()`
+  (mobile review 2026-12-01, H-10).
+
+### Added — `sv-result` can line up on the start edge
+
+- `sv-result`: new `align` input (`'center'` default, `'start'`). A result
+  beside its own artwork, or in a start-aligned column, no longer centres
+  itself against the rest of the layout.
+- `icon=" "` now draws no icon **and no tile**; it used to leave an empty tinted
+  circle above the title (mobile review 2026-12-01, H-11).
+- The description no longer hyphenates ordinary words in a narrow column
+  ("mes-sages"); a long unbreakable word still wraps inside the box. Side
+  padding steps down below `sm`, which gives the text 32–48 px more on a phone
+  (C-67).
+
+### Fixed — a single-line mention field stays one line
+
+- `sv-mention` with `multiLine` off: long text wrapped to a second line that
+  was cut off below the 44 px field. The text now runs on one line and scrolls
+  sideways with the caret. Enter (and the phone's return key) no longer
+  inserts a line break, and a pasted or dropped paragraph is joined into one
+  line. `multiLine` is unchanged (mobile review 2026-12-01, H-8).
+
+### Fixed — a fused group fuses component children
+
+- `sv-group [fused]="true"`: with `sv-button` (or any wrapped control) as
+  children the buttons stayed three separate rounded buttons pressed together,
+  with a doubled border between them — the fusing rules reached the component
+  host, not the control inside it. Wrapped controls now lose their inner
+  corners, share one border, and the hovered or focused one sits on top.
+  Hand-written children are unaffected (mobile review 2026-12-01, H-7).
+
+### Fixed — the audio device picker shows "System default" when that is the choice
+
+- `sv-audio-device-select`: with the default device chosen — at first render,
+  and after the selected microphone or speaker was unplugged — the field read
+  "Select an option" while the status line said "System default". The field
+  now shows it. `deviceId` / `outputDeviceId` are unchanged: `''` still means
+  the system default (mobile review 2026-12-01, H-4).
+
+### Fixed — a horizontal stepper in a narrow box
+
+- `sv-stepper` and `sv-stepper-pro` (line, status and `tracker` variants): five
+  steps in a 262 px card are 52 px each, and the labels and descriptions ran
+  into their neighbours. A label now wraps inside its own column, and below
+  5.5rem per step the per-step text gives way to one caption under the rail
+  with the current step's label, its "2 of 5" and its description. It follows
+  the stepper's own width (a container query), so it also holds in a narrow
+  dashboard cell. Every step keeps its full accessible name
+  (mobile review 2026-12-01, C-64).
+
+### Fixed — the rating fits a narrow card
+
+- `sv-rating` review summary: it stayed 416 px wide inside a 262 px card and a
+  centring parent cut its left side off. Its width now lives on the host
+  (`26rem` where there is room, never wider than the parent), and below 17rem
+  the average sits above the histogram instead of beside it.
+- `sv-rating`: many or large icons wrap to a second row, and the "4/5 · Great"
+  value label drops under them, instead of running out of the card
+  (mobile review 2026-12-01, C-53).
+
+### Fixed — the one-time-code cells fit a phone
+
+- `sv-otp-input`: six cells with their gaps and the separator need 296 px, and
+  the last cell ran out past a 262 px card. The cells now give up width
+  equally when the row is too narrow (both `mode="cells"` and
+  `mode="single"`), and keep their full size wherever there is room. Height,
+  and so the touch target, is unchanged (mobile review 2026-12-01, C-52).
+
+### Fixed — the number input keeps its buttons inside the border
+
+- `sv-number-input`: in a narrow field (a phone, a table cell, a filter rail)
+  the "+" button was pushed out past the border, most visibly with a prefix or
+  suffix and at `size="lg"`. The box between the two buttons can now shrink;
+  a long prefix or suffix ellipsises before the number itself runs out of room
+  (mobile review 2026-12-01, C-51).
+
+### Fixed — the date-range picker fits a phone
+
+- `sv-date-range-picker`: on a viewport that cannot hold two months side by
+  side (under 612 px for `default`, 756 px for `with-presets`) the panel shows
+  one month with both arrows, at the single-month width, instead of two months
+  in a sideways scroller with the first cut off. The presets sidebar becomes a
+  scrolling row above the month. The panel is never wider than the viewport
+  between its gutters, scrolls when it is taller than the room so Apply stays
+  reachable, and its footer wraps (mobile review 2026-12-01, B-5).
+- `variant="inline"` follows the same rule from the width of its own box: one
+  month where two do not fit, instead of a sideways scroller.
+
+### Fixed — the data table's scroll hint no longer lands on the text
+
+On a table wider than its box, a dark band sat over the middle column once you
+scrolled sideways ("Pro uct", "Eng eering"). The fade that hints at more
+columns was positioned inside the scrolling box, so it scrolled away with the
+columns (mobile review 2026-12-01, C-1).
+
+- `sv-data-table` and `sv-data-table-pro`: the fade sits on a frame that does
+  not scroll. It is drawn only on a side that still hides columns, on both
+  sides when you are in the middle, and not at all on a table that fits.
+  A side held by a pinned column gets no fade.
+- The `loadingStyle="overlay"` layer moved to the same frame: it used to cover
+  only the first screen-width of a table that had been scrolled.
+- New in `@styloviz/core/directives`: `svScrollEdges` (`start()` / `end()`
+  signals, logical, so it reads the same right-to-left) for an edge fade on
+  your own horizontal scrollers.
+- The pager wraps to a second row in a narrow footer instead of being cut off
+  at the card's edge (C-3).
+
+### Fixed — `space-y-*` and margins work around block-level components
+
+A custom element is `display: inline` until it says otherwise, and a vertical
+margin does nothing on an inline box. So a stack written as
+`<div class="space-y-4">` had no gap at all around a table, a chart, a card or
+a form field, and a `class="mt-6"` on one of them was ignored — on every
+screen size, in your app as in ours (mobile review 2026-12-01, H-3).
+
+- 143 block-level components now carry `display: block` on their host: every
+  chart, the data tables, list view, scheduler and event calendar, gantt, the
+  form fields (input, select, checkbox, toggle switch, slider, number input,
+  phone input, tag input, file upload, cascader, signature pad, cron builder,
+  form builder, import wizard), tabs, stepper, breadcrumb, pagination, search
+  bar, empty state, the commerce cards, the AI panels, and the loading, error
+  and empty shells.
+- The ones that can render nothing (`sv-error-shell`, `sv-form-error-summary`,
+  `sv-onboarding-checklist`, `sv-pricing-table`, `sv-skeleton-loader`, the
+  editor's find bar) are `empty:hidden` while idle, so they take no gap either.
+- **What you may notice:** a margin, width or height class you had already put
+  on one of these hosts now takes effect; before, it was ignored unless you had
+  added `block` yourself. A display class of your own (`hidden`, `flex`,
+  `inline-flex`, `contents`) still wins. Controls whose root is inline keep an
+  inline host — `sv-button`, `sv-price`, `sv-segmented-control`, `sv-tooltip`
+  — as do `sv-ai-chat` and `sv-rich-text-editor`; give those `class="block"`
+  where you stack them.
+
+### Fixed — what a control shows is in its name, as axe 4.14 checks it
+
+axe 4.14 runs `label-content-name-mismatch` (WCAG 2.5.3) with the standard
+WCAG 2.1 rules, and it reads a control's text the way it is drawn: the text of
+neighbouring elements joined with nothing between. Angular drops the whitespace
+between elements, so a chip drawn as a title and a time read as one word
+("Retro09") that no name contained.
+
+- `sv-scheduler` and `sv-event-calendar`: every booking and event chip keeps a
+  space between its title, its time and its place, so its name ("Retro.
+  15:00–16:00. Bay") holds what it shows. The compact calendar's day list names
+  each row with its category pill as well.
+- `sv-phone-input`: the country button's "+1" and "US" are two words again.
+- `sv-sunburst-chart`: a label too long for its arc is shortened to the whole
+  words that fit ("Cloud spend…"), never cut inside a word ("Kube…" was a word
+  in no segment's name); a first word that does not fit leaves the arc
+  unlabelled.
+- `sv-button`: a counter is named as its badge shows it ("Inbox, 99+ unread"
+  past `counterMax`, not the hidden 250), and the label and the badge are two
+  words.
+- `sv-ai-agent-activity-log`: each waterfall row is named with the strings it
+  prints, in order ("Planning: 1.9s, 1.3s self, 180 tok, $0.019"). The
+  `spanTokens` label is deprecated (unused; removed in 3.0).
+- `sv-ai-writing-assistant`: a tone card is named "Tone: Professional — Clear,
+  polished…" (`toneOption`; the word "tone" sat between the name and the
+  description in English, Japanese, Turkish and Chinese); a revision entry is
+  named by what it shows.
+- `sv-ai-workflow-builder`: a node card is named by what it shows; what a press
+  does ("Select node …", "Connect … to …") is its description.
+- `sv-permission-matrix`: the bulk buttons are named by the word they show
+  ("Inherit"), in a group named by their title; the full sentence is the
+  tooltip.
+- `sv-prompt-template-library`: the picker is named by its label, then by the
+  template it shows.
+- `sv-transcript`: "TXT: Download as text", "VTT: Download as WebVTT captions".
+- `sv-click-add-point-chart`: the keyboard control is a transparent rect over
+  the plot, not the `<svg>` with every axis label in it; the plot is a group
+  named by the chart's title.
+- `sv-workspace-switcher`: the trigger is named from its content ("Workspace:
+  Acme Production. Switch workspace", visually hidden) instead of an
+  `aria-label` over the initials, name and organization it shows. A screen
+  reader hears the same name.
+- `sv-avatar` (free and Pro): the initials are drawn by CSS from a
+  `data-initials` attribute instead of written as text, so a link or button
+  with an `aria-label` that wraps an initials avatar no longer fails the rule
+  on letters it never says. The avatar looks the same and keeps its name
+  (`role="img"` and the person's name); exports draw the letters as before.
+  **If your own tests read an avatar's initials as text**, read
+  `[data-sv-avatar-initials]`'s `data-initials` attribute instead: the
+  avatar's `textContent` no longer holds them.
+- `sv-tree-view` and `sv-tree-view-pro`, `layout="org"`: each box's card is
+  now the tree item, and the `<li>` / `<ul>` that lay the chart out are
+  `role="none"`; the hierarchy is in `aria-level`, `aria-setsize` and
+  `aria-posinset`. A manager's item used to hold its reports, so its visible
+  text was the whole subtree and no name could match it. The name, title,
+  department and badge on a card keep a space between them, and the initials,
+  an `icon` and a collapsed box's count are drawn, not written. Pro names a box
+  by what it shows, in that order, then its presence ("…, 2 reports, Online"),
+  and a file-explorer box with no `role` by its `size`. The chart looks the
+  same and the keys are unchanged. **If your own tests or styles reach into
+  the org layout**, the item is the card (`[data-sv-org-card]`, which carries
+  `role="treeitem"` and `data-tree-id` / `data-tv-id`), not its `<li>`, and
+  there is no `role="group"`.
+
+### Fixed — the date range picker can be used from the keyboard
+
+`sv-date-range-picker` portals its calendar to the end of the page, and focus
+stayed on the trigger when it opened: Tab walked the rest of the page and then
+every day of both months, one stop each, and no key moved between days. Now,
+as in `sv-date-picker`, opening moves focus to the start of the range (or
+today, or the nearest day that can be picked); the days are one tab stop; the
+arrow keys move by day and week, Home and End to the ends of the week as shown,
+PageUp and PageDown by month (Shift: a year), past days that cannot be picked,
+turning the view when needed; Enter or Space picks the start and then the end.
+Tab past the panel's last control, or Shift+Tab before its first, closes it and
+goes on from the trigger, and closing returns focus to the trigger. The panel
+is no longer marked `aria-modal`, which it never was. The inline calendar has
+one tab stop too.
+
+### Docs — what to do when the exact source list is not enough
+
+`/docs/stylesheet-size` said only that raising the budget keeps the cost and
+the list removes it. A new section, "Still over the budget with the exact
+list", says what is left once the list is in place (the CSS of the components
+the app uses: one test app with 304 kit files is 519.52 kB raw, 35.77 kB
+compressed), that the stylesheet is global and cannot be split by route, and
+the order of steps: `--from-build`, then a raised `initial` budget, with one
+to copy.
+
+### Fixed — the backend guide's first sample compiles as it stands
+
+"A server-backed table" on `/docs/connecting-to-a-backend` used
+`createHttpDataSource<Invoice>` and never declared `Invoice`; it is declared in
+the sample now. `check:snippets-compile` also compiles every whole component a
+`/docs` guide page shows, not only the component pages' and the blocks'
+samples; it would have caught this one.
+
+### Fixed — the cascader and the tree select can be used from the keyboard
+
+`sv-cascader`'s docs promised full keyboard navigation and it had none: Enter
+opened the panel and left the focus on the trigger, the arrow keys did nothing,
+and the panel, attached at the end of the page, was 23 Tab presses away on the
+live demo. `sv-tree-select` had the same fault: its arrow keys listened on a
+panel the focus never reached.
+
+- Both move focus into the panel when it opens from the keyboard (↓, Enter or
+  Space; ↑ too for the cascader): the search or filter box, else the cascader's
+  chosen option or the tree.
+- Cascader: ↑/↓, Home and End move within a column, → opens a branch and moves
+  into it, ← goes back to its parent (mirrored under `dir="rtl"`), ↓ from the
+  search box goes to the results.
+- Both: Tab leaves the panel for the control after the trigger, Shift+Tab goes
+  back to the trigger, and closing the panel puts focus back on the trigger.
+- Cascader, found while doing this: in drill-in mode (narrow screens and touch)
+  choosing an option below the top level dropped its parents from the path, and
+  the panel went back to the top.
+
+### Fixed — `sv-button` and `sv-badge` show the content you put inside them
+
+Both said `label` could be left out to project your own content, and neither
+had a slot for it: `<sv-button>Save</sv-button>` drew an empty button with no
+accessible name, and `<sv-badge>New</sv-badge>` an empty pill. Both show
+projected content now, and are named by it.
+
+- `sv-button`: with no `label` and no `ariaLabel`, the button has no
+  `aria-label`, so its content names it. A counter is then said from a hidden
+  span after the content ("Inbox, 3 unread"); before, such a button was named
+  by the count alone. With both a label and content, the label is shown, as
+  before. A button with no label no longer renders an empty text slot beside
+  its icon.
+- `sv-badge`: projected text names the remove button ("Remove New") and counts
+  as a name for the unnamed-badge warning.
+
+### Fixed — controls named without their visible words, by axe 4.14's rule
+
+axe 4.14 compares a control's visible text with its name as words, and counts
+text hidden with `aria-hidden` (it is still on screen). The kit's own check
+compared letters and skipped hidden text, as axe 4.12 did, so two controls
+passed it and failed axe: the guardrail panel's rule toggle (shows "on", named
+"Personal data") and the rich editor's alignment button (shows "Align", named
+"Text alignment"). The check now works as axe 4.14 does, and found the same
+pattern in four more components.
+
+- `sv-guardrail-panel`: a rule toggle is a `role="switch"` with
+  `aria-checked` (was a button with `aria-pressed`). Its "on" / "off" is the
+  switch's value, which is not part of its name.
+- `sv-rich-text-editor`: the alignment button is named "Align", what it shows,
+  as the Format and Export menus are; "Text alignment" is its tooltip.
+- `sv-treemap-chart`: a tile is named "Tech 40% of total, 400" — the label and
+  the share as drawn first (was "Tech: 400, 40.0% of total").
+- `sv-sankey-chart`: a node is named "Source: 60 total flow" (was "Source:
+  total flow 60"), and its label comes before its total in the DOM.
+- `sv-event-calendar`, `sv-scheduler`: an event's name has its time as the
+  event draws it, "09:00–10:00" (was "09:00 to 10:00"); a month-grid chip's
+  name begins with the start time it draws ("09:00 Design review.
+  09:00–10:00"), and a day-view row's with its time, title and place.
+  `eventTimeRange` is no longer used in event names, only in tables, the event
+  dialog and the converted-from note.
+- **Translations:** `treemapTileName` and `sankeyNodeName` changed in all 12
+  languages. An app that overrides them should keep the label and the drawn
+  value first and together.
+
+### Fixed — dark mode darkens the page, not only the components
+
+With `class="dark"` on `<html>`, the kit drew its components dark and left the
+page white, so on a page with no background of its own text written for dark
+mode was white on white — the `ng add` demo page's heading among it. The kit
+stylesheet now sets `color-scheme: dark` under `.dark`, at zero specificity:
+the browser paints the page, its scrollbars and its own form controls dark,
+and a background or `color-scheme` the app sets still wins. An
+`.sv-force-light` region (a light sidebar or menu in a dark app) sets it back
+to light, as it does for `dark:`.
+The demo page `ng add` writes also gives its link and its "Clicked" line a
+dark-mode colour (they were 3.6:1 and 3.9:1 on the dark page; now 7.1:1 and
+7.2:1). `/docs` says the page behind the components is the app's, and how to
+give it a dark background.
+
+### Fixed — chart exports: six charts that exported the wrong thing, and legends that ran together
+
+Every chart was exported as PNG, SVG and PDF and the files were looked at.
+
+- **Three charts exported a toolbar icon.** The live-stream charts (free and
+  Pro) and the click-to-add-point chart put a Pause or Reset button above the
+  plot, and `svChartExport` took the first `<svg>` it found. It now passes over
+  any `<svg>` inside a button, a link or an icon component, and never falls
+  back to one.
+- **The live-update charts exported no bars.** Their bars are sized with CSS
+  (`y`, `height`) so they can animate, and the export kept only paint
+  properties. Geometry given as CSS (`x`, `y`, `width`, `height`, `r`, `rx`,
+  `ry`, `cx`, `cy`, `d`) is now written into the file as attributes, which
+  every SVG reader understands.
+- **The heatmap could not be exported.** It is drawn in HTML. PNG and PDF now
+  take a picture of the chart (with `html2canvas`), title and legend included;
+  `svgFile()` reports through `exportFailed` that an `.svg` cannot be made from
+  HTML.
+- **Exported legends ran label and value together** ("Paid60.0%"). Text in
+  separate boxes on the page is now separated in the export ("Paid 60.0%").
+
+### Fixed — published source maps no longer carry internal tracker references
+
+The build took internal tracker references out of each package's `.d.ts`,
+`.mjs` and `.css`, but not out of the `.mjs.map` beside them, which embeds the
+original source with its comments: 120 of 139 free and 104 of 116 Pro source
+maps in 2.1.0 still cited them. The build now cleans the maps the same way,
+keeping every line (so every mapping still points at the same code), and fails
+if one is left in a map.
+
+### Fixed — a refused Pro install says why on pnpm too, and the docs say how to check a key anywhere
+
+pnpm, bun and Yarn 2 and later printed a bare 401 for a missing, mistyped or
+ended key; only npm and Yarn 1 printed the registry's reason. pnpm prints the
+response's status text ("… : <text> - 401"), so the registry now puts the reason
+there too. bun and Yarn 2+ print nothing the registry sends, so `/docs` now says
+that npm and Yarn 1 print the reason, and that with any other package manager
+**Log in with key** at the top of the page shows why a key is refused.
+
+Also: the refusal names `.yarnrc.yml` beside `.npmrc` for Yarn 2+, and the key
+email and the pricing page no longer promise that every install prints the days
+left — npm does; the email gives the end date for everyone else.
+
+Ships with the next registry deploy and site deploy. The pnpm line depends on
+Cloudflare passing the status text to the client, which is to be confirmed on
+the deployed registry.
+
+### Fixed — `ng g @styloviz/core:sources --check` passes on an up-to-date list
+
+In a default Angular app the check failed every time, straight after `ng add`
+and after every run of the schematic: "the kit stylesheet parts change". The
+Angular CLI runs Prettier on each file a schematic writes, a new workspace sets
+`singleQuote`, and the check compared the stylesheet byte for byte — so the
+`@import "…"` lines it had just written, now `@import '…'` on disk, counted as
+out of date. The CI step from the stylesheet guide could not pass.
+
+The schematic now compares what the lines say and ignores how they are
+formatted: quotes, indentation, blank lines. A list that is really out of date
+still fails, and names the lines to add or drop. Nothing changes in the lines
+it writes.
+
+### Fixed — a Gantt dependency arrow no longer lands on the bar's label
+
+Every link swung out to the right of both bars and came back, so a
+finish-to-start link ended on the successor's start edge from the inside: the
+arrowhead lay on the first letters of the bar's label and pointed away from the
+task it constrains.
+
+A link now takes each end from its own side. It reaches a start from the left
+and a finish from the right, so the head sits in the gap beside the bar. When
+the successor starts before the predecessor ends, the link crosses between the
+two rows. Start-to-finish links, which were drawn as finish-to-start, join the
+ends they name.
+
+### Fixed — Gantt exports: the PNG and PDF show the bars, and dates carry their year
+
+Found by exporting an eight-task plan every way the chart offers.
+
+- **The PNG and the PDF had no task bars.** A bar is painted by a gradient, and
+  the export dropped every gradient whose colours it could not read, which in
+  Tailwind 4 is all of them. Gradients are now kept, with each colour stop
+  resolved. This is in `@styloviz-pro/export` (`svElementToPng`,
+  `svElementToPdf`), so it applies to every element export, not only the Gantt.
+- **Every label in those pictures sat too low**, cut in half inside bars and
+  truncated cells. Tailwind's `img { display: block }` reached the image the
+  capture library measures text against. Fixed for the duration of a capture.
+- **The export menu was in the picture**, open over the timeline. It is closed
+  before the picture is taken.
+- **The PDF was 21.5 MB** for a plan whose PNG was 389 kB: the picture was
+  stored uncompressed. It is deflated now (about 440 kB), and so is the picture
+  in `svChartToPdf`.
+- **Dates had no year.** A twelve-month plan read "spanning Jan 5 to Jan 10".
+  The tabular schedule and its overview always write the year; the task list,
+  the tooltips, the resource histogram and the S-curve write it when the dates
+  in view cross a new year.
+- **CSV and Excel** wrote the start as the text "Nov 2". The CSV cell is now an
+  ISO date (`2026-11-02`) and the Excel cell a real date.
+
+Still as before: the PNG and PDF are a picture of the chart as it is on screen,
+so rows and dates scrolled out of view are not in it, and the PDF holds no text.
+
+### Fixed — a Gantt link's lag is exported in MS Project's own days
+
+A lag of one day was written to MS Project XML as 14,400 tenths of a minute
+(24 hours) with the unit "days". MS Project's day is a working day, 480 minutes
+by default, so it read every lag as three times its length.
+
+A day of lag is now 4,800, and the file states `<MinutesPerDay>480</MinutesPerDay>`.
+On import the file's own day length is used, elapsed units are read as 24-hour
+days, and a file exported by an earlier version of the kit still imports with
+the lags it had. This follows the MSPDI format; it has not been opened in MS
+Project itself.
+
+### Fixed — a Gantt plan keeps its allocations and statuses through MS Project XML
+
+Exporting a plan as MS Project XML and importing the file again changed two
+things. Every assignment was written as `<Units>1</Units>`, so people at 80%
+and 50% came back at 100%. And a task with no `status` came back as `planned`,
+so one at 100% that read "complete" before the export read "planned" after it.
+
+`Units` now carries the allocation as the fraction MS Project expects (0.8 for
+80%) and is read back; a file without it means full time. A status the file
+does not state is left unstated, and the chart works it out as before. A status
+that is not one of the five is dropped.
+
+### Fixed — the Gantt's resource view and Level read `assignments`
+
+The resource view and its Level button looked only at the `assignee` text on
+each task. A plan that says who does what through `resources` and
+`assignments` — the inputs the docs name for these features, and which the
+resource cards already read — drew every task under "Unassigned", and Level
+moved nothing.
+
+Both now use one rule: a task belongs to the `assignee` it names, else to the
+resource of its first assignment (by the resource's `name`), else to nobody.
+The derived owner is used for grouping only; it is not written into the tasks
+the chart emits.
+
+### Fixed — the Gantt's resource card counts only work that overlaps
+
+The card above the chart (`showResourceSummary`) added up every allocation of
+a person, whatever the dates. Two tasks one after the other, at 100% and then
+50%, read "150% load · Over capacity", while `sv-gantt-resource-histogram` on
+the same data said "never over capacity".
+
+The card's load is now the person's peak: the highest total of the allocations
+that run at the same time. `overallocated`, the bar and "Over capacity" follow
+it. A task's last day counts as part of it. An assignment to a task with no
+dates, or to a task that is not in the plan, books nobody.
+
+### Fixed — the Gantt no longer invents a priority or a role
+
+A task with no `priority` was given one from its progress and slip: anything
+under 50% done wore a red CRITICAL chip, was coloured as critical and was read
+to a screen reader as "with critical priority". A person with no `role` showed
+"Delivery team" on the resource card.
+
+A task with no `priority` now has the default, `medium`, as it already had in
+the edit dialog, the resource view and levelling. Lateness is still reported
+where it belongs, in the status ("at risk") and the baseline slip. A person
+with no role shows no role. The `defaultResourceRole` label is deprecated and
+no longer shown.
+
+**If you upgrade:** bars of tasks that have no `priority` and no `color` change
+from the critical colour to the default one. Set `priority: 'critical'` on the
+tasks that are.
+
+### Changed — the Gantt's optional features are on by default
+
+`<sv-gantt-chart [tasks]="tasks" />` used to give a chart with zoom, export and
+drag only. Adding, editing and deleting tasks, undo / redo, the edit dialog,
+indent and collapse, keyboard row control, in-place editing, the column grid
+with its picker, the draggable divider and the two-tier header all sat behind
+`featureFlags`, every flag defaulted to `false`, and no page, README or sample
+named one.
+
+Every flag now defaults to `true`, and `featureFlags` is how you switch a
+feature **off**. Each flag is described in the types, the API table and a new
+"Switch a feature off" example on `/docs/gantt-chart`.
+
+**If you upgrade:** a chart with no `featureFlags`, or with only some flags set,
+gains the features it did not name. To keep the chart as it was, pass
+`[featureFlags]="{ ganttV2Enabled: false, ganttV2ColumnSystem: false, ganttV2InlineEdit: false, ganttV2KeyboardNav: false, ganttV2TwoTierHeader: false }"`
+and set back to `true` the ones you had on.
+
+Two things changed with it:
+
+- In-place editing (a cell, the progress handle) needs `ganttV2InlineEdit`
+  **and** `ganttV2CommandBus`. It used to open on either: with the flag alone
+  the editor took the typing and discarded it, and with the bus alone it could
+  not be switched off.
+- `ganttV2Scheduling`, `ganttV2Resources`, `ganttV2Export` and
+  `ganttV2TaskMode` have no effect and are documented as reserved. They never
+  had one.
+
+### Fixed — Gantt subtasks passed inside `children` can be edited with the command bus on
+
+With the command bus on, an edit to a subtask passed inside its parent's
+`children` — a drag, a rename, a delete — was accepted and changed nothing: the
+commands looked for the task among the top-level entries only. Subtasks passed
+flat, with `parentId`, were not affected.
+
+The chart's working copy is now a flat list in every case, so every command
+finds every task. `tasksChange` and `tasksChangeRequest` give the tasks back in
+the shape you passed: nested inside `children` if you nested them, flat with
+`parentId` if you did not. Binding the nested tasks back keeps undo.
+`selectionChange` reports a selected subtask instead of `null`, and
+`exportJson()` writes the flat list (both shapes import).
+
+### Fixed — a Gantt import reaches the host
+
+"Import JSON" and "Import MS Project XML" replaced the plan on screen and fired
+no output, so the host had nothing to save and the next reload brought the old
+plan back.
+
+An import now fires `tasksChange` and `tasksChangeRequest` with the imported
+tasks. `rollback()` puts back the plan from before the import. A file that is
+refused changes nothing and fires nothing. The outputs carry tasks only: the
+resources and assignments of an imported plan are in the chart and in
+`exportJson()`, not in the event.
+
+### Fixed — a Gantt edit that changes nothing is not reported
+
+With the command bus on, a click on a bar fired `tasksChange` and
+`tasksChangeRequest` with the dates the task already had, and added an undo
+step that undid nothing. So did an edit dialog saved untouched and a cell edit
+committed with its old value. A click cost the host a save.
+
+The command bus now compares the plan before and after each command. One that
+leaves it as it was is accepted, and nothing else happens: no output, no undo
+step, and what could be redone stays. `GanttCommandResult` gains
+`changed: false` for that case.
+
+### Fixed — a Gantt drag reaches the host with the command bus off
+
+Without `ganttV2Enabled` + `ganttV2CommandBus` — the default — a bar drag, a
+resize, a levelling pass and "Reset to baseline" changed the chart and its data
+table and fired neither `tasksChange` nor `tasksChangeRequest`. A host that
+saves on those outputs never heard of the move.
+
+Both outputs fire now, in either mode, with the tasks in the shape you passed
+them (nested `children` stay nested). `rollback()` puts that one edit back and
+is refused after a later change. When you bind different tasks, they replace
+the edits the chart was holding; the same content in a new array does not.
+A click on a bar that moves nothing is not reported.
+
+### Fixed — the Gantt follows `[tasks]` after it is created, with editing on
+
+With the command bus on (`ganttV2Enabled` + `ganttV2CommandBus`) the chart read
+its inputs once, when it was created. `[tasks]` bound to an API answer — empty
+at first, filled a moment later — left it on "No tasks are available" for good,
+and a reload or a correction from the server was ignored the same way. The same
+chart with the bus off followed its inputs.
+
+The chart now takes whatever the host changes in `tasks`, `resources`,
+`assignments`, `markers` and `insights`, at any time:
+
+- the same content in a new array is not a change;
+- tasks equal to what the chart just emitted (`(tasksChange)="tasks.set($event)"`,
+  or the saved plan read back) change nothing, and undo keeps working;
+- anything else is your data and replaces that part of the plan. The undo
+  history is cleared with it, and a `rollback()` handle taken before it is
+  refused. Nothing is emitted: the data came from you.
+
+### Fixed — a Gantt `rollback()` no longer asks to be saved
+
+`tasksChangeRequest` fired again when the host called `rollback()`, carrying
+the restored plan and a new, valid handle. A handler written as the docs show
+— save `e.tasks`, call `e.rollback()` on error — sent that plan to the API that
+had just failed, got the same error, and rolled back once more. Each pass went
+one edit further back, through edits the server had already accepted, until the
+undo history was empty: one failed write put the chart on its first state.
+
+`rollback()` now restores the plan and fires `tasksChange` with the restored
+tasks, so a host that mirrors the plan stays in step. It does not fire
+`tasksChangeRequest`: the restored plan is the one the server already has.
+Undo and redo are unchanged and still ask to be saved.
+
+### Changed — the evaluation emails are designed HTML, with a plain-text part
+
+The key email, the day-11 reminder and the "evaluation ended" email were plain
+text only. Each now also has an HTML part: the Styloviz wordmark, a status
+badge, one heading, one button, and the key, the two `.npmrc` lines and the
+install command in code blocks that are easy to select and copy. The wording
+and the plain-text part are unchanged. The HTML loads nothing remote (no
+images, fonts or tracking pixel), and the code blocks are written so a mail app
+does not turn the `//registry.styloviz.dev/:_authToken=…` line into a link.
+
+### Fixed — event calendar day and note buttons too close on a phone
+
+- `sv-event-calendar` (month view): the day number keeps its 24 px and the
+  note button its 20 px in a month cell that is too narrow for both — about
+  41 px wide on a phone. Side by side there, the day button was squeezed to
+  20.7 px and sat 14 px from the note button, which a touch screen has shown
+  on every day since H-5. Where the two do not fit with a gap between them,
+  the note button now wraps under the day (WCAG 2.5.8).
+
+### Fixed — guardrail panel "show original" button too small to tap
+
+- `sv-guardrail-panel`: the "show original" / "hide original" button in an
+  event row is 24 px tall. It was one line of 10 px text, 15 px, and since
+  C-23 moved it under the event on a narrow panel it sat inside the row
+  button's own 24 px (WCAG 2.5.8).
+
+### Fixed — Estate template: "N available" button not reachable by its words
+
+- Estate template, Pipeline page: the "3 available" button beside each agent
+  is named "3 available: browse the properties <agent> has listed". Its name
+  used to paraphrase the words it shows, so a voice user saying "3 available"
+  reached nothing (WCAG 2.5.3).
+
+### Fixed — disabled rows not announced as disabled
+
+- `sv-list-view` (free and Pro) and `sv-transfer`: a disabled item's row
+  carries `aria-disabled="true"`. The row was only dimmed, so a screen
+  reader announced it like any other, and its dimmed text read as a contrast
+  failure rather than as an inactive control.
+
+### Fixed — alert banner secondary action below AA contrast on the warning tone
+
+- `sv-alert-banner`: a secondary (ghost) action rests at 85% opacity, not 70%.
+  At 70% its text measured 4.1:1 on the soft warning banner and 3.6:1 on the
+  outlined one. 85% is the message text's own level and clears AA on every
+  tone (worst case 4.9:1). Hover still brings it to full.
+
 ## [2.1.0] — 2026-11-22
 
 ### Added — `ng g @styloviz/core:sources`: pay only for the components you use

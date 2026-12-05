@@ -1,16 +1,19 @@
 <div
   #root
-  class="flex flex-col items-center text-center focus-visible:outline-none"
-  [ngClass]="containerPadding()"
+  class="flex flex-col focus-visible:outline-none"
+  [ngClass]="[containerPadding(), align() === 'start' ? 'items-start text-start' : 'items-center text-center']"
   [attr.role]="role()"
   [attr.tabindex]="rootFocusable() ? -1 : null"
 >
-  <!-- Icon -->
-  <div [ngClass]="iconContainerClass()" class="mb-6 shrink-0">
-    <sv-icon [name]="resolvedIconName()"
-             [cssClass]="iconClass()"
-             [strokeWidth]="1.5" />
-  </div>
+  <!-- Icon — and its tinted tile. A blank `icon` draws neither: an empty
+       coloured circle above the title is not "no icon" (mobile review H-11). -->
+  @if (hasIcon()) {
+    <div [ngClass]="iconContainerClass()" class="mb-6 shrink-0" data-sv-result-icon>
+      <sv-icon [name]="resolvedIconName()"
+               [cssClass]="iconClass()"
+               [strokeWidth]="1.5" />
+    </div>
+  }
 
   <!--
     Title.
@@ -38,7 +41,7 @@
   <ng-content select="[svResultExtra]" />
 
   <!-- Actions slot -->
-  <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+  <div class="mt-6 flex flex-wrap items-center gap-3" [class.justify-center]="align() === 'center'" data-sv-result-actions>
     <!--
       ★★ THE RETRY IS FIRST-CLASS AND THE REST ARE SLOTTED, and that split is
          the fix (`OF-16-I2`). Every other action here — go home, contact
@@ -87,7 +90,7 @@
       even where the clipboard API is unavailable.
   -->
   @if (reference(); as ref) {
-    <p data-sv-reference class="mt-6 flex items-center justify-center gap-2 text-xs
+    <p data-sv-reference [class.justify-center]="align() === 'center'" class="mt-6 flex items-center gap-2 text-xs
                                 text-gray-500 dark:text-gray-400">
       <span>{{ labels.resultReference }}</span>
       <code class="select-all rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[0.6875rem]

@@ -66,6 +66,7 @@ export type { BarChartVariant } from './bar-chart.types';
   ],
   templateUrl: './bar-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvBarChartComponent {
   protected readonly labels = injectSvLabels('charts', SV_CHARTS_LABELS);

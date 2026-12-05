@@ -28,7 +28,7 @@ import { svApplyPastedList, svPasteListSummary, svSplitPastedList, type SvPasteL
 import { svCheckStyles } from '@styloviz/core/dev';
 import { svDescribedBy } from '@styloviz/core/forms';
 import { svFormatCount, svFormatLabel, injectSvLabels, SvLabelPipe, svLocale } from '@styloviz/core/i18n';
-import { createPortalHost, type SvPortalHost, svStackedPopup } from '@styloviz/core/overlay';
+import { createViewportResizeWatch, createPortalHost, type SvPortalHost, svStackedPopup } from '@styloviz/core/overlay';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SV_TAG_INPUT_LABELS } from './tag-input-free.labels';
 
@@ -77,6 +77,7 @@ export type TagValidator = (tag: TagOption) => string | null;
   standalone: true,
   imports: [SvIconComponent, SvLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   templateUrl: './tag-input.component.html',
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SvTagInputComponent), multi: true },
@@ -636,8 +637,19 @@ export class SvTagInputComponent implements OnInit, OnDestroy, ControlValueAcces
     this.close();
   }
 
+  /** Tells a rotation (close) from an address bar or a keyboard (re-anchor). */
+  private readonly _viewport = createViewportResizeWatch();
+
   @HostListener('window:resize')
-  onWindowResize(): void { if (this.isOpen()) this.close(); }
+  onWindowResize(): void {
+    const verdict = this._viewport.verdict();
+    if (!this.isOpen()) return;
+    // ★ Only a change of WIDTH closes. On a phone the address bar collapsing and
+    //   the keyboard opening are both `resize` events, and closing on them shut
+    //   the panel on the gesture meant to use it (`createViewportResizeWatch`).
+    if (verdict === 'close') { this.close(); return; }
+    this._scrollHandler();
+  }
 
   private _updatePanelPosition(): void {
     const field = this.fieldRef?.nativeElement;

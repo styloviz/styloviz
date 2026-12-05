@@ -404,3 +404,25 @@ describe('SvBarcode1dComponent — physical size and print', () => {
     expect(hostRule).toMatch(/display:\s*block/);
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-44. A symbol wider than its box ran 41 px out of
+ * a phone-width card. On screen it scales down (a vector: the bars keep their
+ * proportions). On paper it must not: the printed width is the X-dimension
+ * times the module count.
+ */
+describe('SvBarcode1dComponent — a symbol wider than its box', () => {
+  it('scales into the box on screen and keeps its own width in print', async () => {
+    const fixture = await code({ value: 'STYLOVIZ-2026', symbology: 'code128' });
+    const host = fixture.nativeElement as HTMLElement;
+    const root = host.querySelector<HTMLElement>('[data-sv-barcode]')!;
+    const svg = host.querySelector<SVGElement>('[data-sv-svg]')!;
+    for (const el of [root, svg]) {
+      expect(el.classList.contains('max-w-full')).toBe(true);
+      expect(el.classList.contains('print:max-w-none')).toBe(true);
+    }
+    expect(svg.classList.contains('h-auto')).toBe(true);
+    // The ratio it scales by: the pixel geometry, untouched.
+    expect(svg.getAttribute('viewBox')).toBe(`0 0 ${svg.getAttribute('width')} ${svg.getAttribute('height')}`);
+  });
+});

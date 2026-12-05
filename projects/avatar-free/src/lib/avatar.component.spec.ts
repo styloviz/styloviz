@@ -63,8 +63,11 @@ describe('SvAvatarComponent — click', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('renders initials text in the DOM', async () => {
+  it('draws the initials from data-initials, so they are no text node', async () => {
     await setup({ name: 'Grace Hopper' });
-    expect(screen.getByText('GH')).toBeTruthy();
+    const initials = document.querySelector('[data-sv-avatar-initials]')!;
+    expect(initials.getAttribute('data-initials')).toBe('GH');
+    expect(initials.textContent).toBe('');
+    expect(screen.getByRole('img', { name: 'Grace Hopper' })).toBe(initials);
   });
 });

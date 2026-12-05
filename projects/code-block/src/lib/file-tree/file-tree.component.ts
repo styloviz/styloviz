@@ -69,6 +69,7 @@ export type SvFileTreeSort = 'folders-first' | 'none';
   selector: 'sv-file-tree',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   imports: [SvTreeViewComponent, SvIconComponent],
   templateUrl: './file-tree.component.html',
 })

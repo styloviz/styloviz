@@ -208,6 +208,7 @@ const ICON_NAMES: Record<Exclude<EmptyStateIcon, 'custom'>, string> = {
   ],
   templateUrl: './empty-state.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvEmptyStateComponent {
   /** The glyphs this template draws by name (FL-B4). */
@@ -641,7 +642,13 @@ export class SvEmptyStateComponent {
     const axis = xs
       ? 'flex items-center gap-3 text-start'
       : this.layout() === 'horizontal'
-        ? 'flex items-center gap-8'
+        // Side by side while the text keeps its floor (see `textBlockClass`);
+        // it wraps under the icon below that, where the icon column used to
+        // push the text off-centre and clip the buttons (C-66). ★ By wrapping,
+        // not by a container query: `@container` on this box gave it no
+        // intrinsic width, so an empty state inside a centring flex parent —
+        // the most common place for one — collapsed to nothing.
+        ? 'flex flex-wrap items-center gap-x-8 gap-y-4'
         : start
           ? 'flex flex-col items-start text-start'
           : 'flex flex-col items-center text-center';
@@ -727,7 +734,12 @@ export class SvEmptyStateComponent {
 
   textBlockClass = computed<string>(() => {
     if (this.size() === 'xs') return 'flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5';
-    return this.layout() === 'horizontal' || this.align() === 'start'
+    if (this.layout() === 'horizontal') {
+      // The floor is what makes the row wrap: with `flex-1` alone the text is
+      // the only part that can give way and never drops under the icon.
+      return 'relative flex min-w-[min(16rem,100%)] flex-1 flex-col items-start gap-1 text-start'; // sv-i18n-ignore: Tailwind classes
+    }
+    return this.align() === 'start'
       ? 'relative flex flex-1 flex-col items-start text-start gap-1 min-w-0'
       : 'relative flex flex-col items-center gap-1.5';
   });

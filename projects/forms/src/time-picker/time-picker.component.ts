@@ -4,6 +4,7 @@ import {
   DestroyRef,
   Component,
   computed,
+  effect,
   ElementRef,
   EmbeddedViewRef,
   HostListener,
@@ -15,6 +16,7 @@ import {
   output,
   signal,
   TemplateRef,
+  untracked,
   ViewChild,
 } from '@angular/core';
 import { booleanAttribute } from '@angular/core';
@@ -39,7 +41,7 @@ import {
   injectSvLabels,
   SvLabelPipe,
 } from '@styloviz/core/i18n';
-import { createPortalHost, svInlineAnchor, type SvPortalHost, svStackedPopup } from '@styloviz/core/overlay';
+import { createViewportResizeWatch, createPortalHost, svInlineAnchor, type SvPortalHost, svStackedPopup } from '@styloviz/core/overlay';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SV_FORMS_LABELS } from '@styloviz/forms/labels';
 
@@ -306,6 +308,26 @@ export class SvTimePickerComponent implements OnInit, OnDestroy, ControlValueAcc
 
   constructor() {
     svCheckStyles('[--sv-scan:@styloviz/forms/time-picker]');
+
+    /**
+     * The text field follows the value, whoever changed it.
+     *
+     * ★★ `emit` re-reads the draft for the panel's own picks, synchronously.
+     *    This covers the writes that never pass through `emit` — a form's
+     *    `writeValue`, a host's `[value]`, a `format` or `locale` switch while
+     *    the panel is open. Without it the field kept the old text, and the next
+     *    blur committed that text back over the value the host had just set.
+     *
+     * ★ Keyed on `typedText` alone, so typing never re-runs it: a half-typed
+     *   draft is only replaced when the time underneath it actually moved.
+     */
+    effect(() => {
+      const text = this.typedText();
+      untracked(() => {
+        this.draft.set(text);
+        this.draftInvalid.set(false);
+      });
+    });
   }
 
   writeValue(v: string): void { if (v) this.value.set(v); }
@@ -372,9 +394,18 @@ export class SvTimePickerComponent implements OnInit, OnDestroy, ControlValueAcc
     if (this.open()) this.close(true);
   }
 
+  /** Tells a rotation (close) from an address bar or a keyboard (re-anchor). */
+  private readonly _viewport = createViewportResizeWatch();
+
   @HostListener('window:resize')
   onWindowResize(): void {
-    if (this.open()) this.close();
+    const verdict = this._viewport.verdict();
+    if (!this.open()) return;
+    // ★ Only a change of WIDTH closes. On a phone the address bar collapsing and
+    //   the keyboard opening are both `resize` events, and closing on them shut
+    //   the panel on the gesture meant to use it (`createViewportResizeWatch`).
+    if (verdict === 'close') { this.close(); return; }
+    this._scrollHandler();
   }
 
   // ── Position calculation ──
@@ -867,6 +898,22 @@ export class SvTimePickerComponent implements OnInit, OnDestroy, ControlValueAcc
     const mm = (t % 60).toString().padStart(2, '0');
     const v = this.withSeconds() ? `${hh}:${mm}:${s}` : `${hh}:${mm}`;
     this.value.set(v);
+    /**
+     * ★★★ THE TEXT FIELD FOLLOWS EVERY PICK, HERE AND SYNCHRONOUSLY. The draft
+     *     was only re-read on open and on its own commit, so after a cell or
+     *     AM/PM click the field still held the OLD time — and the field commits
+     *     on blur. Pick 12, click into the field, click PM: the blur committed
+     *     the stale `09:00 AM` first and the PM click then landed on 21:00, not
+     *     12:00. The same happened with no click at all whenever the deferred
+     *     focus-on-open landed after the first pick, which is how a busy
+     *     machine found it (release 2.2.0, shard 16).
+     *
+     * ⚠️ Not left to the constructor's `effect` alone: an effect runs with the
+     *    next change detection, and two clicks can land inside one. A pick
+     *    supersedes an unsettled or refused draft, as it does in number-input.
+     */
+    this.draft.set(this.typedText());
+    this.draftInvalid.set(false);
     this.changed.emit(v);
     this._onChange(v);
   }

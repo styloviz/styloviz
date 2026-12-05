@@ -174,14 +174,14 @@ import { SvButtonComponent } from '@styloviz/button';
       <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Styloviz is set up</h1>
       <p class="text-gray-600 dark:text-gray-300">
         Tailwind 4, the Styloviz tokens and the kit stylesheet are loaded. Browse the components at
-        <a class="font-semibold text-primary-600 underline" href="https://styloviz.dev/components">styloviz.dev</a>.
+        <a class="font-semibold text-primary-600 underline dark:text-primary-400" href="https://styloviz.dev/components">styloviz.dev</a>.
       </p>
       <div class="flex flex-wrap gap-3">
         <sv-button label="Primary" (clicked)="clicks.set(clicks() + 1)" />
         <sv-button label="Secondary" variant="secondary" />
         <sv-button label="Outline" btnStyle="outline" />
       </div>
-      <p class="text-sm text-gray-500" aria-live="polite">Clicked {{ clicks() }} time(s).</p>
+      <p class="text-sm text-gray-500 dark:text-gray-400" aria-live="polite">Clicked {{ clicks() }} time(s).</p>
     </main>
   \`,
 })

@@ -41,6 +41,10 @@
     <span class="tabular-nums leading-none">{{ displayCount() }}</span>
   } @else if (label()) {
     <span class="leading-none whitespace-nowrap">{{ label() }}</span>
+  } @else {
+    <!-- Projected text, when there is no label (m-67). `contents`, so an empty
+         slot adds no gap beside a dot or an icon. -->
+    <span class="contents leading-none whitespace-nowrap" data-sv-badge-content><ng-content /></span>
   }
   @if (toneWord() && !ariaLabel()) {
     <span class="sr-only" data-sv-badge-tone>, {{ toneWord() }}</span>
@@ -56,7 +60,7 @@
         dismissColorClass()
       ]"
       (click)="onDismiss($event)"
-      [attr.aria-label]="(label() || ariaLabel() ? labels.removeBadge : labels.removeUnnamedBadge) | svLabel: { name: label() || ariaLabel() }"
+      [attr.aria-label]="(removeName() ? labels.removeBadge : labels.removeUnnamedBadge) | svLabel: { name: removeName() }"
     >
       <sv-icon name="close" cssClass="h-full w-full" [strokeWidth]="2" />
     </button>

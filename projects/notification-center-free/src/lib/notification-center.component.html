@@ -82,7 +82,7 @@
       }
 
       @if (tabs().length > 0) {
-        <div class="flex gap-0.5 px-5 pt-3 border-b border-gray-100 dark:border-gray-800">
+        <div class="flex gap-0.5 px-5 pt-3 border-b border-gray-100 dark:border-gray-800 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>button]:shrink-0 [&>button]:whitespace-nowrap"> <!-- scrolls sideways: four tabs with counts are wider than a phone (C-70) -->
           @for (tab of tabs(); track tab) {
             <button type="button" (click)="setTab(tab)"
                     class="relative px-3 py-2 text-sm font-medium rounded-t-lg focus-visible:outline-none transition-colors"
@@ -211,7 +211,7 @@
 
         <!-- Tabs -->
         @if (tabs().length > 0) {
-          <div class="flex gap-0.5 px-4 pt-3 border-b border-gray-100 dark:border-gray-800">
+          <div class="flex gap-0.5 px-4 pt-3 border-b border-gray-100 dark:border-gray-800 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>button]:shrink-0 [&>button]:whitespace-nowrap"> <!-- scrolls sideways: four tabs with counts are wider than a phone (C-70) -->
             @for (tab of tabs(); track tab) {
               <button type="button" (click)="setTab(tab)"
                       class="relative px-3 py-2 text-xs font-medium rounded-t-lg
@@ -404,7 +404,7 @@
                    text-gray-300 dark:text-gray-600
                    hover:text-gray-500 dark:hover:text-gray-400
                    hover:bg-gray-100 dark:hover:bg-gray-700
-                   opacity-0 group-hover:opacity-100 transition-opacity
+                   opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity
                    focus-visible:outline-none focus-visible:opacity-100">
       <sv-icon name="close" cssClass="w-3.5 h-3.5" [strokeWidth]="2.5" />
     </button>

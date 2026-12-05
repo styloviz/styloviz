@@ -31,6 +31,7 @@ import { SV_CORE_LABELS } from '@styloviz/core/i18n';
   // them apart cannot catch the regression that tells a customer with 4,000
   // orders they have none.
   host: {
+    class: 'block',
     'data-sv-state': 'empty',
     '[attr.data-sv-empty-reason]': 'reason()', // sv-i18n-ignore: host binding key
   },

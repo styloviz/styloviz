@@ -120,6 +120,7 @@ interface StepRow {
   imports: [SvIconComponent, SvProgressRingComponent, SvSkeletonShellComponent, SvErrorShellComponent, SvEmptyShellComponent],
   templateUrl: './onboarding-checklist.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block empty:hidden' }, // sv-i18n-ignore: Tailwind classes
 })
 export class SvOnboardingChecklistComponent {
   /** The glyphs this template draws by name (FL-B4). */

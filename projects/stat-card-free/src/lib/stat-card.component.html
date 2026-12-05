@@ -162,11 +162,25 @@
   <!-- ════════════════════════ HORIZONTAL LAYOUT ═══════════════════════════ -->
   <!-- Two-column split: left = icon + label + context | right = value + trend -->
   @if (showBody() && layout() === 'horizontal') {
-    <div class="flex items-stretch min-h-[88px]">
+    <!--
+      ★ Identity beside the metric where both fit; the metric UNDER the identity
+        where they do not. Side by side in a narrow card the metric (and its
+        sparkline) kept its width and the title could only be cut — or, as it
+        was, could not even be cut, and ran 9 px out of the card (mobile review
+        C-46). The row wraps by the identity's floor; grow rates of 999 and 1
+        leave the metric its own width beside the identity and the whole row
+        when it has one to itself.
+        The divider is each cell's own start and top border, with the row
+        pulled 1 px up and to the start inside a box that clips: the strays are
+        hidden, so it is a vertical rule in one layout and a horizontal one in
+        the other.
+    -->
+    <div class="overflow-hidden" data-sv-stat-horizontal>
+    <div class="-ms-px -mt-px flex min-h-[88px] flex-wrap items-stretch
+                [&>div]:border-s [&>div]:border-t [&>div]:border-gray-100 dark:[&>div]:border-gray-800">
 
       <!-- Left column — identity / context -->
-      <div class="flex flex-1 flex-col justify-center gap-1.5 px-5 py-4
-                  border-e border-gray-100 dark:border-gray-800">
+      <div class="flex min-w-[min(9rem,100%)] grow-[999] basis-0 flex-col justify-center gap-1.5 px-5 py-4">
         @if (hasIcon()) {
           <span
             class="inline-flex items-center justify-center h-9 w-9 rounded-xl mb-1
@@ -188,7 +202,7 @@
       </div>
 
       <!-- Right column — metric + trend -->
-      <div class="flex flex-col items-end justify-center gap-2 px-5 py-4 shrink-0">
+      <div class="flex max-w-full shrink-0 grow flex-col items-end justify-center gap-2 px-5 py-4">
         <p class="text-[26px] font-bold tracking-tight text-gray-900 dark:text-white tabular-nums leading-none">
           @if (prefix()) {
             <span class="text-base font-semibold text-gray-500 dark:text-gray-400 me-0.5">{{ prefix() }}</span>
@@ -219,6 +233,7 @@
           <span class="sr-only" data-sv-spark-note>{{ sparklineNote() }}</span>
         }
       </div>
+    </div>
     </div>
   }
 

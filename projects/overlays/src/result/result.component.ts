@@ -55,6 +55,7 @@ export type ResultRetryAction = (request: SvRequest) => unknown;
  */
 export type ResultStatus = 'success' | 'error' | 'warning' | 'info' | 'empty';
 export type ResultSize   = 'sm' | 'md' | 'lg';
+export type ResultAlign  = 'center' | 'start';
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
@@ -99,8 +100,18 @@ export class SvResultComponent {
   /** Supporting description. */
   description = input<string>('');
 
-  /** Icon-library NAME overriding the status default. Was `iconPath`. */
+  /**
+   * Icon-library NAME overriding the status default. Was `iconPath`.
+   * A blank string (`' '`) draws no icon and no tile — for a layout that brings
+   * its own artwork, like a large "404" beside the message.
+   */
   icon = input<string>('');
+
+  /**
+   * How the content lines up: centred, or along the start edge for a result
+   * that sits beside artwork or inside a start-aligned column. @default 'center'
+   */
+  align = input<ResultAlign>('center');
 
   /** Component size. @default 'md' */
   size = input<ResultSize>('md');
@@ -487,11 +498,19 @@ export class SvResultComponent {
 
   readonly descriptionClass = computed<string>(() => {
     const sz: Record<ResultSize, string> = { sm: 'text-sm', md: 'text-base', lg: 'text-lg' };
-    return `text-gray-500 dark:text-gray-400 leading-relaxed max-w-md hyphens-auto wrap-anywhere ${sz[this.size()]}`;
+    // ★ `wrap-anywhere` without `hyphens-auto`: the first keeps an unbreakable
+    //   word inside the box; the second also hyphenated ordinary words in a
+    //   narrow column ("mes-sages" on a phone — mobile review C-67). The title
+    //   keeps both: a title is a few long words, a description is prose.
+    return `text-gray-500 dark:text-gray-400 leading-relaxed max-w-md wrap-anywhere ${sz[this.size()]}`;
   });
 
+  /** False only for a blank `icon` — the documented way to draw none. */
+  protected readonly hasIcon = computed<boolean>(() => this.icon() === '' || this.icon().trim() !== '');
+
   readonly containerPadding = computed<string>(() => {
-    const sz: Record<ResultSize, string> = { sm: 'py-8 px-6', md: 'py-12 px-8', lg: 'py-16 px-10' };
+    // Side padding steps down on a phone: `px-8` twice took 64 px of a 262 px card.
+    const sz: Record<ResultSize, string> = { sm: 'py-8 px-4 sm:px-6', md: 'py-12 px-4 sm:px-8', lg: 'py-16 px-4 sm:px-10' };
     return sz[this.size()];
   });
 }

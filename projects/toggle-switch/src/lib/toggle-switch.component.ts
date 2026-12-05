@@ -96,6 +96,7 @@ export interface SvToggleChange {
   imports: [NgClass, SvIconComponent, SvFieldErrorComponent, SvSpinnerArcComponent],
   templateUrl: './toggle-switch.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

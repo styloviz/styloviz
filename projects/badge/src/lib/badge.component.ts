@@ -1,9 +1,13 @@
 import {
   Component,
+  ElementRef,
+  afterEveryRender,
   input,
   output,
   computed,
   effect,
+  inject,
+  signal,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { NgClass } from '@angular/common';
@@ -92,7 +96,10 @@ export class SvBadgeComponent {
   shape        = input<BadgeShape>('pill');
   /** Badge size: sm, md or lg. @default 'md' */
   size         = input<BadgeSize>('md');
-  /** Badge text. Omit when using count mode or projecting content. */
+  /**
+   * Badge text. Omit it in count mode, or to project your own text —
+   * `<sv-badge>New</sv-badge>`. When both are given, the label is shown.
+   */
   label        = input<string>('');
   /** Show status dot. @default false */
   dot          = input<boolean>(false);
@@ -172,11 +179,30 @@ export class SvBadgeComponent {
    * `count` or `ariaLabel`. Its glyph is `aria-hidden`, so it is silent.
    */
   readonly unnamed = computed(
-    () => !this.ariaLabel() && !this.label() && !this.isCountMode() && (!!this.icon() || this.dot()),
+    () =>
+      !this.ariaLabel() && !this.label() && !this.isCountMode() && this.projected() === '' && (!!this.icon() || this.dot()),
   );
+
+  /**
+   * The text projected into the badge, once it has rendered — `null` before.
+   *
+   * ★ The docs said a badge could take projected text, and it had no slot for
+   *   it, so `<sv-badge>New</sv-badge>` drew an empty pill — the same fault as
+   *   `sv-button`'s (m-67). It has one now; its text names the remove button
+   *   and silences the unnamed-badge warning, as a label does.
+   */
+  protected readonly projected = signal<string | null>(null);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** The name the remove button says: the label, the `ariaLabel`, or the projected text. */
+  protected readonly removeName = computed(() => this.label() || this.ariaLabel() || this.projected() || '');
 
   constructor() {
     svCheckStyles('[--sv-scan:@styloviz/badge]');
+    afterEveryRender(() => {
+      const text = this.host.nativeElement.querySelector('[data-sv-badge-content]')?.textContent?.trim() ?? '';
+      if (text !== this.projected()) this.projected.set(text);
+    });
     // ★ DD-03-V1: an icon-only badge cannot be given a name the component does
     //   not know — "star" is a glyph, not a meaning ("Featured"? "Favourite"?).
     //   So it is not guessed; it is reported, once per glyph.

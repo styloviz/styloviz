@@ -74,6 +74,7 @@ function svScrollNearest(el: Element, dx: number, dy: number, mode: number): voi
   imports: [SvIconComponent, SvLabelPipe],
   templateUrl: './number-input.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

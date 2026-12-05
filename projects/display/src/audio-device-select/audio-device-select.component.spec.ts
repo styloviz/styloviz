@@ -192,6 +192,45 @@ describe('SvAudioDeviceSelectComponent', () => {
     expect(inputChange).toHaveBeenLastCalledWith(expect.objectContaining({ deviceId: '', reason: 'fallback' }));
   });
 
+  // H-4: the public id for the default is '', and a select reads an empty value
+  // as "nothing chosen" — the field said "Select an option" under a status line
+  // that said "System default".
+  const fieldText = (fixture: { nativeElement: unknown }) =>
+    (fixture.nativeElement as HTMLElement).querySelector('sv-select-dropdown [role="combobox"]')?.textContent ?? '';
+
+  it('shows "System default" in the field while the id is empty', async () => {
+    const { fixture } = await mount(fake());
+    expect(fixture.componentInstance.deviceId()).toBe('');
+    expect(fieldText(fixture)).toContain('System default');
+    expect(fieldText(fixture)).not.toContain('Select an option');
+  });
+
+  it('shows "System default" in the field after falling back to it', async () => {
+    const backend = fake();
+    const { fixture } = await mount(backend, { deviceId: 'mic-b' });
+    backend.devices = [MIC_A, SPK];
+    backend.fireDeviceChange();
+    await settle(fixture);
+    expect(fixture.componentInstance.deviceId()).toBe('');
+    expect(fieldText(fixture)).toContain('System default');
+  });
+
+  it('keeps \'\' as the public id when the default entry is picked — the key is internal', async () => {
+    const backend = fake();
+    const inputChange = vi.fn<(e: SvAudioDeviceChange) => void>();
+    const { fixture } = await mount(backend, { deviceId: 'mic-b' }, { inputChange });
+    const c = fixture.componentInstance as unknown as { onInputSelect(v: string): void; defaultKey: string };
+    c.onInputSelect(c.defaultKey);
+    await settle(fixture);
+    expect(fixture.componentInstance.deviceId()).toBe('');
+    expect(inputChange).toHaveBeenLastCalledWith(expect.objectContaining({ deviceId: '', reason: 'user' }));
+
+    // Picking the default again is not a change.
+    inputChange.mockClear();
+    c.onInputSelect(c.defaultKey);
+    expect(inputChange).not.toHaveBeenCalled();
+  });
+
   it('stops the stream when the test stops and when it is destroyed', async () => {
     const backend = fake();
     const { fixture } = await mount(backend);

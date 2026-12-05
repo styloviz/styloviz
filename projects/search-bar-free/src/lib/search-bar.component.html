@@ -50,7 +50,14 @@
       </span>
     }
 
-    <!-- Text input -->
+    <!-- Text input, with the controls that trail it.
+         ★ ONE flex item. Beside filter chips the track wraps, and as separate
+         items the input (which can shrink to nothing) stayed on the chips' line
+         as a sliver while the clear button wrapped away on its own. Together,
+         with a floor on the pair, they move to the next line as a field you can
+         type in with its controls at the end (mobile review C-54). -->
+    <div class="flex flex-1 items-center gap-1.5 self-stretch"
+         [ngClass]="filters().length ? 'min-w-[min(8rem,100%)]' : 'min-w-0'" data-sv-search-entry>
     <input
       #inputEl
       type="search"
@@ -102,6 +109,7 @@
         <sv-icon name="close" cssClass="h-3.5 w-3.5" [strokeWidth]="2" />
       </button>
     }
+    </div>
 
   </div>
 

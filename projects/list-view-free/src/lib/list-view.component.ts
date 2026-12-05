@@ -149,8 +149,7 @@ interface FlattenedItem {
   selector: 'sv-list-view',
   standalone: true,
   imports: [
-    NgClass,
-    NgTemplateOutlet,
+    NgClass, NgTemplateOutlet,
     SvIconComponent,
     SvSkeletonShellComponent,
     SvErrorShellComponent,
@@ -160,6 +159,7 @@ interface FlattenedItem {
   ],
   templateUrl: './list-view.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvListViewComponent {
   /** The glyphs this template draws by name (FL-B4). */

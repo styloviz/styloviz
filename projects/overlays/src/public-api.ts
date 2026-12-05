@@ -26,7 +26,7 @@ export type { SvOverlaysLabels } from '@styloviz/overlays/labels';
 
 // ── Feedback ─────────────────────────────────────────────────────────────────
 export { SvResultComponent } from '@styloviz/overlays/result';
-export type { ResultStatus, ResultSize } from '@styloviz/overlays/result';
+export type { ResultStatus, ResultSize, ResultAlign } from '@styloviz/overlays/result';
 export { SvSpinnerComponent } from '@styloviz/overlays/spinner';
 export type { SpinnerSize, SpinnerVariant, SpinnerStyle } from '@styloviz/overlays/spinner';
 export { SvProgressBarComponent } from '@styloviz/overlays/progress-bar';

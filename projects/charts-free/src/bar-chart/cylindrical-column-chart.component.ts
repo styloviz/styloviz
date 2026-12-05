@@ -52,6 +52,7 @@ import {
   ],
   templateUrl: './cylindrical-column-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvCylindricalColumnChartComponent {
   protected readonly labels = injectSvLabels('charts', SV_CHARTS_LABELS);

@@ -173,6 +173,96 @@ describe('typing a time', () => {
   });
 });
 
+describe('the field follows the value, whoever changed it', () => {
+  const type = (c: SvTimePickerComponent, text: string): void => {
+    c.onTypedInput({ target: { value: text } } as unknown as Event);
+  };
+
+  /**
+   * ★★★ The draft was re-read on open and on its own commit, and nowhere else.
+   *     A pick in the columns left the old time in the field, and the field
+   *     commits on blur — so the next click anywhere wrote the old time back.
+   *     Release 2.2.0 found it as `expected '21:00' to be '12:00'`: the
+   *     deferred focus-on-open landed after the first pick on a busy machine.
+   */
+  it('shows a time picked in the columns', async () => {
+    const { c } = await setup({ value: '09:00' });
+    c.toggle();
+    c.selectHour('12');
+    expect(c.value()).toBe('00:00');
+    expect(c.draft()).toBe('12:00 AM');
+
+    c.selectMinute('45');
+    expect(c.draft()).toBe('12:45 AM');
+
+    c.togglePeriod('PM');
+    expect(c.draft()).toBe('12:45 PM');
+  });
+
+  it('does not write the old time back when the field blurs after a pick', async () => {
+    const { c } = await setup({ value: '09:00' });
+    const seen: string[] = [];
+    c.changed.subscribe((v) => seen.push(v));
+    c.toggle();
+
+    c.selectHour('12');
+    c.commitTyped();          // the blur a click on the next cell causes
+    c.togglePeriod('PM');
+
+    expect(c.value()).toBe('12:00');
+    expect(seen).toEqual(['00:00', '12:00']);
+  });
+
+  it('survives focus reaching the field late, through the real DOM', async () => {
+    const { c, fixture } = await setup({ value: '09:00' });
+    c.toggle();
+    fixture.detectChanges();
+    const cell = (col: string, text: string): HTMLButtonElement =>
+      Array.from(panel().querySelectorAll<HTMLButtonElement>(`[data-col="${col}"] button`))
+        .find((b) => b.textContent?.trim() === text)!;
+    const field = panel().querySelector<HTMLInputElement>('[data-typed]')!;
+
+    cell('hours', '12').click();
+    field.focus();            // the deferred focus-on-open, arriving after the pick
+    field.blur();             // …and the blur the PM click causes
+    cell('period', 'PM').click();
+
+    expect(c.value()).toBe('12:00');
+  });
+
+  it('lets a pick supersede a refused draft', async () => {
+    const { c } = await setup({ value: '09:00', format: '24h' });
+    c.toggle();
+    type(c, '25:00');
+    expect(c.commitTyped()).toBe(false);
+    expect(c.draftInvalid()).toBe(true);
+
+    c.selectHour('14');
+    expect(c.draft()).toBe('14:00');
+    expect(c.draftInvalid()).toBe(false);
+  });
+
+  it('follows a value the host or a form writes while the panel is open', async () => {
+    const { c, fixture } = await setup({ value: '09:00', format: '24h' });
+    c.toggle();
+    c.writeValue('16:20');
+    fixture.detectChanges();
+    expect(c.draft()).toBe('16:20');
+
+    // …so the next blur has nothing stale to commit.
+    c.commitTyped();
+    expect(c.value()).toBe('16:20');
+  });
+
+  it('does not replace what is being typed when nothing underneath moved', async () => {
+    const { c, fixture } = await setup({ value: '09:00', format: '24h' });
+    c.toggle();
+    type(c, '14:3');
+    fixture.detectChanges();
+    expect(c.draft()).toBe('14:3');
+  });
+});
+
 describe('refusing a time', () => {
   const type = (c: SvTimePickerComponent, text: string): void => {
     c.onTypedInput({ target: { value: text } } as unknown as Event);

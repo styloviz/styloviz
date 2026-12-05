@@ -9,6 +9,7 @@ import {
 import { until } from '../../../../src/testing/async';
 import { provideSvIcons } from '@styloviz/icons';
 import { starIcon } from '@styloviz/icons/glyph/star';
+import { resizeViewportHeight, rotateViewport } from '@testing/viewport-resize';
 
 /** Glyph names this spec hands the component as data — a host registers those (FL-B4). */
 const HOST_ICONS = provideSvIcons([starIcon]);
@@ -298,13 +299,24 @@ describe('SvBreadcrumbComponent — dismissal', () => {
     expect(c.openMenuIndex()).toBeNull();
   });
 
-  it('closes on a viewport resize rather than repositioning from stale coordinates', async () => {
+  it('closes when the viewport width changes rather than repositioning from stale coordinates', async () => {
     const { el, c, fixture } = await setup();
     trigger(el).click();
     fixture.detectChanges();
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     fixture.detectChanges();
     expect(c.openMenuIndex()).toBeNull();
+  });
+
+  it('stays open when only the viewport height changes — an address bar or a keyboard', async () => {
+    const { el, c, fixture } = await setup();
+    trigger(el).click();
+    fixture.detectChanges();
+    const openIndex = c.openMenuIndex();
+    expect(openIndex).not.toBeNull();
+    resizeViewportHeight();
+    fixture.detectChanges();
+    expect(c.openMenuIndex()).toBe(openIndex);
   });
 
   it('ignores a resize while nothing is open', async () => {

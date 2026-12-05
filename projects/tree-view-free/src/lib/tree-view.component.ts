@@ -279,10 +279,19 @@ function nestForOrg(rows: readonly FlatNode[]): TreeOrgBox[] {
     }
 
     <!--
-      One box of the org layout, and its subtree. The treeitem is the li, so
-      its group of children sits INSIDE it as the pattern requires; its name is
-      set explicitly, because a name taken from content would read out every
-      descendant below it.
+      One box of the org layout, and its subtree.
+
+      ★★ THE CARD IS THE TREEITEM; THE <li> AND <ul> ARE ONLY LAYOUT (m-76).
+         The li used to be the treeitem, with its children's group inside it,
+         so every box's text on screen held every report below it, and axe
+         4.14's label-content-name-mismatch (WCAG 2.5.3) failed every manager.
+         Now each card is a treeitem on its own and the li / ul around it are
+         role="none": a flat tree, its hierarchy carried by aria-level,
+         aria-setsize and aria-posinset, as the APG tree allows. The card's
+         name is still what it shows, in reading order (orgItemLabel); its
+         pieces keep a real space between them (&ngsp;) so axe reads them as
+         separate words, and the initials and the folded-away count are drawn
+         from attributes, not written as text, so they are not words at all.
 
       Connectors are CSS borders on two half-width spans across the top of each
       child: the start half carries the bar from the previous sibling, the end
@@ -292,22 +301,10 @@ function nestForOrg(rows: readonly FlatNode[]): TreeOrgBox[] {
     -->
     <ng-template #orgBranch let-box>
       @let b = orgBox(box);
-      <li class="relative flex flex-col items-center px-2 outline-none
-                 [&:focus-visible>.sv-org-card]:ring-2 [&:focus-visible>.sv-org-card]:ring-brandaccent-400"
+      <li class="relative flex flex-col items-center px-2"
           [class.pt-6]="b.fn.depth > 0"
           [class.pb-3]="b.fn.hasChildren && !b.fn.isExpanded"
-          role="treeitem"
-          [attr.data-tree-id]="b.fn.node.id"
-          [attr.tabindex]="treeTabIndex(b.fn.node.id)"
-          [attr.aria-label]="orgItemLabel(b.fn.node)"
-          [attr.aria-level]="b.fn.depth + 1"
-          [attr.aria-setsize]="b.setsize"
-          [attr.aria-posinset]="b.posinset"
-          [attr.aria-expanded]="b.fn.hasChildren ? b.fn.isExpanded : null"
-          [attr.aria-selected]="selectable() ? isSelected(b.fn.node.id) : null"
-          [attr.aria-disabled]="b.fn.node.disabled || null"
-          (click)="onOrgClick($event, b)"
-          (keydown)="onOrgKeydown($event, b)">
+          role="none">
 
         @if (b.fn.depth > 0) {
           <span class="pointer-events-none absolute inset-x-0 top-0 h-6" aria-hidden="true" data-sv-org-connector>
@@ -322,8 +319,21 @@ function nestForOrg(rows: readonly FlatNode[]): TreeOrgBox[] {
           </span>
         }
 
-        <div class="sv-org-card relative w-52 rounded-xl border px-3 py-2.5 text-start shadow-sm
-                    transition-colors duration-100 print:break-inside-avoid print:shadow-none"
+        <div class="sv-org-card relative w-52 rounded-xl border px-3 py-2.5 text-start shadow-sm outline-none
+                    transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-brandaccent-400
+                    print:break-inside-avoid print:shadow-none"
+             role="treeitem"
+             [attr.data-tree-id]="b.fn.node.id"
+             [attr.tabindex]="treeTabIndex(b.fn.node.id)"
+             [attr.aria-label]="orgItemLabel(b.fn.node)"
+             [attr.aria-level]="b.fn.depth + 1"
+             [attr.aria-setsize]="b.setsize"
+             [attr.aria-posinset]="b.posinset"
+             [attr.aria-expanded]="b.fn.hasChildren ? b.fn.isExpanded : null"
+             [attr.aria-selected]="selectable() ? isSelected(b.fn.node.id) : null"
+             [attr.aria-disabled]="b.fn.node.disabled || null"
+             (click)="onOrgClick($event, b)"
+             (keydown)="onOrgKeydown($event, b)"
              [class]="b.fn.node.disabled
                         ? 'cursor-not-allowed border-gray-200 bg-white opacity-40 dark:border-gray-700 dark:bg-gray-900'
                         : isSelected(b.fn.node.id)
@@ -332,15 +342,18 @@ function nestForOrg(rows: readonly FlatNode[]): TreeOrgBox[] {
              data-sv-org-card>
           <div class="flex items-center gap-2.5">
             <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brandaccent-100
-                         text-xs font-bold text-brandaccent-700 dark:bg-brandaccent-900/40 dark:text-brandaccent-200"
-                  aria-hidden="true">{{ b.fn.node.icon || orgInitials(b.fn.node.label) }}</span>
+                         text-xs font-bold text-brandaccent-700 dark:bg-brandaccent-900/40 dark:text-brandaccent-200
+                         before:[content:attr(data-initials)]"
+                  [attr.data-initials]="b.fn.node.icon || orgInitials(b.fn.node.label)"
+                  aria-hidden="true"
+                  data-sv-org-initials></span>
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="truncate text-[13px] font-semibold leading-tight"
                     [class]="isSelected(b.fn.node.id)
                                ? 'text-brandaccent-700 dark:text-brandaccent-300'
                                : 'text-gray-900 dark:text-gray-100'">{{ b.fn.node.label }}</span>
               @if (b.fn.node.role) {
-                <span class="truncate text-[11px] leading-tight text-gray-500 dark:text-gray-400">{{ b.fn.node.role }}</span>
+                <span class="truncate text-[11px] leading-tight text-gray-500 dark:text-gray-400">&ngsp;{{ b.fn.node.role }}</span>
               }
             </span>
           </div>
@@ -348,11 +361,11 @@ function nestForOrg(rows: readonly FlatNode[]): TreeOrgBox[] {
             <span class="mt-2 flex items-center gap-1.5">
               @if (b.fn.node.department) {
                 <span class="truncate rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium
-                             text-gray-600 dark:bg-gray-800 dark:text-gray-300">{{ b.fn.node.department }}</span>
+                             text-gray-600 dark:bg-gray-800 dark:text-gray-300">&ngsp;{{ b.fn.node.department }}</span>
               }
               @if (b.fn.node.badge) {
                 <span class="ms-auto shrink-0 rounded-full bg-gray-100 px-1.5 py-px text-[10px] font-semibold
-                             text-gray-600 dark:bg-gray-800 dark:text-gray-300">{{ b.fn.node.badge }}</span>
+                             text-gray-600 dark:bg-gray-800 dark:text-gray-300">&ngsp;{{ b.fn.node.badge }}</span>
               }
             </span>
           }
@@ -374,7 +387,8 @@ function nestForOrg(rows: readonly FlatNode[]): TreeOrgBox[] {
                       (click)="toggle(b.fn.node); setActive(b.fn.node.id); $event.stopPropagation()"
                       [attr.aria-label]="(b.fn.isExpanded ? labels.collapseNode : labels.expandNode) | svLabel: { name: b.fn.node.label }">
                 @if (!b.fn.isExpanded) {
-                  <span aria-hidden="true">{{ b.fn.node.children?.length }}</span>
+                  <span class="before:[content:attr(data-count)]" aria-hidden="true"
+                        [attr.data-count]="b.fn.node.children?.length" data-sv-org-count></span>
                 }
                 <sv-icon name="chevron-right"
                          [cssClass]="'h-3 w-3 transition-transform duration-150 ' + (b.fn.isExpanded ? '-rotate-90' : 'rotate-90')"
@@ -386,7 +400,7 @@ function nestForOrg(rows: readonly FlatNode[]): TreeOrgBox[] {
 
         @if (b.children.length) {
           <span class="h-6 w-px shrink-0 bg-gray-300 dark:bg-gray-600" aria-hidden="true" data-sv-org-stem></span>
-          <ul class="flex items-start justify-center" role="group">
+          <ul class="flex items-start justify-center" role="none">
             @for (child of b.children; track child.fn.node.id) {
               <ng-container [ngTemplateOutlet]="orgBranch" [ngTemplateOutletContext]="{ $implicit: child }" />
             }
@@ -679,9 +693,9 @@ export class SvTreeViewComponent {
    *    the list. Inventing a 2-D grid would give a screen-reader user, who hears
    *    "tree", keys that do something other than what the role promised.
    *
-   * ★ Treeitems NEST in this layout, so a key pressed on a child box bubbles
-   *   through every ancestor's handler. Only the box that owns the focused
-   *   element answers.
+   * ★ Each card is its own treeitem; the li / ul around it are layout only
+   *   (m-76). So a key reaches one card's handler. The ownership check stays as
+   *   a guard: a key from a control inside the card still belongs to the card.
    */
   protected onOrgKeydown(event: KeyboardEvent, box: TreeOrgBox): void {
     if (!this._ownsOrgEvent(event)) return;
@@ -689,9 +703,9 @@ export class SvTreeViewComponent {
   }
 
   /**
-   * A click on a box's card selects it — the innermost box only, for the same
-   * reason, and only on the card: the treeitem also spans the whitespace around
-   * its subtree, and a click there is not a choice of the manager above it.
+   * A click on a box's card selects it. The card is the treeitem, so the
+   * whitespace around a subtree belongs to no box, and a click there selects
+   * nobody.
    */
   protected onOrgClick(event: MouseEvent, box: TreeOrgBox): void {
     if (!this._ownsOrgEvent(event) || !(event.target as HTMLElement).closest('[data-sv-org-card]')) return;

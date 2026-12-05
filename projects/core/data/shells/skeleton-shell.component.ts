@@ -44,8 +44,11 @@ export type SvSkeletonShellVariant = 'text' | 'list' | 'table' | 'card' | 'chart
     'data-sv-state': 'loading',
     // Bone fill and sweep, per theme — read by `.sv-bone` in the stylesheet.
     // See the note there for why this cannot be a `:where(.dark)` rule.
+    // `block`: a component host is `display: inline` by default, and an inline
+    // box takes no vertical margin — so a skeleton in a `space-y-*` stack sat
+    // flush against its neighbour.
     class:
-      '[--sv-bone-fill:var(--color-gray-200)] [--sv-bone-sheen:rgb(255_255_255/0.35)] dark:[--sv-bone-fill:var(--color-gray-700)] dark:[--sv-bone-sheen:rgb(255_255_255/0.06)]',
+      'block [--sv-bone-fill:var(--color-gray-200)] [--sv-bone-sheen:rgb(255_255_255/0.35)] dark:[--sv-bone-fill:var(--color-gray-700)] dark:[--sv-bone-sheen:rgb(255_255_255/0.06)]',
   },
 })
 export class SvSkeletonShellComponent {

@@ -193,9 +193,20 @@ describe('SvEmptyStateComponent — layout', () => {
   it('puts the icon beside left-aligned text when horizontal', async () => {
     const f = await setup({ layout: 'horizontal' });
     const c = f.componentInstance;
-    expect(region(f).className).toContain('flex items-center gap-8');
+    // Side by side while the text keeps its floor; it wraps under the icon
+    // below that (C-66), where the icon column used to push the text aside and
+    // clip the buttons by 9 px.
+    for (const cls of ['flex', 'flex-wrap', 'items-center', 'gap-x-8', 'gap-y-4']) {
+      expect(region(f).classList.contains(cls), cls).toBe(true);
+    }
+    // ★ NOT a container: `container-type: inline-size` gives a box no intrinsic
+    //   width, so inside a centring flex parent the whole empty state was 0 px
+    //   wide. Measured in headless Chrome; the wrap needs no container.
+    expect((f.nativeElement as HTMLElement).classList.contains('@container')).toBe(false);
+    expect(region(f).className).not.toContain('@[');
     expect(region(f).className).not.toContain('text-center');
     expect(c.textBlockClass()).toContain('text-start');
+    expect(c.textBlockClass()).toContain('min-w-[min(16rem,100%)]');
     expect(c.actionsClass()).not.toContain('justify-center');
   });
 });

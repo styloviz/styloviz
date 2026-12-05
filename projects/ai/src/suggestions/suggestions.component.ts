@@ -53,6 +53,7 @@ interface SuggestionRow {
   imports: [SvIconComponent, SvSkeletonShellComponent, SvErrorShellComponent, SvEmptyShellComponent],
   templateUrl: './suggestions.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvSuggestionsComponent {
   /** The glyphs this template draws by name (FL-B4). */

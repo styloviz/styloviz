@@ -112,12 +112,20 @@ describe('SvDockComponent — a toolbar of real links and buttons', () => {
     expect(el(fixture).querySelector('[data-sv-dock-badge]')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('shows the label on hover AND on focus, never hover only', async () => {
+  it('shows the label on hover AND on keyboard focus, never hover only', async () => {
     const { fixture } = await setup();
     const tip = el(fixture).querySelector('[data-sv-dock-tip]') as HTMLElement;
     expect(tip.classList.contains('group-hover:opacity-100')).toBe(true);
-    expect(tip.classList.contains('group-focus-within:opacity-100')).toBe(true);
+    expect(tip.classList.contains('group-has-[:focus-visible]:opacity-100')).toBe(true);
     expect(tip.textContent?.trim()).toBe('Home');
+  });
+
+  // B-6: a tap or a click focuses the item too. With `focus-within` its label
+  // then stayed up until something else took focus — on a phone, for good.
+  it('does not keep the label up after a tap or a click', async () => {
+    const { fixture } = await setup();
+    const tip = el(fixture).querySelector('[data-sv-dock-tip]') as HTMLElement;
+    expect(tip.className).not.toContain('focus-within');
   });
 
   it('Escape hides the label until focus moves on (WCAG 1.4.13)', async () => {
@@ -516,6 +524,20 @@ describe('SvDockComponent — fits its container (WCAG 1.4.10)', () => {
     expect(controls(fixture)[0].style.height).toBe('41px');
     expect(toolbar(fixture).getAttribute('data-sv-dock-magnify')).toBe('off');
     expect(list(fixture).className).not.toMatch(/overflow-/);
+  });
+
+  // B-6: a scroller clips on the other axis too, so a floating label was cut
+  // off at the dock's edge. While it scrolls, the name is a native `title`.
+  it('swaps the floating labels for native titles while the list scrolls', async () => {
+    const scrolling = await inContainer(150, 400);
+    for (const tip of el(scrolling.fixture).querySelectorAll('[data-sv-dock-tip]')) {
+      expect(tip.classList.contains('invisible')).toBe(true);
+    }
+    expect(controls(scrolling.fixture).map((c) => c.getAttribute('title'))).toEqual(ITEMS.map((i) => i.label));
+
+    const resting = await inContainer(600, 400);
+    expect(el(resting.fixture).querySelector('[data-sv-dock-tip]')!.classList.contains('invisible')).toBe(false);
+    expect(controls(resting.fixture).every((c) => !c.hasAttribute('title'))).toBe(true);
   });
 
   it('★ scrolls along the dock when even 32 px items do not fit — every control stays reachable', async () => {

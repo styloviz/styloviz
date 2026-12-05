@@ -5,10 +5,11 @@ import { arrowRightIcon } from '@styloviz/icons/glyph/arrow-right';
 import { chevronDownIcon } from '@styloviz/icons/glyph/chevron-down';
 import { chevronRightIcon } from '@styloviz/icons/glyph/chevron-right';
 import { chevronsLeftIcon } from '@styloviz/icons/glyph/chevrons-left';
+import { closeIcon } from '@styloviz/icons/glyph/close';
 import { homeIcon } from '@styloviz/icons/glyph/home';
 import { linkIcon } from '@styloviz/icons/glyph/link';
 import { underlineIcon } from '@styloviz/icons/glyph/underline';
 
 /** Registers the glyphs this component draws by name (FL-B4). Call in a field initializer. */
 export const registerBreadcrumbIcons = (): readonly SvIconDef[] =>
-  registerSvIcons([arrowRightIcon, chevronDownIcon, chevronRightIcon, chevronsLeftIcon, homeIcon, linkIcon, underlineIcon]);
+  registerSvIcons([arrowRightIcon, chevronDownIcon, chevronRightIcon, chevronsLeftIcon, closeIcon, homeIcon, linkIcon, underlineIcon]);

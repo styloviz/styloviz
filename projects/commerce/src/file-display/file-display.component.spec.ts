@@ -307,3 +307,22 @@ describe('SvFileDisplayComponent — layout', () => {
     expect(fixture.componentInstance.isCard()).toBe(true);
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-29. `flex-1` text has a zero basis, so the row
+ * it shares with Retry never wrapped: in a narrow card the reason an upload
+ * failed was 46 px wide. A floor is what makes the row wrap. `check:ui` holds
+ * the class (`wrap-row-zero-basis-text`); this holds the one that was seen.
+ */
+describe('SvFileDisplayComponent — a failed upload in a narrow card', () => {
+  it('gives the reason a floor, so Retry drops under it instead of squeezing it', async () => {
+    const { fixture } = await setup({ status: 'error', uploadError: 'The server closed the connection.' });
+    const row = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-sv-state="upload-error"]')!;
+    const reason = row.querySelector<HTMLElement>('[data-sv-upload-error-text]')!;
+    expect(row.classList.contains('flex-wrap')).toBe(true);
+    expect(reason.textContent).toContain('The server closed the connection.');
+    expect(reason.classList.contains('min-w-[min(12rem,100%)]')).toBe(true);
+    expect(reason.classList.contains('flex-1')).toBe(true);
+    expect(reason.classList.contains('min-w-0')).toBe(false);
+  });
+});

@@ -486,3 +486,30 @@ describe('SvInplaceEditComponent — host control', () => {
     expect(idA).not.toBe(idB);
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-50. Straight inside a flex row the host is a flex
+ * item whose automatic minimum is its content, so the value could not be cut
+ * and the pencil ran 17 px out of the card. Measured in headless Chrome at
+ * 236 px: host 112 px, value truncated to 90, pencil 16 and inside.
+ */
+describe('SvInplaceEditComponent — as a flex item narrower than its value', () => {
+  it('lets the host give way, with guards a consumer class still beats', async () => {
+    const { fixture } = await setup({ value: 'billing@example.com' });
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.classList.contains('[:where(&)]:min-w-0')).toBe(true);
+    expect(host.classList.contains('[:where(&)]:max-w-full')).toBe(true);
+    expect(host.classList.contains('min-w-0')).toBe(false);
+    const value = host.querySelector<HTMLElement>('[data-sv-inplace-trigger]')!;
+    expect(value.classList.contains('truncate')).toBe(true);
+    expect(value.classList.contains('min-w-0')).toBe(true);
+    // Cut on screen at most: the whole value is still the button's text.
+    expect(value.textContent).toContain('billing@example.com');
+  });
+
+  it('never lets the pencil be the part that is squeezed', async () => {
+    const { fixture } = await setup({ value: 'billing@example.com', trigger: 'button' });
+    const pencil = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('button[data-sv-inplace-trigger]')!;
+    expect(pencil.classList.contains('shrink-0')).toBe(true);
+  });
+});

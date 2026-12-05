@@ -246,8 +246,10 @@ export class SvQrCodeComponent implements AfterViewInit {
     // below has to come after it.
     canvas.width  = Math.round(sz * dpr);
     canvas.height = Math.round(sz * dpr);
+    // Width only: the height follows through `aspect-square`, so the code
+    // stays square when `max-w-full` makes it narrower than `size` (C-35).
     canvas.style.width  = `${sz}px`;
-    canvas.style.height = `${sz}px`;
+    canvas.style.height = '';
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;

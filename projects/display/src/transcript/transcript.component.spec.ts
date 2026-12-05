@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { render } from '@testing-library/angular';
 import { describe, expect, it, vi } from 'vitest';
 import { describeAsyncContract } from '@testing/async-contract';
+import { labelInNameViolations } from '@testing/label-in-name';
 import { SvTranscriptComponent } from './transcript.component';
 import {
   svActiveSegmentIndex,
@@ -225,4 +226,36 @@ describeAsyncContract({
   rows: SEGMENTS,
   inputs: { locale: 'en-US' },
   loadedSelector: '[data-sv-segment]',
+});
+
+/**
+ * The download buttons show "TXT" and "VTT" and were named "Download as text"
+ * and "Download as WebVTT captions": the one word on each button was in
+ * neither name (axe 4.14, WCAG 2.5.3, m-76).
+ */
+describe('SvTranscriptComponent — label in name (m-76)', () => {
+  it('names each download button by the format it shows, then what it does', async () => {
+    const { fixture } = await mount({ exportFormats: ['text', 'vtt'], copyable: true, searchable: true });
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[data-sv-transcript-download="text"]')!.getAttribute('aria-label')).toBe('TXT: Download as text');
+    expect(root.querySelector('[data-sv-transcript-download="vtt"]')!.getAttribute('aria-label')).toBe('VTT: Download as WebVTT captions');
+    expect(labelInNameViolations(root)).toEqual([]);
+  });
+});
+
+/**
+ * Mobile review 2026-12-01, C-36. The toolbar is a wrapping row, but its search
+ * had a zero basis, so it never wrapped: on a phone the field was 40 px wide
+ * beside the export buttons. A floor makes the buttons take a second row.
+ */
+describe('SvTranscriptComponent — the toolbar in a narrow box', () => {
+  it('gives the search a floor, so the actions wrap instead of crushing it', async () => {
+    const { fixture } = await mount({ exportFormats: ['text', 'vtt'], copyable: true, searchable: true });
+    const search = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-sv-transcript-search]')!;
+    expect(search.getAttribute('role')).toBe('search');
+    expect(search.parentElement!.classList.contains('flex-wrap')).toBe(true);
+    expect(search.classList.contains('min-w-[min(12rem,100%)]')).toBe(true);
+    expect(search.classList.contains('flex-1')).toBe(true);
+    expect(search.classList.contains('min-w-0')).toBe(false);
+  });
 });

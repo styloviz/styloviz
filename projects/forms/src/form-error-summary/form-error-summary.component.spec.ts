@@ -74,6 +74,22 @@ describe('SvFormErrorSummaryComponent — what it renders', () => {
     expect(fixture.nativeElement.textContent).not.toContain('problem');
   });
 
+  // The host is a block box (so a `space-y-*` form can space it), and a block
+  // box with nothing in it would still take that space: with no errors it must
+  // be truly empty, which is what `empty:hidden` keys off (mobile review H-3).
+  it('takes no room in a stacked form until there is an error to list', async () => {
+    TestBed.resetTestingModule();
+    const { fixture } = await render(HostComponent);
+    const host = (fixture.nativeElement as HTMLElement).querySelector('sv-form-error-summary')!;
+    expect(host.classList.contains('block')).toBe(true);
+    expect(host.classList.contains('empty:hidden')).toBe(true);
+    expect(host.matches(':empty')).toBe(true);
+
+    fixture.componentInstance.errors.set(ERRORS);
+    fixture.detectChanges();
+    expect(host.matches(':empty')).toBe(false);
+  });
+
   it('lists every error with its label and its message', async () => {
     await setup();
     expect(screen.getByRole('button', { name: 'Email address' })).toBeTruthy();

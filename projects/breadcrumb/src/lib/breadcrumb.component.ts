@@ -31,7 +31,7 @@ import {
   type SvLinkTarget,
   svNavRecorder,
 } from '@styloviz/core/nav';
-import { svStackedPopup, createPortalHost, svRecoverFocus, type SvPortalHost } from '@styloviz/core/overlay';
+import { createViewportResizeWatch, svStackedPopup, createPortalHost, svRecoverFocus, type SvPortalHost } from '@styloviz/core/overlay';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SV_BREADCRUMB_LABELS } from './breadcrumb.labels';
@@ -157,6 +157,7 @@ const GAP = 4;
   imports: [SvErrorShellComponent, NgClass, NgTemplateOutlet, SvIconComponent, SvLabelPipe],
   templateUrl: './breadcrumb.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvBreadcrumbComponent implements OnInit, OnDestroy {
   /** The glyphs this template draws by name (FL-B4). */
@@ -1189,11 +1190,20 @@ export class SvBreadcrumbComponent implements OnInit, OnDestroy {
     this.closeMenu();
   }
 
-  /** Viewport resize invalidates the computed coordinates — close rather than reposition
-   *  with stale numbers (docs/dropdown-instruction.md §8). */
+  /** Tells a rotation (close) from an address bar or a keyboard (re-anchor). */
+  private readonly _viewport = createViewportResizeWatch();
+
+  /** A change of viewport WIDTH closes the menu; a height-only resize re-anchors it
+   *  (docs/dropdown-instruction.md §8). */
   @HostListener('window:resize')
   onWindowResize(): void {
-    if (this.openMenuIndex() !== null) this.closeMenu();
+    const verdict = this._viewport.verdict();
+    if (this.openMenuIndex() === null) return;
+    // ★ Only a change of WIDTH closes. On a phone the address bar collapsing and
+    //   the keyboard opening are both `resize` events, and closing on them shut
+    //   the panel on the gesture meant to use it (`createViewportResizeWatch`).
+    if (verdict === 'close') { this.closeMenu(); return; }
+    this._scrollHandler();
   }
 
   /** Scoped to the host so it only fires while focus/interaction is on the trigger;

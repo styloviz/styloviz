@@ -38,7 +38,7 @@ import { svCheckStyles } from '@styloviz/core/dev';
 import { svListenWhile, type SvListenWhileRef } from '@styloviz/core/directives';
 import { SvFieldErrorComponent, createFieldError, type SvServerError } from '@styloviz/core/forms';
 import { injectSvLabels, svFormatLabel } from '@styloviz/core/i18n';
-import { createPortalHost, svInlineAnchor, type SvPortalHost, svStackedPopup } from '@styloviz/core/overlay';
+import { createViewportResizeWatch, createPortalHost, svInlineAnchor, type SvPortalHost, svStackedPopup } from '@styloviz/core/overlay';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SV_FORMS_LABELS } from '@styloviz/forms/labels';
 
@@ -488,9 +488,18 @@ export class SvColorPickerComponent implements OnInit, OnDestroy, ControlValueAc
     if (this.open()) this.close(true);
   }
 
+  /** Tells a rotation (close) from an address bar or a keyboard (re-anchor). */
+  private readonly _viewport = createViewportResizeWatch();
+
   @HostListener('window:resize')
   onWindowResize(): void {
-    if (this.open()) this.close();
+    const verdict = this._viewport.verdict();
+    if (!this.open()) return;
+    // ★ Only a change of WIDTH closes. On a phone the address bar collapsing and
+    //   the keyboard opening are both `resize` events, and closing on them shut
+    //   the panel on the gesture meant to use it (`createViewportResizeWatch`).
+    if (verdict === 'close') { this.close(); return; }
+    this._scrollHandler();
   }
 
   // ── Position calculation ──

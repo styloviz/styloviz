@@ -49,6 +49,7 @@ import { SV_COMMERCE_LABELS } from '@styloviz/commerce/labels';
   imports: [NgClass, SvLabelPipe],
   templateUrl: './address-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvAddressFormComponent {
   protected readonly labels = injectSvLabels('commerce', SV_COMMERCE_LABELS);

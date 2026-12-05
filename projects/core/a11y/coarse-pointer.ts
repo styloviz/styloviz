@@ -31,6 +31,31 @@ export function svHoverUnavailable(): boolean {
 }
 
 /**
+ * "Would focusing a text field raise an on-screen keyboard?"
+ *
+ * ── The defect this exists for (mobile review 2026-12-01, H-10) ────────────
+ *
+ * A dropdown with a search box focused that box as it opened. On a phone that
+ * raises the keyboard, the keyboard resizes the viewport, half the panel is
+ * covered before a single option has been read — and until B-1 the resize also
+ * closed the panel. Most people open a list to PICK from it; the ones who want
+ * to type tap the field, which is one tap and raises the keyboard on purpose.
+ *
+ * So on such a device a panel focuses its list, not its search box.
+ *
+ * `(pointer: coarse)` here, where the hover question above asks `(hover: none)`:
+ * this one is about the PRIMARY input being a finger, which is what decides
+ * whether a keyboard is on screen or on the desk. A touchscreen laptop reports
+ * a fine primary pointer and keeps today's behaviour.
+ *
+ * SSR-safe: `false` without `window`.
+ */
+export function svTouchKeyboardLikely(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(pointer: coarse)').matches;
+}
+
+/**
  * Subscribe to changes. Returns an unsubscribe function; a no-op without
  * `window`.
  */

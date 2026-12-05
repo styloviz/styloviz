@@ -1,13 +1,21 @@
 @if (summary()) {
 
-  <!-- ══ Read-only summary: average + histogram breakdown ══════════════════════ -->
+  <!-- ══ Read-only summary: average + histogram breakdown ══════════════════════
+       ★ The 26rem preferred width is on the HOST (`hostClass`), not here. On
+         this div, inside an inline host, `max-w-full` is a percentage of a box
+         that shrinks to fit its content: it resolved to nothing, the summary
+         stayed 416 px wide in a 262 px card, and a centring parent cut 77 px
+         off its left side (mobile review C-53).
+       ★ Below 17rem of its own width the average sits above the histogram. -->
+  <div class="@container">
   <div
-    class="flex w-[26rem] max-w-full items-stretch gap-5"
+    class="flex w-full flex-col gap-4 @[17rem]:flex-row @[17rem]:items-stretch @[17rem]:gap-5"
     role="img"
     [attr.aria-label]="summaryAriaLabel()">
 
     <!-- Average -->
-    <div class="flex shrink-0 flex-col items-center justify-center gap-1 border-e border-gray-100 pe-5 dark:border-gray-800">
+    <div class="flex shrink-0 flex-col items-center justify-center gap-1 border-b border-gray-100 pb-4 dark:border-gray-800
+                @[17rem]:border-b-0 @[17rem]:border-e @[17rem]:pb-0 @[17rem]:pe-5">
       <div class="text-4xl font-bold leading-none tracking-tight tabular-nums text-gray-900 dark:text-white">
         {{ avgDisplay() }}
       </div>
@@ -40,7 +48,7 @@
     </div>
 
     <!-- Histogram -->
-    <div class="flex flex-1 flex-col justify-center gap-1.5">
+    <div class="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
       @for (row of histogram(); track row.level) {
         <div class="flex items-center gap-2">
           <span class="w-3 shrink-0 text-end text-xs font-medium tabular-nums text-gray-600 dark:text-gray-400">{{ row.level }}</span>
@@ -57,10 +65,14 @@
       }
     </div>
   </div>
+  </div>
 
 } @else {
 
-  <div class="inline-flex flex-col gap-1">
+  <!-- `max-w-full` + wrapping: ten `xl` icons are 472 px, and half-step targets
+       are 48 px each. In a narrow box the icons wrap to a second row and the
+       value label drops under them, instead of running out of the card. -->
+  <div class="inline-flex max-w-full flex-col gap-1">
     @if (label()) {
       <!--
         A <span>, not a <label>: there is no form control to associate with —
@@ -70,11 +82,11 @@
       <span [id]="_uid + '-label'" class="text-xs font-medium text-gray-600 dark:text-gray-400">{{ label() }}</span>
     }
 
-    <div class="inline-flex items-center gap-1.5">
+    <div class="inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1">
 
       <!-- Rating control — a single slider (read-only renders as an image) -->
       <div
-        class="inline-flex items-center rounded focus-visible:outline-none
+        class="inline-flex max-w-full flex-wrap items-center rounded focus-visible:outline-none
                focus-visible:ring-2 focus-visible:ring-warning-400/60
                forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-2"
         [class]="gapClass()"

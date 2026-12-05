@@ -50,6 +50,7 @@ import type { SvDataError } from '../types';
   // again" is a rule worth asserting, and the absence of a button is also what
   // a genuinely broken template looks like.
   host: {
+    class: 'block empty:hidden', // sv-i18n-ignore: Tailwind classes
     '[attr.data-sv-state]': "normalized() ? 'error' : null", // sv-i18n-ignore: host binding key
     '[attr.data-sv-retryable]': "normalized() ? (canRetry() ? 'true' : 'false') : null", // sv-i18n-ignore: host binding key
   },

@@ -1,3 +1,4 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -164,5 +165,57 @@ describe('SvBadgeComponent — announceTone (X-11 non-colour)', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Invoice overdue, warning');
     expect(host.querySelector('[data-sv-badge-tone]')).toBeNull();
+  });
+});
+
+/**
+ * Live-user test m-67, swept: the label's docs said a badge could take
+ * projected content, as `sv-button`'s did, and neither had a slot for it.
+ */
+describe('SvBadgeComponent — projected text (m-67)', () => {
+  @Component({
+    standalone: true,
+    imports: [SvBadgeComponent],
+    template: `
+      <sv-badge data-t="text">New</sv-badge>
+      <sv-badge data-t="both" label="Beta">Ignored</sv-badge>
+      <sv-badge data-t="dismiss" [dismissible]="true">Design</sv-badge>
+      <sv-badge data-t="dot" [dot]="true" />
+    `,
+  })
+  class ProjectingHost {}
+
+  const badge = (el: HTMLElement, t: string) => el.querySelector(`[data-t="${t}"]`) as HTMLElement;
+
+  it('shows projected text when there is no label, and the label when there is', async () => {
+    const { fixture } = await render(ProjectingHost);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(badge(el, 'text').textContent?.trim()).toBe('New');
+    expect(badge(el, 'both').textContent?.trim()).toBe('Beta');
+  });
+
+  it('names the remove button after the projected text', async () => {
+    const { fixture } = await render(ProjectingHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(badge(fixture.nativeElement as HTMLElement, 'dismiss').querySelector('button')?.getAttribute('aria-label')).toBe('Remove Design');
+  });
+
+  it('does not call a dot badge with projected text unnamed', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    @Component({ standalone: true, imports: [SvBadgeComponent], template: '<sv-badge [dot]="true" icon="wifi">Online now</sv-badge>' })
+    class Named {}
+    const { fixture } = await render(Named);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(warn.mock.calls.map((c) => String(c[0])).filter((m) => m.includes('no accessible name'))).toEqual([]);
+    warn.mockRestore();
+  });
+
+  it('adds no slot beside a dot that has nothing projected', async () => {
+    const { fixture } = await render(ProjectingHost);
+    const slot = badge(fixture.nativeElement as HTMLElement, 'dot').querySelector('[data-sv-badge-content]');
+    expect(slot?.classList.contains('contents')).toBe(true);
+    expect(slot?.textContent?.trim()).toBe('');
   });
 });

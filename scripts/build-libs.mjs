@@ -155,7 +155,7 @@ for (const d of order) {
   const ngPackage = JSON.parse(fs.readFileSync(path.join(PROJECTS_DIR, d, 'ng-package.json'), 'utf8'));
   const { changed, leftovers } = stripTicketIdsInDir(path.resolve(PROJECTS_DIR, d, ngPackage.dest));
   if (leftovers.length) {
-    console.error(`\n✖ ${d}: tracker ids left in the built package — move them out of the string:`);
+    console.error(`\n✖ ${d}: tracker ids left in the built package — move them out of the string, or reword the comment into a shape the stripper removes (scripts/lib/ticket-ids.mjs):`);
     for (const l of leftovers) console.error(`  ${path.relative(ROOT, l.file)}: ${l.ids.join(', ')}`);
     process.exit(1);
   }

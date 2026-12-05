@@ -125,4 +125,15 @@ describe('SvPageHeaderComponent — slots (FL-J3-NV-09)', () => {
     expect(screen.getByRole('region', { name: 'Two' })).toBeTruthy();
   });
 
+  it('the actions row wraps while the header is stacked, and is one line from sm up', async () => {
+    // S-3: three projected controls did not fit a phone and nothing let them
+    // wrap, so the last button — and the page — ran 45 px past the screen.
+    TestBed.resetTestingModule();
+    const { fixture } = await render(ComposedHost);
+    const row = (fixture.nativeElement as HTMLElement).querySelector('[data-sv-page-header-actions]')!;
+    expect(row.classList.contains('flex-wrap')).toBe(true);
+    expect(row.classList.contains('sm:flex-nowrap')).toBe(true);
+    expect(row.classList.contains('min-w-0')).toBe(true);
+  });
+
 });

@@ -4,7 +4,7 @@
  */
 // Accessibility
 export { prefersReducedMotion, onReducedMotionChange } from './reduced-motion';
-export { svHoverUnavailable, svOnHoverAvailabilityChange } from './coarse-pointer';
+export { svHoverUnavailable, svOnHoverAvailabilityChange, svTouchKeyboardLikely } from './coarse-pointer';
 export { svHighContrast, svOnHighContrastChange } from './high-contrast';
 export { svReadableInk } from './readable-ink';
 export { svIsRtl, svLogicalArrowKey, svPointerFraction } from './direction';

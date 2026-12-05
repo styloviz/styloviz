@@ -3,6 +3,7 @@ import { render, type ComponentInput } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { until, quietFor } from '../../../../src/testing/async';
 import { SvDatePickerComponent } from './date-picker.component';
+import { resizeViewportHeight, rotateViewport } from '@testing/viewport-resize';
 
 /**
  * The panel is mounted into `<body>`, positioned with `position: fixed` from
@@ -213,14 +214,22 @@ describe('SvDatePickerComponent — keeping the panel anchored', () => {
     }
   });
 
-  it('closes on a viewport resize rather than repositioning from stale numbers', async () => {
+  it('closes when the viewport width changes rather than repositioning from stale numbers', async () => {
     const { fixture } = await setup({ value: '2024-03-15' });
     await open(fixture);
     expect(panel()).not.toBeNull();
 
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     fixture.detectChanges();
     expect(panel()).toBeNull();
+  });
+
+  it('stays open when only the viewport height changes — an address bar or a keyboard', async () => {
+    const { fixture } = await setup({ value: '2024-03-15' });
+    await open(fixture);
+    resizeViewportHeight();
+    fixture.detectChanges();
+    expect(panel()).not.toBeNull();
   });
 
   it('ignores a resize while it is already shut', async () => {

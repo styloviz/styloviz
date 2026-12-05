@@ -329,6 +329,7 @@ const FLAGGED_BAR_STROKE = 'var(--color-warning-600)';
   ],
   templateUrl: './waterfall-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvWaterfallChartComponent {
   protected readonly labels = injectSvLabels('charts', SV_CHARTS_LABELS);

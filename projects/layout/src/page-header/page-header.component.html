@@ -31,8 +31,13 @@
       }
     </div>
 
-    <!-- Actions: the responsive row (folds into a More menu) + projected content -->
-    <div class="flex min-w-0 items-center gap-2" data-sv-page-header-actions>
+    <!-- Actions: the responsive row (folds into a More menu) + projected content.
+         ★ Below `sm` the header is stacked and this row has the card's full
+           width, so it WRAPS: three projected controls (a period switch, Refresh,
+           "New plan") are ~370 px and pushed the last button — and the page —
+           45 px past a 360 px screen. From `sm` up it stays one line, where the
+           toolbar's own More menu is what gives way. -->
+    <div class="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap" data-sv-page-header-actions>
       @if (actions().length) {
         <sv-toolbar
           class="min-w-0"

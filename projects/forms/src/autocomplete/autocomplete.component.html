@@ -54,7 +54,7 @@
       <!-- Results list (or just the Create row when nothing matched) -->
       <!-- sv-physical: fixed viewport coordinates — svInlineAnchor chooses the pinned edge and already mirrors it under dir=rtl -->
       <ul [style.left]="panelStyle()['left']" [style.right]="panelStyle()['right']" svRevealFocus [id]="'ac-panel-' + _uid"
-          class="max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto rounded-xl border border-gray-200/70
+          class="max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto overscroll-contain rounded-xl border border-gray-200/70
                  bg-white py-1
                  shadow-[0_24px_64px_-12px_rgba(0,0,0,0.18),0_8px_24px_-8px_rgba(0,0,0,0.08)]
                  dark:border-gray-700/50 dark:bg-gray-900

@@ -132,6 +132,7 @@ export const DEMO_CITATIONS: readonly CitationSpan[] = [
   selector: 'sv-citation-sources',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   imports: [NgClass, SvIconComponent, SvEmptyShellComponent, SvErrorShellComponent, SvSkeletonShellComponent, SvLabelPipe],
   templateUrl: './citation-sources.component.html',
 })

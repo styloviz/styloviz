@@ -43,6 +43,32 @@ export type GroupGap         = 'none' | 'xs' | 'sm' | 'md' | 'lg';
  * - Optional dividers between children
  * - Optional collapsible section with smooth height animation
  */
+/**
+ * Fusing children that are COMPONENTS (`<sv-button>`, `<sv-input-field>`).
+ *
+ * `[&>*]` reaches the direct child, which for a component is its host — and the
+ * rounded, bordered box is the `<button>` INSIDE it. Three `sv-button`s in a
+ * fused group therefore stayed three separate rounded buttons pressed
+ * together, with a doubled border between each pair (mobile review H-7).
+ *
+ * So the same three rules again, one level down, for a control wrapped in a
+ * host; plus what only wrapped controls need: each host after the first slides
+ * 1 px over its neighbour so two borders become one, and the control under the
+ * pointer or the keyboard is lifted so its own border is not the one covered.
+ * A hand-written child (`<button class="border-y border-r …">`) is untouched —
+ * it has no control one level down, and it already trims its own border.
+ *
+ * ★ Spelled out in full: Tailwind reads complete class strings from source.
+ */
+const FUSE_WRAPPED =
+  '[&>*>:is(a,button,input,select,textarea)]:!rounded-none ' + // sv-i18n-ignore: Tailwind classes
+  '[&>*:first-child>:is(a,button,input,select,textarea)]:!rounded-s-md ' + // sv-i18n-ignore: Tailwind classes
+  '[&>*:last-child>:is(a,button,input,select,textarea)]:!rounded-e-md ' + // sv-i18n-ignore: Tailwind classes
+  '[&>*+*:has(>:is(a,button,input,select,textarea))]:-ms-px ' + // sv-i18n-ignore: Tailwind classes
+  '[&>*>:is(a,button,input,select,textarea)]:relative ' + // sv-i18n-ignore: Tailwind classes
+  '[&>*>:is(a,button,input,select,textarea):hover]:z-10 ' + // sv-i18n-ignore: Tailwind classes
+  '[&>*>:is(a,button,input,select,textarea):focus-visible]:z-10'; // sv-i18n-ignore: Tailwind classes
+
 @Component({
   selector: 'sv-group',
   standalone: true,
@@ -330,7 +356,7 @@ export class SvGroupComponent implements OnInit, AfterViewInit, OnDestroy {
     // Avoids overflow-hidden (subpixel blur, clipped focus rings).
     // focus-within gives the whole compound control a ring when any part is focused.
     const fuse = this.fused()
-      ? 'rounded-md [&>*]:!rounded-none [&>*:first-child]:!rounded-s-md [&>*:last-child]:!rounded-e-md focus-within:ring-2 focus-within:ring-primary-400/50'
+      ? 'rounded-md [&>*]:!rounded-none [&>*:first-child]:!rounded-s-md [&>*:last-child]:!rounded-e-md focus-within:ring-2 focus-within:ring-primary-400/50 ' + FUSE_WRAPPED
       : '';
 
     return [dir, gap, div, fuse].filter(Boolean).join(' ');

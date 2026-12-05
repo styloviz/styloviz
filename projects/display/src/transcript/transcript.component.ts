@@ -278,6 +278,15 @@ export class SvTranscriptComponent {
 
   /** @internal The download buttons' visible format names — file extensions, the same in every language. */
   protected readonly formatNames = { text: 'TXT', vtt: 'VTT' } as const; // sv-i18n-ignore: file-format names
+  /**
+   * The download buttons' names: the format they show, then what they do —
+   * "TXT: Download as text". "Download as text" alone left out "TXT", the one
+   * word on the button (WCAG 2.5.3, m-76).
+   */
+  protected readonly downloadNames = computed(() => ({
+    text: `${this.formatNames.text}: ${this.text().transcriptDownloadText}`,
+    vtt: `${this.formatNames.vtt}: ${this.text().transcriptDownloadVtt}`,
+  }));
 
   private readonly scrollRef = viewChild<ElementRef<HTMLElement>>('scroller');
 

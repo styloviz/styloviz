@@ -131,6 +131,7 @@ function formatDateLabel(iso: string, zoom: DateTimeZoom, locale: string): strin
   ],
   templateUrl: './datetime-category-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvDateTimeCategoryChartComponent {
   /** @internal Accessible names — English unless `provideSvLabels({ charts })` says otherwise. */

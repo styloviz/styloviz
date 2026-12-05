@@ -1,4 +1,7 @@
+import { TestBed } from '@angular/core/testing';
+import { Component } from '@angular/core';
 import { render, screen } from '@testing-library/angular';
+import { labelInNameViolations } from '@testing/label-in-name';
 import userEvent from '@testing-library/user-event';
 import { provideSvIcons } from '@styloviz/icons/core';
 import { SvButtonComponent } from './button.component';
@@ -63,6 +66,20 @@ describe('SvButtonComponent', () => {
     });
     expect(fixture.componentInstance.counterText()).toBe('99+');
     expect(fixture.componentInstance.hasCounter()).toBe(true);
+    // The name says the number the badge shows, not the one behind it (m-76).
+    expect(fixture.componentInstance.accessibleLabel()).toBe('Inbox, 99+');
+  });
+
+  it('keeps the label and the badge two words, as axe reads them (m-76)', async () => {
+    const { container } = await render(SvButtonComponent, {
+      inputs: { label: 'Messages', counter: 12, counterLabel: 'new messages' },
+    });
+    expect(labelInNameViolations(container as HTMLElement)).toEqual([]);
+    TestBed.resetTestingModule();
+    const { container: capped } = await render(SvButtonComponent, {
+      inputs: { iconPosition: 'only', icon: 'bell', ariaLabel: 'Updates', counter: 120, counterMax: 9, counterLabel: 'updates' },
+    });
+    expect(labelInNameViolations(capped as HTMLElement)).toEqual([]);
   });
 
   it('folds the counter into the accessible name', async () => {
@@ -129,5 +146,66 @@ describe('SvButtonComponent — a Pro glyph as the icon', () => {
   it('draws no icon while the glyph is not registered', async () => {
     const { container } = await render(SvButtonComponent, { inputs: { label: 'New folder', icon: 'folder-plus' } });
     expect(container.querySelector('button svg')).toBeNull();
+  });
+});
+
+/**
+ * Live-user test m-67: the API said "omit `label` when projecting custom
+ * content", but the button had no content slot, so `<sv-button>Save</sv-button>`
+ * rendered an empty button with no name (VoiceOver: "button").
+ */
+describe('SvButtonComponent — projected content (m-67)', () => {
+  @Component({
+    standalone: true,
+    imports: [SvButtonComponent],
+    template: `
+      <sv-button data-t="text">Save changes</sv-button>
+      <sv-button data-t="both" label="Save">Ignored</sv-button>
+      <sv-button data-t="counter" [counter]="3" counterLabel="unread">Inbox</sv-button>
+      <sv-button data-t="link" href="/docs">Read the docs</sv-button>
+      <sv-button data-t="busy" [loading]="true" loadingLabel="Saving…">Save</sv-button>
+      <sv-button data-t="icon" icon="plus" label="Add" />
+    `,
+  })
+  class ProjectingHost {}
+
+  const button = (el: HTMLElement, t: string) => el.querySelector(`[data-t="${t}"] button, [data-t="${t}"] a`) as HTMLElement;
+
+  it('shows projected text and is named by it, with no aria-label to replace it', async () => {
+    const { fixture } = await render(ProjectingHost);
+    const el = fixture.nativeElement as HTMLElement;
+    for (const [t, text] of [['text', 'Save changes'], ['link', 'Read the docs']] as const) {
+      const b = button(el, t);
+      expect(b.textContent?.trim()).toBe(text);
+      expect(b.hasAttribute('aria-label')).toBe(false);
+    }
+  });
+
+  it('shows the label, not the content, when both are given', async () => {
+    const { fixture } = await render(ProjectingHost);
+    const b = button(fixture.nativeElement as HTMLElement, 'both');
+    expect(b.textContent?.trim()).toBe('Save');
+    expect(b.getAttribute('aria-label')).toBe('Save');
+  });
+
+  it('says the counter after the content instead of naming the button with the count alone', async () => {
+    const { fixture } = await render(ProjectingHost);
+    const b = button(fixture.nativeElement as HTMLElement, 'counter');
+    expect(b.hasAttribute('aria-label')).toBe(false);
+    expect(b.querySelector('.sr-only')?.textContent).toBe(', 3 unread');
+    // The visible "3" badge is aria-hidden; the name is "Inbox, 3 unread".
+    expect(b.querySelector('[data-sv-button-content]')?.textContent?.trim()).toBe('Inbox');
+  });
+
+  it('swaps the content for loadingLabel while busy, as it swaps a label', async () => {
+    const { fixture } = await render(ProjectingHost);
+    const b = button(fixture.nativeElement as HTMLElement, 'busy');
+    expect(b.getAttribute('aria-label')).toBe('Saving…');
+    expect(b.querySelector('[data-sv-button-content]')).toBeNull();
+  });
+
+  it('adds no empty slot beside an icon when a label is set', async () => {
+    const { fixture } = await render(ProjectingHost);
+    expect(button(fixture.nativeElement as HTMLElement, 'icon').querySelector('[data-sv-button-content]')).toBeNull();
   });
 });

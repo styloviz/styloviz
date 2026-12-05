@@ -129,6 +129,23 @@ describe('SvChartFrameComponent', () => {
     }
   });
 
+  // ★ The regression: the skeleton is a flex item, and a component host has no
+  // width of its own — it shrank to a 64 px sliver at the left of every loading
+  // chart, and stood 22 px taller than the frame. jsdom lays nothing out, so
+  // both halves are asserted on what the layout is BUILT from.
+  it('gives the loading skeleton the full row, and exactly the frame\'s height', async () => {
+    const { fixture } = await setup({ loading: true, height: 320 });
+    const shell = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('sv-skeleton-shell')!;
+
+    expect(shell.classList.contains('flex-1')).toBe(true);
+    expect(shell.classList.contains('min-w-0')).toBe(true);
+    expect(shell.classList.contains('block')).toBe(true);
+
+    // Bars + the 0.75rem gap + the 0.625rem axis bone = the frame.
+    const bars = shell.querySelector<HTMLElement>('.flex.items-end')!;
+    expect(bars.style.height).toBe('calc(320px - 1.375rem)');
+  });
+
   it('falls back to the default height rather than collapsing on a bad one', async () => {
     for (const height of [0, -50, Number.NaN, Number.POSITIVE_INFINITY]) {
       const { fixture } = await setup({ loading: true, height });

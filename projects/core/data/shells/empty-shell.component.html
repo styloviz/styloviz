@@ -1,7 +1,12 @@
+<!-- ★ The compact row wraps, and the text has a floor. With `flex-1` alone the
+     text was the only part that could give way: beside a rigid action (or
+     whatever the host projects — the slot picker's "Next free day" link) a
+     narrow box left it one word per line, with the link over it (mobile
+     review C-28). The action drops under the text there. -->
 <div
   [class]="
     (compact()
-      ? 'flex w-full items-center gap-3 px-3 py-4 text-start'
+      ? 'flex w-full flex-wrap items-center gap-x-3 gap-y-2 px-3 py-4 text-start'
       : 'flex w-full flex-col items-center gap-2 px-6 py-14 text-center') +
     ' ' + customClass()
   "
@@ -10,7 +15,7 @@
     <ng-content select="[svShellIcon]" />
   </span>
 
-  <div [class]="compact() ? 'min-w-0 flex-1' : 'space-y-1'">
+  <div [class]="compact() ? 'min-w-[min(12rem,100%)] flex-1' : 'space-y-1'" data-sv-shell-text>
     <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ resolvedTitle() }}</p>
     <p class="text-sm text-gray-500 dark:text-gray-400">{{ resolvedMessage() }}</p>
   </div>

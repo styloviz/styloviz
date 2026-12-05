@@ -73,6 +73,7 @@ import { registerPhoneInputIcons } from './phone-input.component.icons';
   imports: [NgClass, SvInputMaskComponent, SvPhoneFlagComponent, SvIconComponent],
   templateUrl: './phone-input.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SvPhoneInputComponent), multi: true },
   ],
@@ -607,14 +608,18 @@ export class SvPhoneInputComponent implements ControlValueAccessor {
   protected readonly panelStyle = signal<Record<string, string>>({});
 
   /**
-   * Closes the panel when the trigger moves off the page while the list is
-   * open. A portal that re-positions over a no-longer-visible trigger is
-   * worse than closing it — the user is scrolling away, not selecting.
+   * Follows the trigger while it is on screen, and closes the panel once the
+   * trigger has left the page. A portal that re-positions over a
+   * no-longer-visible trigger is worse than closing it — the user is scrolling
+   * away, not selecting. But the country search raises a phone's keyboard and
+   * the browser scrolls it into view: a moved trigger that is still visible is
+   * the list being used, not abandoned.
    */
   private readonly _scrollGuard = createAnchorScrollGuard({
     anchor: () => this.buttonRef(),
     isOpen: () => this.open(),
     onMoved: () => this.close(),
+    onFollow: () => this.ensurePortal(),
     portal: () => this.portal?.element ?? null,
     threshold: 1,
   });

@@ -128,9 +128,17 @@ describe('SvButtonComponent — accessible name', () => {
     expect(fixture.componentInstance.accessibleLabel()).toBeNull();
   });
 
-  it('is the counter alone when there is a counter but no name', async () => {
+  /**
+   * No `aria-label` when there is no label: the button is named by its
+   * content, and an `aria-label` of "5 unread" would replace that content
+   * (m-67). The count is said by a hidden span inside the button instead.
+   */
+  it('leaves a counter with no name to the content, and says the count inside', async () => {
     const { fixture } = await setup({ counter: 5, counterLabel: 'unread' });
-    expect(fixture.componentInstance.accessibleLabel()).toBe('5 unread');
+    expect(fixture.componentInstance.accessibleLabel()).toBeNull();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(button.querySelector('.sr-only')?.textContent).toBe(', 5 unread');
   });
 
   it('omits the noun when no counterLabel is set', async () => {

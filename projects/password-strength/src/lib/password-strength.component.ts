@@ -43,6 +43,7 @@ export type PasswordStrengthSize = 'sm' | 'md';
   imports: [NgClass],
   templateUrl: './password-strength.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvPasswordStrengthComponent {
   /** @internal English unless `provideSvLabels({ passwordStrength })` says otherwise. */

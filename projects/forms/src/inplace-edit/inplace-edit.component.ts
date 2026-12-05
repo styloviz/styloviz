@@ -159,6 +159,12 @@ export interface InplaceEditOption {
   imports: [SvAutosizeDirective, NgClass, SvIconComponent, SvSpinnerArcComponent],
   templateUrl: './inplace-edit.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // ★ Placed straight into a flex row, the host is a flex item whose automatic
+  //   minimum is its content: the value could not be cut and the pencil ran
+  //   17 px out of the card (mobile review 2026-12-01, C-50). With no minimum
+  //   it gives way and the value truncates inside it. `:where()` has no
+  //   specificity, so a width class a consumer puts on the host still wins.
+  host: { class: '[:where(&)]:min-w-0 [:where(&)]:max-w-full' }, // sv-i18n-ignore: Tailwind classes
 })
 export class SvInplaceEditComponent {
   /** The glyphs this template draws by name (FL-B4). */
@@ -826,7 +832,7 @@ export class SvInplaceEditComponent {
   );
 
   protected readonly actionClasses =
-    'rounded-md p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700 ' +
+    'shrink-0 rounded-md p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700 ' +
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ' +
     'dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200 ' +
     'disabled:cursor-not-allowed disabled:opacity-50'; // sv-i18n-ignore: Tailwind classes

@@ -134,6 +134,7 @@ export interface SvPageRequest {
   imports: [NgClass, FormsModule, SvIconComponent, SvLabelPipe],
   templateUrl: './pagination.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvPaginationComponent implements OnDestroy {
   /** The glyphs this template draws by name (FL-B4). */

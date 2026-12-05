@@ -146,6 +146,7 @@
   </ol>
 } @else if (variant() === 'tracker') {
   <!-- ══ Tracker variant — horizontal order-status tracker ══ -->
+  <div class="@container" [class]="narrow().box" data-sv-stepper-box>
   <ol class="flex w-full items-start" role="list" [attr.aria-label]="labels.statusTracker">
     @for (step of normalizedSteps(); track step.item.id; let i = $index; let first = $first) {
       <li class="relative flex min-w-0 flex-1 flex-col items-center px-1 text-center" role="listitem"
@@ -182,15 +183,29 @@
         </span>
 
         <!-- Label + timestamp -->
+        <span class="flex min-w-0 flex-col items-center self-stretch break-words" [ngClass]="narrow().text" data-sv-step-text>
         <span class="mt-2.5 text-xs font-semibold"
               [ngClass]="(step.state === 'pending' || step.state === 'disabled') ? 'text-gray-500 dark:text-gray-400' : (step.state === 'skipped' ? 'text-gray-500 line-through dark:text-gray-400' : 'text-gray-900 dark:text-white')">{{ step.item.label }}</span>
         @if (showDescriptions() && step.item.description) {
           <span class="mt-0.5 text-[10px] leading-tight text-gray-500 dark:text-gray-400">{{ step.item.description }}</span>
         }
+        </span>
       </li>
     }
   </ol>
+  <!-- One caption for the current step, where the columns are too narrow for a
+       label each. Decorative: every step still carries its own text. -->
+  @if (currentView(); as view) {
+    <p class="mt-3 text-center" [ngClass]="narrow().caption" aria-hidden="true" data-sv-stepper-narrow-caption>
+      <span class="block text-sm font-semibold text-primary-700 dark:text-primary-400">{{ view.step.item.label }}</span>
+      @if (showDescriptions() && view.step.item.description) {
+        <span class="mt-0.5 block text-xs text-gray-600 dark:text-gray-400">{{ view.step.item.description }}</span>
+      }
+    </p>
+  }
+  </div>
 } @else {
+<div class="@container" [class]="narrow().box" data-sv-stepper-box>
 <div [ngClass]="[rootClasses(), branchShiftClass()]" role="list" [attr.aria-label]="labels.progressSteps">
 
   @if (orientation() === 'horizontal') {
@@ -232,7 +247,12 @@
           </div>
 
           @if (variant() !== 'dot') {
-            <span class="min-w-0 pt-0.5">
+            <!-- ★ `self-stretch break-words`: this box used to shrink to fit its
+                 text, and a long word is wider than a narrow column — the label
+                 ran into the next step's. Below 5.5rem per step it leaves the
+                 screen (not the accessibility tree) for the caption under the
+                 rail (C-64). -->
+            <span class="min-w-0 self-stretch break-words pt-0.5" [ngClass]="narrow().text" data-sv-step-text>
               <span [ngClass]="labelClass(step)">{{ step.item.label }}</span>
               @if (shouldShowBadge(step)) {
                 <span class="ms-2 inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-600 dark:bg-gray-800 dark:text-gray-300">
@@ -310,6 +330,20 @@
     }
   }
 
+</div>
+<!-- One caption for the current step, where the columns are too narrow for a
+     label each (C-64). Decorative: every step button keeps its full name. -->
+@if (orientation() === 'horizontal' && variant() !== 'dot' && currentView(); as view) {
+  <div class="mt-3" [ngClass]="narrow().caption" aria-hidden="true" data-sv-stepper-narrow-caption>
+    <div class="flex items-baseline justify-between gap-3">
+      <span class="min-w-0 truncate" [ngClass]="view.label">{{ view.step.item.label }}</span>
+      <span class="shrink-0 text-xs font-medium tabular-nums text-gray-600 dark:text-gray-400">{{ progressText() }}</span>
+    </div>
+    @if (showDescriptions() && view.step.item.description) {
+      <p class="mt-0.5 text-xs text-gray-600 dark:text-gray-400">{{ view.step.item.description }}</p>
+    }
+  </div>
+}
 </div>
 }
 

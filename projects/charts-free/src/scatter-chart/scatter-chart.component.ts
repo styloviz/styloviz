@@ -141,6 +141,7 @@ export const DEMO_SCATTER_SERIES: ScatterSeries[] = [
   selector: 'sv-scatter-chart',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   imports: [SvChartFrameComponent, SvLabelPipe],
   templateUrl: './scatter-chart.component.html',
 })

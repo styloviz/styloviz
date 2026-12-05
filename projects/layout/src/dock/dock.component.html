@@ -44,6 +44,7 @@
             [attr.tabindex]="row.index === stop() ? 0 : -1"
             [attr.aria-current]="row.current ? 'page' : null"
             [attr.aria-disabled]="row.disabled ? 'true' : null"
+            [attr.title]="fit().scroll ? row.item.label : null"
             [attr.target]="row.external && !row.disabled ? '_blank' : null"
             [attr.rel]="row.external && !row.disabled ? 'noopener noreferrer' : null"
             (keydown)="onKeydown($event)"
@@ -62,6 +63,7 @@
             [style.height.px]="shrunkPx()"
             [attr.tabindex]="row.index === stop() ? 0 : -1"
             [attr.aria-disabled]="row.disabled ? 'true' : null"
+            [attr.title]="fit().scroll ? row.item.label : null"
             (keydown)="onKeydown($event)"
             (click)="onActivate($event, row)"
           >
@@ -69,10 +71,13 @@
           </button>
         }
 
-        <!-- The label, on hover and on focus. Decorative: the control already carries the name. -->
+        <!-- The label, on hover and on keyboard focus. Decorative: the control already carries the name.
+             ★ Not drawn while the list scrolls: a scroller clips what leaves it on the
+               other axis too, so the label was cut off at the dock's edge (B-6). The
+               control carries a native `title` there instead. -->
         <span
           [class]="tipClasses()"
-          [class.invisible]="tipsHidden()"
+          [class.invisible]="tipsHidden() || fit().scroll"
           [style.transform]="motion()[row.index]?.tip"
           aria-hidden="true"
           data-sv-dock-tip

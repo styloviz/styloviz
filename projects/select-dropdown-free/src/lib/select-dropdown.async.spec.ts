@@ -6,6 +6,7 @@ import { svSelectSource, type SvSelectSourceSearch } from '@styloviz/core/data';
 import { renderSelect } from '@testing/select-host';
 import { until } from '@testing/async';
 import { SvSelectSearchDirective } from './select-search.directive';
+import { asTouchDevice } from '@testing/touch-device';
 
 const FEATURES = { search: SvSelectSearchDirective };
 
@@ -249,3 +250,35 @@ describe('SvSelectDropdownComponent — stale options', () => {
     expect(results()!.getAttribute('inert')).toBeNull();
   });
 });
+
+/**
+ * H-10. A searchable select focused its search box as it opened. On a phone
+ * that raises the keyboard over the options before one has been read.
+ */
+describe('SvSelectDropdownComponent — opening a searchable list', () => {
+  const openAndWait = async () => {
+    const fixture = await setup();
+    screen.getByRole('combobox').click();
+    fixture.detectChanges();
+    await new Promise((r) => setTimeout(r, 60));
+    fixture.detectChanges();
+    return fixture;
+  };
+
+  it('focuses the search box with a mouse', async () => {
+    await openAndWait();
+    expect(document.activeElement?.tagName).toBe('INPUT');
+  });
+
+  it('leaves the search box alone on a touch device — a tap on it raises the keyboard, opening does not', async () => {
+    const restore = asTouchDevice();
+    try {
+      await openAndWait();
+      expect(document.querySelectorAll('input').length).toBeGreaterThan(0);
+      expect(document.activeElement?.tagName).not.toBe('INPUT');
+    } finally {
+      restore();
+    }
+  });
+});
+

@@ -261,6 +261,7 @@ export const DEMO_INSIGHTS: readonly AiInsight[] = [
   ],
   templateUrl: './ai-insight-cards.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvAiInsightCardsComponent implements OnDestroy {
   /** The glyphs this template draws by name (FL-B4). */

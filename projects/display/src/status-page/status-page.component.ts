@@ -170,6 +170,7 @@ interface MaintenanceView {
   imports: [NgTemplateOutlet, SvIconComponent, SvTimelineComponent, SvSkeletonShellComponent, SvErrorShellComponent, SvEmptyShellComponent],
   templateUrl: './status-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvStatusPageComponent {
   /** The glyphs this template draws by name (FL-B4). */

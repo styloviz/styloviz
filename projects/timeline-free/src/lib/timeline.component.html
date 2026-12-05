@@ -710,8 +710,13 @@
 
           </div>
 
-          <!-- ── Content column ──────────────────────────────────────── -->
-          <div class="flex-1 min-w-0 pb-6" [class]="(layout() === 'right' ? 'text-end' : '') + ' ' + (displayMode() === 'interactive' ? 'cursor-pointer rounded-lg -mx-2 px-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brandaccent-400 ' + (isSelected(item) ? 'bg-brandaccent-50 dark:bg-brandaccent-900/25' : 'hover:bg-gray-50 dark:hover:bg-gray-800/50') : '')"
+          <!-- ── Content column ──────────────────────────────────────────
+               ★ An interactive row's highlight bleeds 8 px toward the dot only
+               (into the 16 px gap), never away from it. It used to bleed both
+               ways (`-mx-2`), so the selected row was 8 px wider than the
+               timeline's own box and stuck out of whatever card held it
+               (mobile review C-25, the audit log). -->
+          <div class="flex-1 min-w-0 pb-6" [class]="(layout() === 'right' ? 'text-end' : '') + ' ' + (displayMode() === 'interactive' ? 'cursor-pointer rounded-lg px-2 ' + (layout() === 'right' ? '-me-2' : '-ms-2') + ' outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brandaccent-400 ' + (isSelected(item) ? 'bg-brandaccent-50 dark:bg-brandaccent-900/25' : 'hover:bg-gray-50 dark:hover:bg-gray-800/50') : '')"
                [attr.role]="displayMode() === 'interactive' ? 'button' : null"
                [attr.tabindex]="displayMode() === 'interactive' ? 0 : null"
                [attr.aria-pressed]="displayMode() === 'interactive' ? isSelected(item) : null"

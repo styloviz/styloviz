@@ -15,7 +15,7 @@ import {
 import { SvLiveAnnouncer, svWarnUnvirtualizedCeiling, svUniqueId, SvRevealFocusDirective, svCollectionTarget, svIsRtl, svLogicalArrowKey } from '@styloviz/core/a11y';
 import { SvErrorShellComponent, createDebouncer, resolveItemKey, warnOnDuplicateItemKeys, type SvDataError, type SvDataQuery, type SvItemKey } from '@styloviz/core/data';
 import { svCheckStyles } from '@styloviz/core/dev';
-import { SvStopPropagationDirective } from '@styloviz/core/directives';
+import { SvScrollEdgesDirective, SvStopPropagationDirective } from '@styloviz/core/directives';
 import { svToCsv, svDownloadCsv } from '@styloviz/core/export';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { injectSvLabels, SvLabelPipe } from '@styloviz/core/i18n';
@@ -238,9 +238,10 @@ const DENSITY_OPTIONS: readonly {
 @Component({
   selector: 'sv-data-table',
   standalone: true,
-  imports: [NgClass, DtAutoFocusDirective, SvIconComponent, SvErrorShellComponent, SvStopPropagationDirective, SvSpinnerArcComponent, SvLabelPipe, SvRevealFocusDirective],
+  imports: [NgClass, DtAutoFocusDirective, SvIconComponent, SvErrorShellComponent, SvStopPropagationDirective, SvSpinnerArcComponent, SvLabelPipe, SvRevealFocusDirective, SvScrollEdgesDirective],
   templateUrl: './data-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvDataTableComponent<T extends object = Record<string, unknown>> {
   /** The glyphs this template draws by name (FL-B4). */
@@ -374,7 +375,7 @@ export class SvDataTableComponent<T extends object = Record<string, unknown>> {
   density        = input<TableDensity>('comfortable');
   /** Max body height (CSS length) before the table scrolls. */
   maxHeight      = input<string | null>(null);
-  /** Show a hint when the table is horizontally scrollable. @default true */
+  /** Fade each side of the table that still hides columns, as a hint that it scrolls sideways; never over a pinned column. @default true */
   showScrollHint = input<boolean>(true);
   /** Callback returning extra Tailwind classes for a given row. */
   rowClassFn     = input<((row: T) => string) | null>(null);
@@ -1056,6 +1057,7 @@ export class SvDataTableComponent<T extends object = Record<string, unknown>> {
     }
     return sides;
   });
+  readonly pinnedEdges = computed(() => new Set(Object.values(this.stickySides()))); // no scroll-hint fade over a pinned side
 
   /**
    * The filter cell under a pinned header stays pinned with it — otherwise a

@@ -119,6 +119,7 @@ function niceMax(v: number): number {
   ],
   templateUrl: './live-update-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvLiveUpdateChartComponent implements OnInit {
   protected readonly labels = injectSvLabels('charts', SV_CHARTS_LABELS);

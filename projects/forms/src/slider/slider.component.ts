@@ -51,6 +51,7 @@ const FORCED_THUMB = 'forced-colors:[&::-webkit-slider-thumb]:bg-[ButtonText] fo
   imports: [SvFieldErrorComponent, SvNumberInputComponent],
   templateUrl: './slider.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

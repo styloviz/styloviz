@@ -12,7 +12,16 @@
   width is arithmetic — the printed X-dimension times the module count,
   quiet zones included.
 -->
-<div class="inline-block"
+<!--
+  ★ ON SCREEN the symbol may be narrower than its pixel geometry: `max-w-full`
+    here and `h-auto max-w-full` on the <svg> scale it into a box it would
+    otherwise run out of (41 px, in a phone-width card — mobile review C-44).
+    It is a vector, so the bars keep their proportions.
+    ON PAPER it may not: the printed width is the X-dimension times the module
+    count, and a symbol squeezed to fit a column is a different symbol. So
+    `print:max-w-none` on both — the print block's width stays the only say.
+-->
+<div class="inline-block max-w-full print:max-w-none"
      data-sv-barcode
      [attr.data-sv-symbology]="symbology()"
      [style.--sv-bc-print-width]="printWidth()">
@@ -34,7 +43,7 @@
   <svg [attr.width]="totalWidth()"
        [attr.height]="totalHeight()"
        [attr.viewBox]="'0 0 ' + totalWidth() + ' ' + totalHeight()"
-       class="block"
+       class="block h-auto max-w-full print:max-w-none"
        role="img"
        [attr.aria-label]="ariaLabel()"
        data-sv-svg>

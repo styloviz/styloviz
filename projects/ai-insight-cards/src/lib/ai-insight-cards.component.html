@@ -187,7 +187,7 @@
             <button type="button"
                     (click)="dismiss(card.insight.id)"
                     class="flex h-7 w-7 items-center justify-center rounded-full text-gray-300
-                           opacity-0 transition-all group-hover:opacity-100
+                           opacity-0 transition-all group-hover:opacity-100 [@media(hover:none)]:opacity-100
                            hover:bg-gray-100 hover:text-gray-500
                            dark:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-400"
                     [attr.aria-label]="labels.dismissInsight">
@@ -222,8 +222,10 @@
         </div>
         }
 
-        <!-- Actions + meta -->
-        <div class="mt-4 flex items-center justify-between gap-3">
+        <!-- Actions + meta. ★ Wraps, and the meta block has a floor: Accept /
+             Dismiss do not shrink, so in a narrow card the meta was squeezed to
+             one word per line (mobile review C-4). It moves under the buttons. -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3" data-sv-insight-card-footer>
           <div class="flex items-center gap-2">
             <button type="button"
                     (click)="accept(card.insight.id)"
@@ -243,7 +245,8 @@
               {{ labels.dismiss }}
             </button>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-gray-500 dark:text-gray-400">
+          <div class="flex min-w-[min(14rem,100%)] flex-wrap items-center gap-1.5 text-[10px] text-gray-500 dark:text-gray-400"
+               data-sv-insight-card-meta>
             <sv-icon name="clock" cssClass="h-3 w-3" [strokeWidth]="2" />
             {{ card.relativeText }} · {{ card.insight.source }}
             <span class="w-full" [attr.title]="card.confidenceText"
@@ -429,9 +432,9 @@
 <div class="animate-pulse overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-gray-700/60 dark:bg-gray-900">
   <div class="flex items-stretch gap-0">
     <div class="w-1.5 shrink-0 rounded-s-2xl bg-gray-200 dark:bg-gray-700"></div>
-    <div class="flex flex-1 items-center gap-5 p-5">
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-5 p-5">
       <div class="h-14 w-14 rounded-2xl bg-gray-200 dark:bg-gray-700 shrink-0"></div>
-      <div class="flex-1 space-y-2">
+      <div class="min-w-[min(16rem,100%)] flex-1 space-y-2">
         <div class="h-4 w-1/2 rounded bg-gray-200 dark:bg-gray-700"></div>
         <div class="h-3 w-3/4 rounded bg-gray-100 dark:bg-gray-800"></div>
       </div>
@@ -443,15 +446,22 @@
   </div>
 </div>
 } @else if (activeInsight()) {
+<!-- ★ The row wraps and the text has a floor. Side by side in a narrow card,
+     the icon and the actions (neither shrinks) left the text a strip a few
+     words wide with dead space under the icon (mobile review C-5). Below the
+     floor they are three rows — in a phone and in a narrow dashboard cell
+     alike, because it goes by the card's own width. By wrapping, not by a
+     container query: a card that is a query container has no intrinsic width,
+     and inside a centring flex parent it collapsed to nothing. -->
 <div class="group overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm
-            dark:border-gray-700/60 dark:bg-gray-900">
+            dark:border-gray-700/60 dark:bg-gray-900" data-sv-insight-inline>
   <div class="flex items-stretch">
 
     <!-- Priority accent bar (left side) -->
     <div [ngClass]="['bg-gradient-to-b', priorityAccentClass(activeInsight()!.priority)]"
          class="w-1.5 shrink-0"></div>
 
-    <div class="flex flex-1 flex-wrap items-center gap-5 p-5">
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-4 p-5">
 
       <!-- Left: icon + confidence ring -->
       <div class="relative shrink-0" role="img" [attr.aria-label]="labels.aiConfidence | svLabel: { percent: activeInsight()!.confidence }">
@@ -481,7 +491,7 @@
       </div>
 
       <!-- Middle: content -->
-      <div class="min-w-0 flex-1">
+      <div class="min-w-[min(16rem,100%)] flex-1" data-sv-insight-inline-text>
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
             {{ categoryLabel(activeInsight()!.category) }}
@@ -524,8 +534,9 @@
         </div>
       </div>
 
-      <!-- Right: navigation + actions -->
-      <div class="flex shrink-0 flex-col items-end gap-2">
+      <!-- Right: navigation + actions (at the end of their own row when wrapped) -->
+      <div class="ms-auto flex max-w-full shrink-0 flex-col items-end gap-2"
+           data-sv-insight-inline-actions>
         <!-- Prev / Next -->
         @if (visibleInsights().length > 1) {
         <div class="flex items-center gap-1">
@@ -652,9 +663,12 @@
       </button>
     </div>
 
-    <!-- Main header content -->
-    <div class="flex items-start justify-between gap-6">
-      <div class="flex items-start gap-4">
+    <!-- Main header content.
+         ★ Wraps, and the title block has a floor: the 96 px confidence ring does
+           not shrink, so on a phone it was pushed 27 px past the header and
+           clipped (mobile review C-6). It drops under the title there. -->
+    <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4" data-sv-insight-panel-header>
+      <div class="flex min-w-[min(14rem,100%)] flex-1 items-start gap-4">
         <!-- Category icon -->
         <div [ngClass]="categoryIconBg(activeInsight()!.category)"
              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl
@@ -664,7 +678,7 @@
             [cssClass]="'h-6 w-6 ' + categoryIconColor(activeInsight()!.category)"
             [strokeWidth]="1.6" />
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-gray-500 dark:text-gray-400">
               {{ categoryLabel(activeInsight()!.category) }}
@@ -789,10 +803,11 @@
   </div>
   }
 
-  <!-- Action bar -->
-  <div class="flex items-center justify-between gap-3 border-t border-gray-100
-              bg-gray-50/60 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/60">
-    <div class="flex items-center gap-2">
+  <!-- Action bar — wraps: two buttons and "6 insights remaining" are wider than a
+       phone, and the count was clipped by 8 px (C-7). -->
+  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-gray-100
+              bg-gray-50/60 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/60" data-sv-insight-panel-actions>
+    <div class="flex flex-wrap items-center gap-2">
       <button type="button"
               (click)="accept(activeInsight()!.id)"
               class="flex items-center gap-2 rounded-xl bg-gray-900 px-5 py-2.5

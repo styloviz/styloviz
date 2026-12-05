@@ -430,7 +430,13 @@ export class SvDockComponent {
   protected readonly tipClasses = computed(() =>
     [
       'pointer-events-none absolute z-20 w-max max-w-48 rounded-md bg-gray-900 px-2 py-1 text-xs font-medium text-white shadow-lg',
-      'opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-focus-within:opacity-100',
+      // ★ Hover, or KEYBOARD focus — `:focus-visible`, not `:focus-within`. A tap
+      //   or a click also focuses the item, and with `focus-within` its label
+      //   then stayed up until something else took focus: on a phone, for good
+      //   (mobile review B-6). `group-hover` is already limited to devices that
+      //   hover, so a touch screen shows no floating label at all; the item's
+      //   name is in the control either way.
+      'opacity-0 transition-opacity duration-100 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100',
       'motion-reduce:transition-none dark:bg-gray-100 dark:text-gray-900 forced-colors:border forced-colors:border-[CanvasText]',
       TIP[this.position()] ?? TIP.bottom,
     ].join(' '),

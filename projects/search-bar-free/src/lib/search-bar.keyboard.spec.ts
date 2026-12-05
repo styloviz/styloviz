@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { render, type ComponentInput } from '@testing-library/angular';
 import { until, quietFor } from '../../../../src/testing/async';
 import { SvSearchBarComponent, type SearchSuggestion } from './search-bar.component';
+import { resizeViewportHeight, rotateViewport } from '@testing/viewport-resize';
 
 /**
  * Keyboard control of the combobox.
@@ -253,12 +254,12 @@ describe('SvSearchBarComponent — blur closes the list, but not before a click 
     expect(fixture.componentInstance.isFocused()).toBe(true);
   });
 
-  it('reopens on focus after a resize suppressed it', async () => {
+  it('reopens on focus after a change of width suppressed it', async () => {
     const { fixture } = await setup({ suggestions: SUGGESTIONS });
     focusIn(fixture);
     expect(panel()).not.toBeNull();
 
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     fixture.detectChanges();
     expect(fixture.componentInstance.resizeSuppressed()).toBe(true);
     expect(panel()).toBeNull();
@@ -269,10 +270,19 @@ describe('SvSearchBarComponent — blur closes the list, but not before a click 
     expect(panel()).not.toBeNull();
   });
 
-  it('reopens on typing after a resize suppressed it', async () => {
+  it('keeps its suggestions when only the viewport height changes — the keyboard it raised itself', async () => {
+    const { fixture } = await setup({ suggestions: SUGGESTIONS });
+    focusIn(fixture);
+    resizeViewportHeight();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.resizeSuppressed()).toBe(false);
+    expect(panel()).not.toBeNull();
+  });
+
+  it('reopens on typing after a change of width suppressed it', async () => {
     const { fixture } = await setup({ suggestions: SUGGESTIONS, debounceMs: 0 });
     focusIn(fixture);
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     fixture.detectChanges();
     expect(panel()).toBeNull();
 

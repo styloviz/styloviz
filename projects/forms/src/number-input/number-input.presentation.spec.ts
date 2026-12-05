@@ -192,3 +192,31 @@ describe('SvNumberInputComponent — writeValue', () => {
     expect(fixture.componentInstance.value()).toBe(42);
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-51. In a field narrower than the input's
+ * intrinsic width the "+" button was pushed out past the border. jsdom lays
+ * nothing out, so these pin the classes that Chrome was measured with: at
+ * 150 px the group overflowed by 142 px without `min-w-0` and by 0 with it.
+ */
+describe('SvNumberInputComponent — a field narrower than its content', () => {
+  it('lets the box between the buttons shrink, so the buttons stay inside the border', async () => {
+    const { fixture } = await setup({ prefix: 'USD', suffix: '/mo', size: 'lg' });
+    const inner = el(fixture).querySelector<HTMLElement>('[data-sv-number-input-field]')!;
+    expect(inner.classList.contains('min-w-0')).toBe(true);
+    expect(inner.classList.contains('flex-1')).toBe(true);
+    // The steppers never give up their width; the field between them does.
+    for (const button of buttons(el(fixture))) expect(button.classList.contains('shrink-0')).toBe(true);
+    expect(field(el(fixture)).classList.contains('min-w-6')).toBe(true);
+  });
+
+  it('ellipsises a prefix and a suffix before the input goes under its floor', async () => {
+    const { fixture } = await setup({ prefix: 'USD', suffix: '/mo' });
+    const affixes = [...el(fixture).querySelectorAll<HTMLElement>('[data-sv-number-input-field] > span')];
+    expect(affixes.map((a) => a.textContent?.trim())).toEqual(['USD', '/mo']);
+    for (const affix of affixes) {
+      expect(affix.classList.contains('min-w-0')).toBe(true);
+      expect(affix.classList.contains('truncate')).toBe(true);
+    }
+  });
+});

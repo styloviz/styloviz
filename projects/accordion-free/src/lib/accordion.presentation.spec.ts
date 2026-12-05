@@ -108,6 +108,16 @@ describe('SvAccordionComponent — variants', () => {
 });
 
 describe('SvAccordionComponent — sizes', () => {
+  it('lets a long title wrap instead of cutting it off', async () => {
+    // The header is the only place a title is shown: truncated on a phone, the
+    // rest of the question was unreachable.
+    const f = await setup();
+    const title = el(f).querySelector('[data-sv-accordion-title]')!;
+    expect(title.classList.contains('truncate')).toBe(false);
+    expect(title.className).not.toMatch(/line-clamp/);
+    expect(title.classList.contains('break-words')).toBe(true);
+  });
+
   it.each([
     ['sm', 'px-4 py-2.5', 'text-sm', 'text-[11px]', 'px-4 pt-2 pb-4'],
     ['md', 'px-5 py-4', 'text-sm', 'text-xs', 'px-5 pt-3 pb-6'],
@@ -115,7 +125,7 @@ describe('SvAccordionComponent — sizes', () => {
   ])('scales header, title, subtitle and body together at %s', async (size, pad, title, sub, body) => {
     const f = await setup({ size: size as 'sm' | 'md' | 'lg' });
     expect(headers(f)[0].className).toContain(pad);
-    expect(el(f).querySelector('.truncate')!.className).toContain(title);
+    expect(el(f).querySelector('[data-sv-accordion-title]')!.className).toContain(title);
     expect(el(f).querySelector('.leading-none')!.className).toContain(sub);
     expect(panels(f)[0].querySelector('.leading-relaxed')!.className).toContain(body);
   });
@@ -140,7 +150,7 @@ describe('SvAccordionComponent — header semantics', () => {
 describe('SvAccordionComponent — open and closed styling', () => {
   it('recolours the title and rotates the chevron on open', async () => {
     const f = await setup();
-    const title = () => el(f).querySelector('.truncate')!.className;
+    const title = () => el(f).querySelector('[data-sv-accordion-title]')!.className;
     // ▲ `<sv-icon>`, not `<sv-icon-pro>`; the classes land on its own <svg>.
     const chevron = () => el(f).querySelector('sv-icon svg')!.getAttribute('class') ?? '';
 

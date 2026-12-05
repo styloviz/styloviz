@@ -177,7 +177,7 @@
         [attr.aria-label]="labels.confirmDownloadingFile | svLabel: { name: fileName() }"
         data-sv-state="confirm-unsafe-download"
       >
-        <p class="min-w-0 flex-1 text-xs font-medium text-danger-800 dark:text-danger-200">
+        <p class="min-w-[min(12rem,100%)] flex-1 text-xs font-medium text-danger-800 dark:text-danger-200">
           {{ labels.downloadAnywayPrompt | svLabel: { note: scanNote() || labels.flaggedUnsafe } }}
         </p>
         <button
@@ -211,7 +211,7 @@
         [attr.aria-label]="labels.confirmRemovingFile | svLabel: { name: fileName() }"
         data-sv-state="confirm-remove"
       >
-        <p class="min-w-0 flex-1 text-xs font-medium text-danger-800 dark:text-danger-200">
+        <p class="min-w-[min(12rem,100%)] flex-1 text-xs font-medium text-danger-800 dark:text-danger-200">
           {{ labels.confirmRemoveFilePrompt }}
         </p>
         <button
@@ -254,8 +254,11 @@
     -->
     @if (status() === 'error') {
       <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5" data-sv-state="upload-error">
+        <!-- The floor is what lets Retry drop under the message: `flex-1` alone
+             has a zero basis, so the row never wrapped and a narrow card left
+             the reason 46 px beside the button (mobile review C-29). -->
         @if (uploadErrorMessage()) {
-          <p class="min-w-0 flex-1 text-xs font-medium text-danger-700 dark:text-danger-300">
+          <p class="min-w-[min(12rem,100%)] flex-1 text-xs font-medium text-danger-700 dark:text-danger-300" data-sv-upload-error-text>
             {{ uploadErrorMessage() }}
           </p>
         }

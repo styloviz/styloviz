@@ -35,7 +35,7 @@ import {
   injectSvLabels,
   SvLabelPipe,
 } from '@styloviz/core/i18n';
-import { createPortalHost, svInlineAnchor, type SvPortalHost, svStackedPopup } from '@styloviz/core/overlay';
+import { createViewportResizeWatch, createPortalHost, svInlineAnchor, type SvPortalHost, svStackedPopup } from '@styloviz/core/overlay';
 import { SV_INPUT_FIELD_LABELS } from './input-field-free.labels';
 
 import { registerDatePickerIcons } from './date-picker.component.icons';
@@ -539,11 +539,18 @@ export class SvDatePickerComponent implements OnInit, OnDestroy, ControlValueAcc
     if (this.isOpen()) this.close(true);
   }
 
+  /** Tells a rotation (close) from an address bar or a keyboard (re-anchor). */
+  private readonly _viewport = createViewportResizeWatch();
+
   @HostListener('window:resize')
   onResize(): void {
-    // Viewport resize invalidates the layout — close rather than reposition
-    // with now-stale coordinates (docs/dropdown-instruction.md §8).
-    if (this.isOpen()) this.close();
+    const verdict = this._viewport.verdict();
+    if (!this.isOpen()) return;
+    // ★ Only a change of WIDTH closes. On a phone the address bar collapsing and
+    //   the keyboard opening are both `resize` events, and closing on them shut
+    //   the panel on the gesture meant to use it (`createViewportResizeWatch`).
+    if (verdict === 'close') { this.close(); return; }
+    this._scrollHandler();
   }
 
   // ─── Public API ───────────────────────────────────────────────────────────

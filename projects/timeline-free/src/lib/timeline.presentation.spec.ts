@@ -407,6 +407,26 @@ describe('SvTimelineComponent — interactive selection', () => {
     expect(rows(f).map((r) => r.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
   });
 
+  /**
+   * Mobile review 2026-12-01, C-25. The highlight bled 8 px on BOTH sides, so a
+   * selected row was wider than the timeline and stuck out of the audit log's
+   * card. It may only bleed toward the dot, into the gap that is already there.
+   */
+  it('bleeds its highlight toward the dot only, on whichever side the dot is', async () => {
+    const left = await setup({ items: ITEMS, displayMode: 'interactive' });
+    for (const r of rows(left)) {
+      expect(r.classList.contains('-mx-2')).toBe(false);
+      expect(r.classList.contains('-ms-2')).toBe(true);
+      expect(r.classList.contains('-me-2')).toBe(false);
+      expect(r.classList.contains('px-2')).toBe(true);
+    }
+    const right = await setup({ items: ITEMS, displayMode: 'interactive', layout: 'right' });
+    for (const r of rows(right)) {
+      expect(r.classList.contains('-me-2')).toBe(true);
+      expect(r.classList.contains('-ms-2')).toBe(false);
+    }
+  });
+
   it('▲ carries no button role or tabindex outside interactive mode', async () => {
     // The row is still clickable markup, so the guard in `onItemActivate` is the
     // only thing stopping a stray click from selecting in, say, feed mode.

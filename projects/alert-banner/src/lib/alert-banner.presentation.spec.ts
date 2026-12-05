@@ -299,7 +299,7 @@ describe('SvAlertBannerComponent — content and actions', () => {
     for (const variant of VARIANTS) {
       const f = await setup({ variant, actions: ACTIONS, message: 'x' });
       primaries.add(f.componentInstance.primaryActionClass());
-      expect(f.componentInstance.ghostActionClass()).toContain('opacity-70');
+      expect(f.componentInstance.ghostActionClass()).toContain('opacity-85');
     }
     expect(primaries.size).toBe(VARIANTS.length);
   });

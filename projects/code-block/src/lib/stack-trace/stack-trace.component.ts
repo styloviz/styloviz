@@ -87,6 +87,7 @@ const COPY_FEEDBACK_MS = 2000;
   selector: 'sv-stack-trace',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   imports: [NgTemplateOutlet, SvCheckIcon, SvChevronRightIcon, SvCopyIcon],
   templateUrl: './stack-trace.component.html',
 })

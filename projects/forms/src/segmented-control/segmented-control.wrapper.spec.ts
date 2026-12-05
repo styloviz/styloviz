@@ -33,10 +33,12 @@ describe('SvSegmentedControlComponent — the swatch and underline variants', ()
     expect(w).not.toContain('bg-gray-100');
   });
 
-  it('gives the underline variant a bottom border on the wrapper and the buttons', async () => {
+  it('gives the underline variant a baseline on the wrapper and a bottom border on the buttons', async () => {
     const { fixture } = await setup({ value: 'a', variant: 'underline' });
     const c = fixture.componentInstance;
-    expect(c.wrapperClass()).toContain('border-b');
+    // An inset shadow, not a border the tabs hang over: the wrapper scrolls (C-55).
+    expect(c.wrapperClass()).toContain('shadow-[inset_0_-1px_0_var(--color-gray-200)]');
+    expect(c.wrapperClass()).toContain('dark:shadow-[inset_0_-1px_0_var(--color-gray-700)]');
     expect(c.buttonClass(OPTIONS[0])).toContain('border-primary-600'); // selected
     expect(c.buttonClass(OPTIONS[1])).toContain('border-transparent'); // not selected
   });
@@ -47,7 +49,9 @@ describe('SvSegmentedControlComponent — the swatch and underline variants', ()
     // row, not as nothing.
     const { fixture } = await setup({ value: 'a', variant: 'wat' as never });
     const c = fixture.componentInstance;
-    expect(c.wrapperClass()).toBe('inline-flex items-center transition-all duration-150');
+    expect(c.wrapperClass()).toContain('inline-flex');
+    expect(c.wrapperClass()).toContain('max-w-full');
+    expect(c.wrapperClass()).not.toMatch(/rounded-xl|gap-1|shadow-/);
     expect(c.buttonClass(OPTIONS[0])).toContain('inline-flex');
   });
 
@@ -58,5 +62,48 @@ describe('SvSegmentedControlComponent — the swatch and underline variants', ()
       seen.add(fixture.componentInstance.wrapperClass());
     }
     expect(seen.size).toBe(5);
+  });
+});
+
+/**
+ * Mobile review 2026-12-01, C-55. Five segments in a phone-width form ran 16 px
+ * out of it with the last one cut off. The control is one line by design, so it
+ * scrolls sideways inside itself. Rendered in headless Chrome at 230 px.
+ */
+describe('SvSegmentedControlComponent — a track wider than its box', () => {
+  const OPTIONS: SegmentOption[] = [
+    { value: 'a', label: 'A' },
+    { value: 'b', label: 'B' },
+  ];
+
+  async function setup(inputs: Partial<ComponentInput<SvSegmentedControlComponent>> = {}) {
+    TestBed.resetTestingModule();
+    return render(SvSegmentedControlComponent, {
+      inputs: { options: OPTIONS, ...inputs } as ComponentInput<SvSegmentedControlComponent>,
+    });
+  }
+
+  for (const variant of ['default', 'pills', 'underline', 'bordered'] as const) {
+    it(`${variant}: scrolls inside itself, one way only, and no segment gives up its label`, async () => {
+      const { fixture } = await setup({ value: 'a', variant });
+      const c = fixture.componentInstance;
+      for (const cls of ['max-w-full', 'overflow-x-auto', 'overflow-y-hidden']) expect(c.wrapperClass()).toContain(cls);
+      expect(c.buttonClass(OPTIONS[0])).toContain('shrink-0');
+      expect(c.buttonClass(OPTIONS[0])).toContain('whitespace-nowrap');
+      // Nothing may hang out of a scroller: the underline's tabs no longer do.
+      expect(c.buttonClass(OPTIONS[0])).not.toContain('-mb-px');
+    });
+  }
+
+  it('draws the focus ring inside a segment where the track has no padding for it', async () => {
+    for (const [variant, inset] of [['default', false], ['bordered', false], ['pills', true], ['underline', true]] as const) {
+      const { fixture } = await setup({ value: 'a', variant });
+      expect(fixture.componentInstance.buttonClass(OPTIONS[0]).includes('focus-visible:ring-inset'), variant).toBe(inset);
+    }
+  });
+
+  it('leaves the swatch variant wrapping, as it always has', async () => {
+    const { fixture } = await setup({ value: 'a', variant: 'swatch' });
+    expect(fixture.componentInstance.wrapperClass()).toBe('flex flex-wrap items-center gap-2');
   });
 });

@@ -44,6 +44,7 @@ export type { RangeChartDataset };
   ],
   templateUrl: './range-column-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvRangeColumnChartComponent {
   protected readonly labels = injectSvLabels('charts', SV_CHARTS_LABELS);

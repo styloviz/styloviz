@@ -32,6 +32,7 @@ import {
   svSuccessorIndex,
   type SvOverlayHandle,
   type SvPortalHost,
+  createViewportResizeWatch,
 } from '@styloviz/core/overlay';
 import { NgTemplateOutlet } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -988,10 +989,19 @@ export class SvToolbarComponent implements OnDestroy {
     this.closeMenu(false);
   }
 
-  /** A resize invalidates the coordinates, and usually the overflow split too. */
+  /** Tells a rotation (close) from an address bar or a keyboard (re-anchor). */
+  private readonly _viewport = createViewportResizeWatch();
+
+  /** A change of WIDTH invalidates the coordinates, and usually the overflow split too. */
   @HostListener('window:resize')
   onWindowResize(): void {
-    if (this.menuOpen()) this.closeMenu(false);
+    const verdict = this._viewport.verdict();
+    if (!this.menuOpen()) return;
+    // ★ Only a change of WIDTH closes. On a phone the address bar collapsing and
+    //   the keyboard opening are both `resize` events, and closing on them shut
+    //   the panel on the gesture meant to use it (`createViewportResizeWatch`).
+    if (verdict === 'close') { this.closeMenu(false); return; }
+    this._scrollHandler();
   }
 
   /**

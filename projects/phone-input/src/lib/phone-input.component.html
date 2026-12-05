@@ -69,7 +69,9 @@
           -->
           <sv-phone-flag aria-hidden="true" [code]="activeCountry().code" class="block h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px]" />
           <span [id]="buttonId + '-dial'" class="tabular-nums">{{ activeCountry().dialCode }}</span>
-          <span [id]="buttonId + '-code'" class="text-[10px] font-semibold text-gray-500 dark:text-gray-400">{{ activeCountry().code }}</span>
+          <!-- `&ngsp;`: axe joins the two spans' text with nothing between, and
+               "+1US" is a word the name "+1 US …" does not hold (m-76). -->
+          <span [id]="buttonId + '-code'" class="text-[10px] font-semibold text-gray-500 dark:text-gray-400">&ngsp;{{ activeCountry().code }}</span>
           <span [id]="buttonId + '-name'" hidden>{{ pickerAriaLabel() }}</span>
           <sv-icon name="chevron-down"
                    cssClass="h-3 w-3 text-gray-500 dark:text-gray-400"
@@ -116,7 +118,7 @@
           [style.width]="panelStyle()['width']"
           [style.maxHeight]="panelStyle()['maxHeight']"
           [style.maxWidth]="panelStyle()['maxWidth']"
-          class="max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto rounded-md border
+          class="max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto overscroll-contain rounded-md border
                  border-gray-200 bg-white py-1 shadow-lg outline-none dark:border-gray-700 dark:bg-gray-800"
           (keydown)="onListKeydown($event)">
           @for (c of availableCountries(); track c.code; let i = $index) {

@@ -132,8 +132,12 @@
     }
 
     <!-- ── Title + subtitle ───────────────────────────────────────── -->
+    <!-- The title WRAPS. It used to be one truncated line, which on a phone cut a
+         question off mid-sentence with no way to read the rest — the header is
+         the only place the title is shown. `break-words` keeps one long token
+         (a URL, an identifier) inside the row. -->
     <span class="min-w-0 flex-1">
-      <span [ngClass]="titleClasses(item)" class="block truncate">
+      <span [ngClass]="titleClasses(item)" class="block break-words" data-sv-accordion-title>
         <ng-container [ngTemplateOutlet]="markedTpl"
                       [ngTemplateOutletContext]="{ $implicit: item.title }" />
       </span>

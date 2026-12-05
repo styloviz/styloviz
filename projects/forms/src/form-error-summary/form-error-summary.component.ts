@@ -140,6 +140,7 @@ export type SvFormErrorReachFailure = 'not-found' | 'not-focusable';
   imports: [SvIconComponent],
   templateUrl: './form-error-summary.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block empty:hidden' }, // sv-i18n-ignore: Tailwind classes
 })
 export class SvFormErrorSummaryComponent {
   /** The glyphs this template draws by name (FL-B4). */

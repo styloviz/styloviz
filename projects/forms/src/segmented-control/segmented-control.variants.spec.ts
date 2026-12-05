@@ -59,7 +59,7 @@ describe('SvSegmentedControlComponent — sizes and variants', () => {
   it.each([
     ['default', 'bg-gray-100'],
     ['pills', 'gap-1'],
-    ['underline', 'border-b'],
+    ['underline', 'shadow-[inset_0_-1px_0_var(--color-gray-200)]'],
     ['bordered', 'rounded-xl border'],
     ['swatch', 'flex-wrap'],
   ])('wraps the %s variant in its own chrome', async (variant, cls) => {

@@ -69,6 +69,7 @@ interface DrilldownBar {
   ],
   templateUrl: './column-drilldown-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvColumnDrilldownChartComponent {
   /** @internal Accessible names — English unless `provideSvLabels({ charts })` says otherwise. */

@@ -9,5 +9,7 @@ export { SvAutosizeDirective } from './autosize.directive';
 export { SvStopPropagationDirective } from './stop-propagation.directive';
 export { SvRevealDirective } from './reveal.directive';
 export { SvPauseOffscreenDirective } from './pause-offscreen.directive';
+// Which sides of a horizontal scroller still hide content — for an edge fade drawn outside it (C-1).
+export { SvScrollEdgesDirective } from './scroll-edges.directive';
 // Global move listeners for the span of a drag only — see the file header (1.0 audit, M2).
 export { svListenWhile, type SvListenTarget, type SvListenWhileRef } from './listen-while';

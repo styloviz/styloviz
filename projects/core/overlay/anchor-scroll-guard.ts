@@ -18,6 +18,8 @@
  */
 
 /** Viewport position of the anchor. Only the origin matters for pinning. */
+import { svViewportWidth, svViewportWidthChanged } from './viewport-resize';
+
 interface AnchorPosition {
   readonly top: number;
   readonly left: number;
@@ -32,6 +34,21 @@ export interface SvAnchorScrollGuardOptions {
 
   /** Run when the anchor has genuinely moved — typically `close()`. */
   readonly onMoved: () => void;
+
+  /**
+   * Re-anchor the panel to its trigger. When given, an anchor that moved but
+   * is still on screen is FOLLOWED rather than closed; `onMoved` is kept for
+   * the anchor that has left the viewport.
+   *
+   * ★ FOR A PANEL THE USER TYPES INTO. A panel with a search box makes the
+   *   page move by being used: focusing the box raises a phone's keyboard, and
+   *   the browser scrolls the box into view — a scroll that genuinely moves the
+   *   trigger, some hundreds of milliseconds later, long after any grace window.
+   *   Closing on it shut the panel on the first keystroke's worth of use
+   *   (mobile review 2026-12-01, B-2). Following is always correct while the
+   *   trigger can still be pointed at.
+   */
+  readonly onFollow?: () => void;
 
   /** Portal host — scrolling inside the panel is not the anchor moving. */
   readonly portal?: () => Element | null | undefined;
@@ -55,6 +72,18 @@ export interface SvAnchorScrollGuard {
   readonly handler: (event: Event) => void;
   /** Call immediately after the panel is inserted and positioned. */
   capture(): void;
+  /**
+   * Whether the viewport is a different WIDTH from when the panel opened
+   * (`capture()`): the test a `resize` handler makes before it closes.
+   *
+   * A resize EVENT is not the layout having changed, for the same reason a
+   * scroll event is not the page having moved. A phone's address bar and its
+   * keyboard both fire `resize` while the trigger stays where it is; only a
+   * change of width (a rotation, a dragged window) is a reason to close. A
+   * height-only resize re-anchors. See `createViewportResizeWatch`, which is
+   * this test for a host with no scroll guard.
+   */
+  viewportWidthChanged(): boolean;
   /** Cancel any pending frame. Call from `ngOnDestroy`. */
   destroy(): void;
 }
@@ -84,6 +113,7 @@ export function createAnchorScrollGuard(
 
   let anchorAt: AnchorPosition | null = null;
   let capturedAt = 0;
+  let widthAt: number | null = null;
   let rafId: number | null = null;
 
   const read = (): AnchorPosition | null => {
@@ -93,6 +123,14 @@ export function createAnchorScrollGuard(
     return { top: rect.top, left: rect.left };
   };
 
+  /** Is any part of the anchor still inside the viewport? */
+  const anchorOnScreen = (): boolean => {
+    const el = options.anchor();
+    if (!el || typeof el.getBoundingClientRect !== 'function' || typeof window === 'undefined') return false;
+    const rect = el.getBoundingClientRect();
+    return rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth;
+  };
+
   const handler = (event: Event): void => {
     if (!options.isOpen()) return;
 
@@ -100,7 +138,11 @@ export function createAnchorScrollGuard(
     const portal = options.portal?.();
     if (portal && isNode(target) && portal.contains(target)) return;
 
-    if (graceMs > 0 && now() - capturedAt < graceMs) return;
+    // The grace window forgives a CLOSE. A host that follows its anchor has
+    // nothing to be forgiven for, and holding it still would leave the panel
+    // behind while the page settles.
+    const inGrace = graceMs > 0 && now() - capturedAt < graceMs;
+    if (inGrace && !options.onFollow) return;
     if (rafId !== null) return;
 
     rafId = requestAnimationFrame(() => {
@@ -118,6 +160,13 @@ export function createAnchorScrollGuard(
         return;
       }
 
+      if (options.onFollow && anchorOnScreen()) {
+        anchorAt = current;
+        options.onFollow();
+        return;
+      }
+      if (inGrace) return;
+
       options.onMoved();
     });
   };
@@ -127,6 +176,10 @@ export function createAnchorScrollGuard(
     capture(): void {
       anchorAt = read();
       capturedAt = now();
+      widthAt = svViewportWidth();
+    },
+    viewportWidthChanged(): boolean {
+      return svViewportWidthChanged(widthAt);
     },
     destroy(): void {
       if (rafId !== null) {

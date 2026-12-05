@@ -109,6 +109,7 @@ const COPY_FEEDBACK_MS = 2000;
   imports: [NgTemplateOutlet, SvArrowDownIcon, SvCheckIcon, SvCopyIcon],
   templateUrl: './terminal.component.html',
   host: {
+    class: 'block',
     // ★★ ON THE HOST, NOT ON AN INNER DIV. Clicking anywhere in the terminal
     //    focuses the prompt — but a `(click)` in the template puts an
     //    interaction handler on a non-focusable element, and the honest fixes

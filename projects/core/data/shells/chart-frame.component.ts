@@ -41,6 +41,7 @@ import { svUniqueId } from '@styloviz/core/a11y';
   imports: [SvSkeletonShellComponent, SvErrorShellComponent, SvEmptyShellComponent, SvDataSummaryTableComponent],
   templateUrl: './chart-frame.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvChartFrameComponent {
   protected readonly labels = injectSvLabels('core', SV_CORE_LABELS);
@@ -136,6 +137,13 @@ export class SvChartFrameComponent {
     const h = this.height();
     return `${Number.isFinite(h) && h > 0 ? h : 240}px`;
   });
+
+  /**
+   * The loading skeleton's bar area: the frame less the axis bone the `chart`
+   * skeleton draws under its bars (a 0.625rem bone and a 0.75rem gap), so the
+   * placeholder is exactly as tall as the plot it stands in for.
+   */
+  protected readonly skeletonPlotHeight = computed(() => `calc(${this.heightPx()} - 1.375rem)`);
 
   constructor() {
     svCheckStyles('[--sv-scan:@styloviz/core/data]');

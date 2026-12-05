@@ -47,6 +47,11 @@ ng build --stats-json                  # exact: what the production build ships
 ng g @styloviz/core:sources --from-build
 ```
 
+`--check` reads what the lines say, not how they are written. The Angular CLI
+runs your formatter (Prettier, oxfmt) on the stylesheet as soon as the schematic
+has written it, so the quotes or the spacing on disk may differ from what was
+written; the list is still up to date.
+
 A broad `@source` for `node_modules/@styloviz` scans every installed package. With an install
 bundle that is every package, so even an empty app builds a 434 kB stylesheet
 and an initial bundle over Angular's 500 kB budget warning. `ng add` runs this

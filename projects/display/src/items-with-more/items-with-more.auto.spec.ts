@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { render, type ComponentInput } from '@testing-library/angular';
 import { SvItemsWithMoreComponent } from './items-with-more.component';
 import { until } from '../../../../src/testing/async';
+import { resizeViewportHeight, rotateViewport } from '@testing/viewport-resize';
 
 /**
  * `autoOverflow`, the panel's placement arithmetic, and the resize path — the
@@ -320,13 +321,21 @@ describe('SvItemsWithMoreComponent — where the panel goes', () => {
     expect(f.componentInstance.panelStyle()).toEqual({});
   });
 
-  it('closes on a window resize', async () => {
+  it('closes when the viewport width changes', async () => {
     const f = await setup({ maxVisible: 3, moreDropdown: true });
     open(f);
     expect(panel()).not.toBeNull();
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     f.detectChanges();
     expect(panel()).toBeNull();
+  });
+
+  it('stays open when only the viewport height changes — an address bar or a keyboard', async () => {
+    const f = await setup({ maxVisible: 3, moreDropdown: true });
+    open(f);
+    resizeViewportHeight();
+    f.detectChanges();
+    expect(panel()).not.toBeNull();
   });
 
   it('gives focus back to the trigger on Escape, but not on a plain close', async () => {

@@ -350,4 +350,134 @@ describe('createAnchorScrollGuard', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  // A resize EVENT is not the layout having changed, any more than a scroll
+  // event is the page having moved. A phone's address bar and keyboard change
+  // the HEIGHT; only a change of width is a reason for the host to close.
+  describe('viewportWidthChanged', () => {
+    const real = { width: window.innerWidth, height: window.innerHeight };
+    const resizeTo = (width: number, height: number): void => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      Object.defineProperty(window, 'innerHeight', { configurable: true, value: height });
+    };
+    afterEach(() => resizeTo(real.width, real.height));
+
+    const openGuard = () => {
+      const anchor = fakeAnchor();
+      const guard = createAnchorScrollGuard({ anchor: () => anchor.el, isOpen: () => true, onMoved: vi.fn() });
+      guard.capture();
+      return guard;
+    };
+
+    it('is false when only the height changed since the panel opened', () => {
+      resizeTo(360, 800);
+      const guard = openGuard();
+      resizeTo(360, 460);
+      expect(guard.viewportWidthChanged()).toBe(false);
+    });
+
+    it('is true when the width changed since the panel opened', () => {
+      resizeTo(360, 800);
+      const guard = openGuard();
+      resizeTo(800, 360);
+      expect(guard.viewportWidthChanged()).toBe(true);
+    });
+
+    it('measures from the latest capture, so a reopened panel starts clean', () => {
+      resizeTo(360, 800);
+      const guard = openGuard();
+      resizeTo(800, 360);
+      guard.capture(); // the panel reopened in landscape
+      resizeTo(800, 410);
+      expect(guard.viewportWidthChanged()).toBe(false);
+    });
+
+    it('is false before any capture — an unmeasured width is not a rotation', () => {
+      const anchor = fakeAnchor();
+      const guard = createAnchorScrollGuard({ anchor: () => anchor.el, isOpen: () => true, onMoved: vi.fn() });
+      expect(guard.viewportWidthChanged()).toBe(false);
+    });
+  });
+
+  // A panel the user types into moves the page by being used: its search box
+  // raises a phone's keyboard and the browser scrolls it into view. That is a
+  // real move of the trigger — and the opposite of a reason to close.
+  describe('onFollow', () => {
+    const rectAnchor = (top: number) => {
+      const state = { top };
+      return {
+        state,
+        el: {
+          getBoundingClientRect: () => ({
+            top: state.top, left: 50, bottom: state.top + 40, right: 250,
+          }),
+        } as unknown as Element,
+      };
+    };
+
+    it('follows an anchor that moved but is still on screen, and does not close', async () => {
+      const onMoved = vi.fn();
+      const onFollow = vi.fn();
+      const anchor = rectAnchor(300);
+      const guard = createAnchorScrollGuard({ anchor: () => anchor.el, isOpen: () => true, onMoved, onFollow });
+      guard.capture();
+
+      anchor.state.top = 120; // the keyboard's scroll-into-view
+      guard.handler(new Event('scroll'));
+      await nextFrame();
+
+      expect(onFollow).toHaveBeenCalledTimes(1);
+      expect(onMoved).not.toHaveBeenCalled();
+    });
+
+    it('re-baselines after following, so a scroll that moves nothing more is ignored', async () => {
+      const onFollow = vi.fn();
+      const anchor = rectAnchor(300);
+      const guard = createAnchorScrollGuard({ anchor: () => anchor.el, isOpen: () => true, onMoved: vi.fn(), onFollow });
+      guard.capture();
+
+      anchor.state.top = 120;
+      guard.handler(new Event('scroll'));
+      await nextFrame();
+      guard.handler(new Event('scroll'));
+      await nextFrame();
+
+      expect(onFollow).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes once the anchor has left the viewport', async () => {
+      const onMoved = vi.fn();
+      const onFollow = vi.fn();
+      const anchor = rectAnchor(300);
+      const guard = createAnchorScrollGuard({ anchor: () => anchor.el, isOpen: () => true, onMoved, onFollow });
+      guard.capture();
+
+      anchor.state.top = -400; // scrolled off the top
+      guard.handler(new Event('scroll'));
+      await nextFrame();
+
+      expect(onMoved).toHaveBeenCalledTimes(1);
+      expect(onFollow).not.toHaveBeenCalled();
+    });
+
+    it('follows inside the grace window too, but still forgives the close', async () => {
+      const onMoved = vi.fn();
+      const onFollow = vi.fn();
+      const anchor = rectAnchor(300);
+      const guard = createAnchorScrollGuard({
+        anchor: () => anchor.el, isOpen: () => true, onMoved, onFollow, graceMs: 10_000,
+      });
+      guard.capture();
+
+      anchor.state.top = 120;
+      guard.handler(new Event('scroll'));
+      await nextFrame();
+      expect(onFollow).toHaveBeenCalledTimes(1);
+
+      anchor.state.top = -400;
+      guard.handler(new Event('scroll'));
+      await nextFrame();
+      expect(onMoved).not.toHaveBeenCalled(); // off screen, but inside the grace window
+    });
+  });
 });

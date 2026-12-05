@@ -212,3 +212,53 @@ describe('SvRatingComponent', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-53. jsdom lays nothing out, so these pin the
+ * structure Chrome was measured with (the kit's compiled stylesheet, a 262 px
+ * card): the summary was 416 px wide and cut by 77 px on the left before, and
+ * fits at 600, 300, 262, 240 and 200 px after; ten `xl` icons ran to 519 px
+ * before and wrap inside 260 px after.
+ */
+describe('SvRatingComponent — a box narrower than the rating', () => {
+  it('puts the summary\'s preferred width on the host, where a percentage cap can hold', async () => {
+    const { fixture } = await setup({ summary: true, distribution: [58, 42, 96, 210, 1187] });
+    const host = fixture.nativeElement as HTMLElement;
+    for (const cls of ['block', 'w-104', 'max-w-full']) expect(host.classList.contains(cls), cls).toBe(true);
+
+    const figure = host.querySelector<HTMLElement>('[role="img"]')!;
+    // No fixed width of its own any more — that is what could not be capped.
+    expect(figure.className).not.toContain('w-[26rem]');
+    expect(figure.classList.contains('w-full')).toBe(true);
+    // Stacked by default, side by side from 17rem of its own container.
+    expect(figure.classList.contains('flex-col')).toBe(true);
+    expect(figure.classList.contains('@[17rem]:flex-row')).toBe(true);
+    expect(figure.parentElement!.classList.contains('@container')).toBe(true);
+  });
+
+  it('keeps an interactive rating an inline control — the host takes no box classes', async () => {
+    const { fixture } = await setup({ value: 3 });
+    const host = fixture.nativeElement as HTMLElement;
+    for (const cls of ['block', 'w-104', 'max-w-full']) expect(host.classList.contains(cls), cls).toBe(false);
+  });
+
+  it('keeps a class the consumer put on the host', async () => {
+    TestBed.resetTestingModule();
+    const { fixture } = await render(`<sv-rating class="mt-6" [summary]="true" [distribution]="[1, 1, 1, 1, 1]" />`, {
+      imports: [SvRatingComponent],
+    });
+    const host = (fixture.nativeElement as HTMLElement).querySelector('sv-rating')!;
+    expect(host.classList.contains('mt-6')).toBe(true);
+    expect(host.classList.contains('w-104')).toBe(true);
+  });
+
+  it('lets the icons wrap and the value label drop under them', async () => {
+    await setup({ value: 4, max: 10, size: 'xl' });
+    const control = slider();
+    for (const box of [control, control.parentElement!, control.parentElement!.parentElement!]) {
+      expect(box.classList.contains('max-w-full')).toBe(true);
+    }
+    expect(control.classList.contains('flex-wrap')).toBe(true);
+    expect(control.parentElement!.classList.contains('flex-wrap')).toBe(true);
+  });
+});

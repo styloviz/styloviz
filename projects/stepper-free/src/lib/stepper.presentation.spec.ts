@@ -211,7 +211,8 @@ describe('SvStepperComponent — labels and descriptions', () => {
 
   it('renders nothing for a step that has no description', async () => {
     const f = await setup({ showDescriptions: true });
-    expect((f.nativeElement as HTMLElement).querySelectorAll('p')).toHaveLength(2);
+    // Per step — the caption under the rail (C-64) repeats the current step's, and is not counted.
+    expect((f.nativeElement as HTMLElement).querySelectorAll('[data-sv-step-text] p')).toHaveLength(2);
   });
 
   it('marks an optional step in the label row', async () => {
@@ -457,3 +458,78 @@ describe('SvStepperComponent — variant smoke matrix', () => {
     expect((f.nativeElement as HTMLElement).textContent).not.toContain('Account');
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-64. Five equal columns in a 262 px card are 52 px
+ * each, and the labels ran into their neighbours. jsdom lays nothing out, so
+ * these pin the structure Chrome was measured with; the widths are in
+ * `stepper.narrow.spec.ts`.
+ */
+describe('SvStepperComponent — a box too narrow for a label per step', () => {
+  const text = (f: Fixture) => [...(f.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-sv-step-text]')];
+  const caption = (f: Fixture) => (f.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-sv-stepper-narrow-caption]');
+
+  for (const variant of ['line', 'tracker'] as const) {
+    it(`${variant}: every step's text switches with the stepper's own width, at the same point as the caption`, async () => {
+      const f = await setup({ variant, showDescriptions: true });
+      const width = /@\[([\d.]+)rem\]/;
+      const boxes = text(f);
+      expect(boxes).toHaveLength(STEPS.length);
+      for (const box of boxes) {
+        expect(box.classList.contains('sr-only')).toBe(true);
+        expect(box.classList.contains('hidden')).toBe(false); // out of sight, still in the accessibility tree
+        expect(box.classList.contains('self-stretch')).toBe(true);
+        expect(box.classList.contains('break-words')).toBe(true);
+        expect(Number(width.exec(box.className)![1])).toBe(STEPS.length * 5.5);
+      }
+      const cap = caption(f)!;
+      expect(Number(width.exec(cap.className)![1])).toBe(STEPS.length * 5.5);
+      expect(cap.closest('.\\@container')).toBeTruthy();
+      expect(boxes[0].closest('.\\@container')).toBe(cap.closest('.\\@container'));
+    });
+
+    it(`${variant}: the caption names the current step and is decorative`, async () => {
+      const f = await setup({ variant, activeIndex: 1 });
+      const cap = caption(f)!;
+      expect(cap.textContent).toContain(STEPS[1].label);
+      expect(cap.getAttribute('aria-hidden')).toBe('true');
+    });
+  }
+
+  /**
+   * ★ A query container has no intrinsic width. Inside a shrink-to-fit parent
+   *   (a centring flex row) the whole stepper was 0 px wide until its box was
+   *   given one — the threshold — and the host was allowed to give way in a
+   *   parent narrower than that. Measured in headless Chrome: 352 px for four
+   *   steps with room, the parent's width without.
+   */
+  for (const variant of ['line', 'tracker'] as const) {
+    it(`${variant}: the query container keeps an intrinsic width, and the host can shrink below it`, async () => {
+      const f = await setup({ variant });
+      const host = f.nativeElement as HTMLElement;
+      const box = host.querySelector<HTMLElement>('[data-sv-stepper-box]')!;
+      expect(box.classList.contains('@container')).toBe(true);
+      expect(box.classList.contains(`[contain-intrinsic-inline-size:${STEPS.length * 5.5}rem]`)).toBe(true);
+      // Zero specificity: a width class the consumer puts on the host still wins.
+      expect(host.classList.contains('[:where(&)]:min-w-0')).toBe(true);
+      expect(host.classList.contains('[:where(&)]:max-w-full')).toBe(true);
+      expect(host.classList.contains('max-w-full')).toBe(false);
+    });
+  }
+
+  it('draws no caption for a vertical stepper or for dots, which have no labels to lose', async () => {
+    expect(caption(await setup({ orientation: 'vertical' }))).toBeNull();
+    expect(caption(await setup({ variant: 'dot' }))).toBeNull();
+  });
+
+  it('keeps the full name on every step button whatever is on screen', async () => {
+    const f = await setup({ variant: 'line' });
+    const buttons = [...(f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="listitem"] > button')];
+    expect(buttons).toHaveLength(STEPS.length);
+    // Named by `aria-label` when there is one, otherwise by its own text — which is why
+    // the text is taken out of SIGHT (`sr-only`) and never out of the tree (`hidden`).
+    buttons.forEach((button, i) =>
+      expect(button.getAttribute('aria-label') ?? button.textContent ?? '').toContain(STEPS[i].label));
+  });
+});
+

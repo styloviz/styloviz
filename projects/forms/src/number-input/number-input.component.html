@@ -29,10 +29,14 @@
       <sv-icon name="minus" [cssClass]="iconSize()" [strokeWidth]="2" />
     </button>
 
-    <!-- Inner prefix + input + suffix -->
-    <div class="flex flex-1 items-center">
+    <!-- Inner prefix + input + suffix.
+         ★ `min-w-0`: without it this box cannot shrink below the input's
+           intrinsic width (~218 px in Chrome), so in a narrow field the "+"
+           button was pushed out past the border (mobile review C-51). The
+           affixes ellipsise before the input drops under its 24 px floor. -->
+    <div class="flex min-w-0 flex-1 items-center" data-sv-number-input-field>
       @if (effectivePrefix()) {
-        <span [class]="'ps-3 pe-1 font-medium text-gray-500 dark:text-gray-400 select-none ' + (size() === 'sm' ? 'text-xs' : size() === 'lg' ? 'text-base' : 'text-sm')">
+        <span [class]="'min-w-0 truncate ps-3 pe-1 font-medium text-gray-500 dark:text-gray-400 select-none ' + (size() === 'sm' ? 'text-xs' : size() === 'lg' ? 'text-base' : 'text-sm')">
           {{ effectivePrefix() }}
         </span>
       }
@@ -69,7 +73,7 @@
       />
 
       @if (effectiveSuffix()) {
-        <span [class]="'pe-3 ps-1 font-medium text-gray-500 dark:text-gray-400 select-none ' + (size() === 'sm' ? 'text-xs' : size() === 'lg' ? 'text-base' : 'text-sm')">
+        <span [class]="'min-w-0 truncate pe-3 ps-1 font-medium text-gray-500 dark:text-gray-400 select-none ' + (size() === 'sm' ? 'text-xs' : size() === 'lg' ? 'text-base' : 'text-sm')">
           {{ effectiveSuffix() }}
         </span>
       }

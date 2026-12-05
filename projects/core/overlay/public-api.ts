@@ -18,6 +18,12 @@ export type {
 // Shared behaviour for portalled panels pinned to a trigger.
 export { createAnchorScrollGuard } from './anchor-scroll-guard';
 export type { SvAnchorScrollGuard, SvAnchorScrollGuardOptions } from './anchor-scroll-guard';
+export { createViewportResizeWatch, SV_VIEWPORT_WIDTH_THRESHOLD } from './viewport-resize';
+export type {
+  SvViewportResizeVerdict,
+  SvViewportResizeWatch,
+  SvViewportResizeWatchOptions,
+} from './viewport-resize';
 export {
   svLockBodyScroll,
   svUnlockBodyScroll,

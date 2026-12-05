@@ -78,7 +78,7 @@ describe('SvAvatarComponent — the fallback is a layer, not a replacement', () 
     // image left an empty hole and a broken one snapped from that hole to
     // initials — a flash on every failure.
     expect(shell(fixture).className).toContain('bg-teal-100');
-    expect(el(fixture).textContent).toContain('AL');
+    expect(el(fixture).querySelector('[data-sv-avatar-initials]')!.getAttribute('data-initials')).toBe('AL');
     expect(el(fixture).querySelector('img')!.className).toContain('opacity-0');
   });
 

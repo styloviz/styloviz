@@ -265,16 +265,29 @@ export class SvAudioDeviceSelectComponent {
 
   // ── Template handlers ─────────────────────────────────────────────────────
 
-  protected onInputSelect(value: string | string[]): void {
-    if (typeof value !== 'string' || value === this.deviceId()) return;
+  /**
+   * The "System default" entry's key inside the dropdown. The public id for
+   * the default is `''`, and a select reads an empty value as "nothing chosen":
+   * after a fallback the status line said "System default" while the field
+   * said "Select an option" (mobile review H-4). `default` is also Chrome's own
+   * alias for the default device, which the list already folds into this entry.
+   */
+  protected readonly defaultKey = 'default'; // sv-i18n-ignore: option key
+
+  protected onInputSelect(picked: string | string[]): void {
+    if (typeof picked !== 'string') return;
+    const value = picked === this.defaultKey ? '' : picked;
+    if (value === this.deviceId()) return;
     this.deviceId.set(value);
     this.inputChange.emit({ kind: 'audioinput', deviceId: value, label: this.labelOf('audioinput', value), reason: 'user' });
     this.errorCode.set(null);
     if (this.testing()) void this.open(true);
   }
 
-  protected onOutputSelect(value: string | string[]): void {
-    if (typeof value !== 'string' || value === this.outputDeviceId()) return;
+  protected onOutputSelect(picked: string | string[]): void {
+    if (typeof picked !== 'string') return;
+    const value = picked === this.defaultKey ? '' : picked;
+    if (value === this.outputDeviceId()) return;
     this.outputDeviceId.set(value);
     this.outputChange.emit({ kind: 'audiooutput', deviceId: value, label: this.labelOf('audiooutput', value), reason: 'user' });
   }
@@ -441,7 +454,7 @@ export class SvAudioDeviceSelectComponent {
     // `default` is Chrome's alias for the system default — the '' entry says the same thing.
     const list = svAudioDevicesOf(this.devices(), kind).filter((d) => d.deviceId !== 'default');
     return [
-      { value: '', label: t.audioDeviceDefault },
+      { value: this.defaultKey, label: t.audioDeviceDefault },
       ...list.map((d, i) => ({
         value: d.deviceId,
         label: d.label.trim() || svFormatLabel(unnamed, { index: i + 1 }, this.locale()),

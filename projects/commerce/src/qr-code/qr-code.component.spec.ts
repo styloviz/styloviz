@@ -95,8 +95,23 @@ describe('SvQrCodeComponent — drawing', () => {
     const { fixture } = await setup({ value: 'one', size: 240 });
     const c = canvas(fixture);
     expect(c.style.width).toBe('240px');
-    expect(c.style.height).toBe('240px');
     expect(c.width).toBeGreaterThanOrEqual(240);
+    expect(c.height).toBe(c.width);
+  });
+
+  /**
+   * Mobile review 2026-12-01, C-35. A 260 px code ran out of a 230 px card.
+   * `size` is the width it wants; in a narrower box it shrinks and stays square
+   * — which a pixel height would not allow, so there is none.
+   */
+  it('can be narrower than its size, and stays square when it is', async () => {
+    const { fixture } = await setup({ value: 'one', size: 260 });
+    const c = canvas(fixture);
+    expect(c.style.height).toBe('');
+    for (const cls of ['aspect-square', 'h-auto', 'max-w-full']) expect(c.classList.contains(cls), cls).toBe(true);
+    const root = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-sv-qr]')!;
+    expect(root.style.width).toBe('260px');
+    expect(root.classList.contains('max-w-full')).toBe(true);
   });
 
   it.each(['L', 'M', 'Q', 'H'] as const)('encodes at correction level %s', async (errorCorrection) => {

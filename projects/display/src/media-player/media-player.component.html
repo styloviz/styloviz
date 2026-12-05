@@ -377,13 +377,19 @@
                       : 'text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800'
                   "
                   [attr.aria-current]="row.current ? 'true' : null"
-                  (click)="select(row.index)">
+                  (click)="onRowClick(row.index)">
                   <span
                     aria-hidden="true"
+                    [attr.data-sv-media-row-action]="row.current ? (isPaused() ? 'play' : 'pause') : null"
                     class="grid h-7 w-7 shrink-0 place-items-center rounded-md text-xs font-semibold tabular-nums"
                     [class]="row.current ? 'bg-primary-600 text-white dark:bg-primary-400 dark:text-gray-950' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'">
                     @if (row.current) {
-                      <sv-icon [name]="isPaused() ? 'pause' : 'play'" [size]="14" weight="solid" />
+                      <!-- ★ The SAME glyph as the main button, and the same
+                           action: what a tap will do. This used to be the
+                           opposite one — a status mark, "paused" — so a paused
+                           player showed ▶ on the transport and ⏸ on the row,
+                           and tapping the row did nothing. -->
+                      <sv-icon [name]="isPaused() ? 'play' : 'pause'" [size]="14" weight="solid" />
                     } @else {
                       {{ row.index + 1 }}
                     }
@@ -395,7 +401,7 @@
                     }
                   </span>
                   @if (row.current) {
-                    <span class="sr-only">{{ text().mediaNowPlaying }}</span>
+                    <span class="sr-only">{{ text().mediaNowPlaying }} — {{ playLabel() }}</span>
                   }
                   @if (row.duration) {
                     <span class="shrink-0 text-xs tabular-nums text-gray-600 dark:text-gray-400">{{ row.duration }}</span>

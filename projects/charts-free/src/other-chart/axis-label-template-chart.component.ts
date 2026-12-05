@@ -91,6 +91,7 @@ interface TooltipState {
   ],
   templateUrl: './axis-label-template-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvAxisLabelTemplateChartComponent {
   /** @internal Accessible names — English unless `provideSvLabels({ charts })` says otherwise. */

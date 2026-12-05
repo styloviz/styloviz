@@ -49,6 +49,7 @@ import { DEFAULT_COLORS, formatChartValue, gridTicks, niceMax, lightenColor, res
   ],
   templateUrl: './gradient-bar-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvGradientBarChartComponent {
   protected readonly labels = injectSvLabels('charts', SV_CHARTS_LABELS);

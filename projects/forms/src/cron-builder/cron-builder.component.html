@@ -63,9 +63,14 @@
           <fieldset class="m-0 mb-4 min-w-0 border-0 p-0" data-sv-cron-weekdays
                     [attr.aria-describedby]="daysDescribedBy()">
             <legend class="mb-2 p-0 text-xs font-medium text-gray-700 dark:text-gray-300">{{ text().cronWeekdays }}</legend>
-            <div class="grid grid-cols-7 gap-1.5 sm:flex sm:flex-wrap">
+            <!-- As many 2.75rem columns as fit, so a weekday name is never cut
+                 and never touches the next: seven across where there is room,
+                 five and two on a phone (C-49). The name's length is the
+                 locale's, so the grid counts columns rather than the kit
+                 shortening names. -->
+            <div class="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1.5 sm:flex sm:flex-wrap" data-sv-cron-day-grid>
               @for (d of weekdayOptions(); track d.value) {
-                <label class="relative flex min-w-0 sm:w-auto">
+                <label class="relative flex min-w-0 sm:w-auto sm:min-w-10">
                   <input type="checkbox" class="peer sr-only"
                          [checked]="d.checked"
                          [attr.aria-invalid]="noDays() ? 'true' : null"
@@ -82,7 +87,7 @@
           <fieldset class="m-0 mb-4 min-w-0 border-0 p-0" data-sv-cron-month-days
                     [attr.aria-describedby]="daysDescribedBy()">
             <legend class="mb-2 p-0 text-xs font-medium text-gray-700 dark:text-gray-300">{{ text().cronMonthDays }}</legend>
-            <div class="grid max-w-md grid-cols-7 gap-1.5">
+            <div class="grid max-w-md grid-cols-7 gap-1.5" data-sv-cron-day-grid>
               @for (d of monthDayOptions(); track d.value) {
                 <label class="relative flex min-w-0">
                   <input type="checkbox" class="peer sr-only"

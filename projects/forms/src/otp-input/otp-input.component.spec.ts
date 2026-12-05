@@ -231,3 +231,36 @@ describe('SvOtpInputComponent', () => {
     expect(screen.getByRole('alert').textContent).toContain('Enter all four digits.');
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-52. Six 40 px cells, five gaps and the separator
+ * are 296 px; a phone card has about 262, and the last cell ran out past it.
+ * jsdom lays nothing out, so these pin the classes Chrome was measured with:
+ * 35 px of overflow at 262 px before, none after, down to a 200 px box at `lg`.
+ */
+describe('SvOtpInputComponent — a box narrower than its cells', () => {
+  for (const mode of ['cells', 'single'] as const) {
+    it(`lets the ${mode} row shrink inside its parent, cells first, separator never`, async () => {
+      const { fixture } = await setup({ mode, length: 6 });
+      const host = fixture.nativeElement as HTMLElement;
+      const row = host.querySelector<HTMLElement>('[data-sv-otp-cells]')!;
+
+      expect((host.firstElementChild as HTMLElement).classList.contains('max-w-full')).toBe(true);
+      expect(row.classList.contains('max-w-full')).toBe(true);
+
+      const boxes = [...row.children].filter((c) => !c.classList.contains('absolute')) as HTMLElement[];
+      const separator = boxes.filter((c) => c.getAttribute('aria-hidden') === 'true' && c.classList.contains('w-2'));
+      const digits = boxes.filter((c) => !separator.includes(c));
+      expect(separator.length).toBe(1);
+      expect(separator[0].classList.contains('shrink-0')).toBe(true);
+      expect(digits.length).toBe(6);
+      for (const cell of digits) {
+        expect(cell.classList.contains('min-w-0')).toBe(true);
+        expect(cell.classList.contains('shrink')).toBe(true);
+        expect(cell.className).not.toMatch(/(?:^|\s)(?:flex-)?shrink-0(?:\s|$)/);
+        // The width it takes wherever there is room is still the size's own.
+        expect(cell.classList.contains('w-10')).toBe(true);
+      }
+    });
+  }
+});

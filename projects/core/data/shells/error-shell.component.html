@@ -3,7 +3,7 @@
     role="alert"
     [class]="
       (compact()
-        ? 'flex w-full items-center gap-3 rounded-lg border border-danger-200 bg-danger-50/60 px-3 py-2 text-start dark:border-danger-900/50 dark:bg-danger-950/30'
+        ? 'flex w-full flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-danger-200 bg-danger-50/60 px-3 py-2 text-start dark:border-danger-900/50 dark:bg-danger-950/30'
         : 'flex w-full flex-col items-center gap-3 px-6 py-12 text-center') +
       ' ' + customClass()
     "
@@ -12,7 +12,9 @@
       <ng-content select="[svShellIcon]" />
     </span>
 
-    <div [class]="compact() ? 'min-w-0 flex-1' : 'space-y-1'">
+    <!-- Same floor as the empty shell's compact row: Retry drops under the
+         message in a box too narrow for both (mobile review C-28). -->
+    <div [class]="compact() ? 'min-w-[min(12rem,100%)] flex-1' : 'space-y-1'" data-sv-shell-text>
       @if (!compact()) {
         <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ title() }}</p>
       }

@@ -73,7 +73,7 @@ export class DemoComponent {}
 | `badgeStyle` | `BadgeStyle` | `'soft'` | Visual treatment: filled, soft or outline. |
 | `shape` | `BadgeShape` | `'pill'` | Corner style: pill, rounded or square. |
 | `size` | `BadgeSize` | `'md'` | Badge size: sm, md or lg. |
-| `label` | `string` | `''` | Badge text. Omit when using count mode or projecting content. |
+| `label` | `string` | `''` | Badge text. Omit it in count mode, or to project your own text — `<sv-badge>New</sv-badge>`. When both are given, the label is shown. |
 | `dot` | `boolean` | `false` | Show status dot. |
 | `pulseDot` | `boolean` | `false` | Animate dot with ping. |
 | `count` | `number` | `0` | When > 0, renders count mode (overrides label). |

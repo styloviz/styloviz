@@ -76,6 +76,7 @@ export interface SvCheckboxChange {
   imports: [NgClass, SvFieldErrorComponent],
   templateUrl: './checkbox.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,

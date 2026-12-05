@@ -120,7 +120,11 @@ export class SvButtonComponent {
 
   // ── Content ───────────────────────────────────────────────────────────────
 
-  /** Button text. Omit when projecting custom content. */
+  /**
+   * Button text. Omit it to project your own content instead —
+   * `<sv-button>Save</sv-button>` — which then names the button. When both
+   * are given, the label is shown and the content is not.
+   */
   label            = input<string>('');
   /**
    * Icon-library NAME for the built-in leading/trailing icon — e.g. `'plus'`.
@@ -313,8 +317,29 @@ export class SvButtonComponent {
   });
 
   /**
+   * The counter in words ("5 unread"), or empty when there is none.
+   *
+   * ★ The number the badge SHOWS: "99+ unread" when it is capped. A name of
+   *   "250 unread" over a badge that reads "99+" has none of its words, and a
+   *   voice user saying what they see reaches nothing (WCAG 2.5.3, m-76).
+   */
+  readonly counterWords = computed(() => {
+    if (!this.hasCounter()) return '';
+    const noun = this.counterLabel() ? ` ${this.counterLabel()}` : '';
+    return `${this.counterText()}${noun}`;
+  });
+
+  /**
    * Accessible name. Uses ariaLabel, then label. Appends the counter
    * (e.g. "Inbox, 5 unread") so screen readers announce the badge.
+   *
+   * ★★ NO LABEL MEANS NO `aria-label`. A button with neither `ariaLabel` nor
+   *    `label` is named by its content — the text projected into it
+   *    (`<sv-button>Save</sv-button>`) — and `aria-label` would replace that
+   *    content outright. It used to: such a button carried the counter alone
+   *    as its name, or no name at all, and projected text was dropped on the
+   *    floor (live-user test m-67). The counter's words then come from a
+   *    visually hidden span inside the button, after the content.
    */
   readonly accessibleLabel = computed(() => {
     // `displayLabel()`, not `label()`: while `loadingLabel` is on screen the
@@ -323,10 +348,8 @@ export class SvButtonComponent {
     // would not match. An explicit `ariaLabel` still wins; that is the host
     // deliberately naming the control.
     const base = this.ariaLabel() || this.displayLabel();
-    if (!this.hasCounter()) return base || null;
-    const noun = this.counterLabel() ? ` ${this.counterLabel()}` : '';
-    const count = `${this.counter()}${noun}`;
-    return base ? `${base}, ${count}` : count;
+    if (!base) return null;
+    return this.hasCounter() ? `${base}, ${this.counterWords()}` : base;
   });
 
   /** Resolved rel for anchors; ensures safe defaults for new tabs. */

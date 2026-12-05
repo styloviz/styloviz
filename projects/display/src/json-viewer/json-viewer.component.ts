@@ -84,6 +84,7 @@ import { registerJsonViewerIcons } from './json-viewer.component.icons';
   imports: [NgClass, SvIconComponent, SvLabelPipe],
   templateUrl: './json-viewer.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvJsonViewerComponent {
   /** The glyphs this template draws by name (FL-B4). */

@@ -79,6 +79,7 @@ const RATING_ICON: Record<RatingVariant, string> = {
   standalone: true,
   imports: [SvIconComponent, SvFieldErrorComponent, SvLabelPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class]': 'hostClass()' }, // sv-i18n-ignore: host binding key
   templateUrl: './rating.component.html',
   providers: [
     {
@@ -272,6 +273,12 @@ export class SvRatingComponent implements ControlValueAccessor {
     const params = { value: String(v), max: String(this.max()), label, noun: this.scaleNounText() };
     return svFormatLabel(label ? this.labels.ratingValueTextLevel : this.labels.ratingValueText, params, this.locale());
   });
+
+  /**
+   * The summary's box is the host's: 26rem where there is room, never wider
+   * than its parent. An interactive rating stays an inline control.
+   */
+  protected readonly hostClass = computed(() => (this.summary() ? 'block w-104 max-w-full' : '')); // sv-i18n-ignore: Tailwind classes
 
   readonly iconSize = computed(() => ({
     sm: 'h-4 w-4',

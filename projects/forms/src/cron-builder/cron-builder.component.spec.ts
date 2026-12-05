@@ -323,3 +323,32 @@ describe('SvCronBuilderComponent', () => {
     });
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-49. Each day chip carried `min-w-10`, so seven
+ * of them in a phone-width field's seven 32 px cells overlapped. The chip has
+ * no minimum now; the grid decides. Measured in headless Chrome at 236 px:
+ * weekdays four and three across at 55 px, month days seven across at 29 px.
+ */
+describe('SvCronBuilderComponent — day chips in a narrow field', () => {
+  it('lets the grid size the chips: weekdays in as many columns as fit, month days in seven', async () => {
+    const f = await mount();
+    segment(f, 'weekly').click();
+    f.detectChanges();
+    const week = el(f).querySelector<HTMLElement>('[data-sv-cron-weekdays] [data-sv-cron-day-grid]')!;
+    expect(week.classList.contains('grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]')).toBe(true);
+    expect(week.children.length).toBe(7);
+    for (const chip of week.querySelectorAll('label > span')) {
+      expect(chip.classList.contains('min-w-0')).toBe(true);
+      expect(chip.classList.contains('min-w-10')).toBe(false);
+      expect(chip.classList.contains('w-full')).toBe(true);
+    }
+
+    segment(f, 'monthly').click();
+    f.detectChanges();
+    const month = el(f).querySelector<HTMLElement>('[data-sv-cron-month-days] [data-sv-cron-day-grid]')!;
+    expect(month.classList.contains('grid-cols-7')).toBe(true);
+    expect(month.children.length).toBe(31);
+    expect(month.querySelector('label > span')!.classList.contains('min-w-10')).toBe(false);
+  });
+});

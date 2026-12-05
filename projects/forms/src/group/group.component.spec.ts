@@ -152,6 +152,77 @@ describe('SvGroupComponent — layout', () => {
     expect(group.innerClass()).toContain('rounded-e-md');
   });
 
+  /**
+   * H-7. `[&>*]` reaches a component child's HOST; the rounded, bordered box is
+   * the control inside it. Each fused rule is an arbitrary variant, i.e. a
+   * selector — so it is run as one, against real markup, rather than read as a
+   * string. (Chrome, with the compiled stylesheet: three wrapped buttons went
+   * from 52 / 71 / 60 px side by side with doubled borders to one strip, each
+   * host 1 px over the last.)
+   */
+  describe('fusing children that are components', () => {
+    const CONTENT =
+      '<x-host id="h1"><button id="a">Left</button></x-host>' +
+      '<x-host id="h2"><button id="b">Center</button></x-host>' +
+      '<x-host id="h3"><input id="c" /></x-host>' +
+      '<button id="native" class="border-y border-r">Hand-written</button>';
+
+    /** What a fused utility selects among the group's children. */
+    const targets = (group: SvGroupComponent, host: HTMLElement, utility: string): string[] => {
+      const inner = [...host.querySelectorAll<HTMLElement>('*')].find((el) => el.className === group.innerClass())
+        ?? host.querySelector<HTMLElement>('[class*="rounded-s-md"]')!;
+      return group.innerClass().split(' ')
+        .map((cls) => /^\[(&.+)\]:(.+)$/.exec(cls))
+        .filter((m): m is RegExpExecArray => !!m && m[2] === utility)
+        .flatMap((m) => {
+          const selector = m[1].replace('&', ':scope');
+          // jsdom cannot parse a relative `:has(> …)`; its meaning is "has such a child".
+          const has = /^(.*):has\(>(.+)\)$/.exec(selector);
+          const matched = [...inner.querySelectorAll(has ? has[1] : selector)];
+          return (has ? matched.filter((el) => [...el.children].some((child) => child.matches(has[2]))) : matched).map((el) => el.id);
+        })
+        .sort();
+    };
+    const fused = () => setup('[fused]="true"', CONTENT);
+
+    it('squares the control inside each host, not only the host', async () => {
+      const { group, host } = await fused();
+      expect(targets(group, host, '!rounded-none')).toEqual(['a', 'b', 'c', 'h1', 'h2', 'h3', 'native']);
+    });
+
+    it('rounds the outer edge of the first and last control, wrapped or not', async () => {
+      const { group, host } = await fused();
+      expect(targets(group, host, '!rounded-s-md')).toEqual(['a', 'h1']);
+      expect(targets(group, host, '!rounded-e-md')).toEqual(['native']);
+
+      const wrappedLast = await setup('[fused]="true"', '<x-host><button id="a">A</button></x-host><x-host id="h"><button id="z">Z</button></x-host>');
+      expect(targets(wrappedLast.group, wrappedLast.host, '!rounded-e-md')).toEqual(['h', 'z']);
+    });
+
+    it('slides each wrapped child after the first over its neighbour, so two borders become one', async () => {
+      const { group, host } = await fused();
+      expect(targets(group, host, '-ms-px')).toEqual(['h2', 'h3']);
+    });
+
+    it('leaves a hand-written child alone — it trims its own border', async () => {
+      const { group, host } = await fused();
+      expect(targets(group, host, '-ms-px')).not.toContain('native');
+      expect(targets(group, host, 'relative')).toEqual(['a', 'b', 'c']);
+    });
+
+    it('lifts the control under the pointer or the keyboard above its neighbours', async () => {
+      const { group } = await fused();
+      const lifts = group.innerClass().split(' ').filter((cls) => cls.endsWith(':z-10'));
+      expect(lifts.some((cls) => cls.includes(':hover]'))).toBe(true);
+      expect(lifts.some((cls) => cls.includes(':focus-visible]'))).toBe(true);
+    });
+
+    it('adds none of it to a group that is not fused', async () => {
+      const { group } = await setup('orientation="horizontal"', CONTENT);
+      expect(group.innerClass()).not.toContain(':is(');
+    });
+  });
+
   it('forces a row when fused, whatever the orientation says', async () => {
     // Fused children share a border; stacked vertically that is a different
     // component. Orientation cannot be allowed to break the shape.

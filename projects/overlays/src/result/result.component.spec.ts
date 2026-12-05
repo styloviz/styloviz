@@ -148,3 +148,41 @@ describe('SvResultComponent — presentation', () => {
     expect(fixture.componentInstance.iconClass()).not.toContain('undefined');
   });
 });
+
+/**
+ * Mobile review 2026-12-01, H-11. The 404 demo put `sv-result` beside a large
+ * "404" tile and blanked its icon with `icon=" "` — which left an empty tinted
+ * circle — while the component centred itself whatever its column did.
+ */
+describe('SvResultComponent — beside artwork of its own', () => {
+  const root = (f: { nativeElement: unknown }) => (f.nativeElement as HTMLElement).firstElementChild as HTMLElement;
+  const tile = (f: { nativeElement: unknown }) => (f.nativeElement as HTMLElement).querySelector('[data-sv-result-icon]');
+  const actions = (f: { nativeElement: unknown }) => (f.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-sv-result-actions]')!;
+
+  it('draws the status icon in its tile by default, and a named one', async () => {
+    expect(tile((await setup()).fixture)).toBeTruthy();
+    expect(tile((await setup({ icon: 'home' })).fixture)).toBeTruthy();
+  });
+
+  it('draws no icon AND no tile for a blank icon', async () => {
+    const { fixture } = await setup({ icon: ' ' });
+    expect(tile(fixture)).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('sv-icon')).toBeNull();
+  });
+
+  it('is centred unless asked otherwise', async () => {
+    const { fixture } = await setup();
+    expect(root(fixture).classList.contains('items-center')).toBe(true);
+    expect(root(fixture).classList.contains('text-center')).toBe(true);
+    expect(actions(fixture).classList.contains('justify-center')).toBe(true);
+  });
+
+  it('lines everything up on the start edge with align="start"', async () => {
+    const { fixture } = await setup({ align: 'start' });
+    expect(root(fixture).classList.contains('items-start')).toBe(true);
+    expect(root(fixture).classList.contains('text-start')).toBe(true);
+    expect(root(fixture).classList.contains('items-center')).toBe(false);
+    expect(root(fixture).classList.contains('text-center')).toBe(false);
+    expect(actions(fixture).classList.contains('justify-center')).toBe(false);
+  });
+});

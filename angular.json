@@ -1245,5 +1245,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }

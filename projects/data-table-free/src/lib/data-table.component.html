@@ -188,27 +188,20 @@
   } @else {
 
   <!-- ═══════════ TABLE AREA ════════════════════════════════════════════════ -->
+  <!-- ★ THE FRAME DOES NOT SCROLL; the scroller inside it does. The loading
+       overlay and the edge fades are positioned against the frame. Inside the
+       scroller they were laid out against the CONTENT: they scrolled away with
+       the columns, and the fade came to rest mid-table as a dark band over the
+       text (mobile review 2026-12-01, C-1). -->
+  <div class="relative flex min-h-0 flex-1 flex-col" data-sv-table-frame>
   <div
     class="relative flex-1 overflow-x-auto print:overflow-visible print:max-h-none"
     svRevealFocus
+    svScrollEdges #edges="svScrollEdges"
     [ngClass]="{ 'overflow-y-auto': !!maxHeight() }"
     [style.max-height]="maxHeight() ?? null"
     data-sv-table-scroller
   >
-
-    <!-- Loading overlay -->
-    @if (loading() && loadingStyle() === 'overlay') {
-      <div class="absolute inset-0 z-30 flex items-center justify-center bg-white/70 dark:bg-gray-900/70 backdrop-blur-[2px]"
-           role="status" aria-busy="true" [attr.aria-label]="labels.loading">
-        <sv-spinner-arc cssClass="h-8 w-8 text-primary-500" />
-      </div>
-    }
-
-    <!-- Horizontal scroll gradient hint -->
-    @if (showScrollHint()) {
-      <div class="pointer-events-none absolute inset-y-0 end-0 z-10 w-10 bg-linear-to-l rtl:bg-linear-to-r from-white dark:from-gray-900 to-transparent"
-           aria-hidden="true"></div>
-    }
 
     <!-- ─── RECORDS (responsive="records" — the 1.x sv-record-grid, FL-C13) ──
          ★★★ The markup stops claiming to be a table. The usual responsive
@@ -640,7 +633,7 @@
                         (click)="toggleActionMenu(row, $event)"
                         [attr.aria-expanded]="isActionMenuOpen(row)"
                         [attr.aria-label]="labels.rowActions"
-                        class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-500 dark:text-gray-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition-all duration-100"
+                        class="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-500 dark:text-gray-400 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 focus:opacity-100 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 transition-all duration-100"
                       >
                         <sv-icon name="more-vertical"
                                  cssClass="h-4 w-4"
@@ -807,6 +800,27 @@
 
   </div> <!-- end table area -->
 
+    <!-- Loading overlay — on the frame, so it covers what is on screen however
+         far the table has been scrolled sideways. -->
+    @if (loading() && loadingStyle() === 'overlay') {
+      <div class="absolute inset-0 z-30 flex items-center justify-center bg-white/70 dark:bg-gray-900/70 backdrop-blur-[2px]"
+           role="status" aria-busy="true" [attr.aria-label]="labels.loading">
+        <sv-spinner-arc cssClass="h-8 w-8 text-primary-500" />
+      </div>
+    }
+
+    <!-- Horizontal scroll hints: a fade on each side that still hides columns.
+         Not on a side a pinned column holds — that column is the edge there. -->
+    @if (showScrollHint() && edges.end() && !pinnedEdges().has('end')) {
+      <div class="pointer-events-none absolute inset-y-0 end-0 z-10 w-10 bg-linear-to-l rtl:bg-linear-to-r from-white dark:from-gray-900 to-transparent print:hidden"
+           aria-hidden="true" data-sv-scroll-hint="end"></div>
+    }
+    @if (showScrollHint() && edges.start() && !pinnedEdges().has('start')) {
+      <div class="pointer-events-none absolute inset-y-0 start-0 z-10 w-10 bg-linear-to-r rtl:bg-linear-to-l from-white dark:from-gray-900 to-transparent print:hidden"
+           aria-hidden="true" data-sv-scroll-hint="start"></div>
+    }
+  </div> <!-- end table frame -->
+
   }
 
   <!-- ═══════════ PAGINATION FOOTER ═══════════════════════════════════════ -->
@@ -843,7 +857,10 @@
       </div>
 
       <!-- Right: page navigation -->
-      <nav [attr.aria-label]="labels.tablePagination" class="flex items-center gap-1">
+      <!-- `flex-wrap max-w-full`: first, previous, seven pages, next and last are
+           392 px, and a phone's footer has about 296. The pager ran out of the
+           card and was cut (mobile review C-3); it now takes a second row. -->
+      <nav [attr.aria-label]="labels.tablePagination" class="flex max-w-full flex-wrap items-center gap-1" data-sv-table-pager>
 
         <!-- First page -->
         <button type="button" (click)="goTo(1)" [disabled]="currentPage() <= 1"

@@ -153,9 +153,41 @@ export function stripTicketIdsFromComments(source) {
 }
 
 /**
- * Strip ids from the comments of every `.d.ts`, `.mjs` and `.css` under a built
- * package, in place. Returns the files changed and any id still left — in a
- * `.d.ts` that is a build failure (`build-libs.mjs`).
+ * The same for a source map: the comments of each embedded source
+ * (`sourcesContent`) — the original TypeScript, every comment included.
+ *
+ * ★★ THE MAPS WERE NEVER VISITED (live-user test m-61). The pass below read
+ * `.d.ts`, `.mjs` and `.css`, and the `.mjs.map` beside each `.mjs` carries
+ * the whole source it was built from: the `.d.ts` and the `.mjs` shipped clean
+ * while the map next to them still cited `(m-38)` and `FL-B4`. Only comment
+ * lines change, and each keeps its line, so every mapping still points at the
+ * same code. Returns the map unchanged (the same string) when nothing is cited.
+ */
+export function stripTicketIdsFromSourceMap(json) {
+  const map = JSON.parse(json);
+  if (!Array.isArray(map.sourcesContent)) return json;
+  let touched = false;
+  map.sourcesContent = map.sourcesContent.map((source) => {
+    if (typeof source !== 'string') return source;
+    const after = stripTicketIdsFromComments(source);
+    if (after !== source) touched = true;
+    return after;
+  });
+  return touched ? JSON.stringify(map) : json;
+}
+
+/** Ids still in a source map's embedded sources: the same test as a `.d.ts` (`stripTicketIdsInDir`). */
+export function ticketIdsInSourceMap(json) {
+  const map = JSON.parse(json);
+  return (map.sourcesContent ?? [])
+    .filter((source) => typeof source === 'string')
+    .flatMap((source) => [...ticketIds(source), ...liveTestIdsInComments(source)]);
+}
+
+/**
+ * Strip ids from the comments of every `.d.ts`, `.mjs`, `.css` and `.map` under
+ * a built package, in place. Returns the files changed and any id still left —
+ * which `build-libs.mjs` fails on.
  */
 export function stripTicketIdsInDir(dir) {
   const changed = [];
@@ -164,7 +196,13 @@ export function stripTicketIdsInDir(dir) {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       const p = join(d, e.name);
       if (e.isDirectory()) visit(p);
-      else if (/\.(d\.ts|mjs|css)$/.test(e.name)) {
+      else if (e.name.endsWith('.map')) {
+        const before = readFileSync(p, 'utf8');
+        const after = stripTicketIdsFromSourceMap(before);
+        if (after !== before) writeFileSync(p, after), changed.push(p);
+        const ids = ticketIdsInSourceMap(after);
+        if (ids.length) leftovers.push({ file: p, ids: [...new Set(ids)] });
+      } else if (/\.(d\.ts|mjs|css)$/.test(e.name)) {
         const before = readFileSync(p, 'utf8');
         const after = stripTicketIdsFromComments(before);
         if (after !== before) writeFileSync(p, after), changed.push(p);

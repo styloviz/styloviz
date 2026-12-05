@@ -36,7 +36,13 @@
  *   --check       write nothing; fail when the block is out of date (for CI).
  *   --all         write the broad lines back (every installed kit package).
  *
- * Running it twice changes nothing the second time.
+ * Running it twice changes nothing the second time — also when a formatter has
+ * been over the stylesheet in between (live-user test M-7). The Angular CLI
+ * runs Prettier (or oxfmt) on every file a schematic writes, and a default
+ * `ng new` workspace sets `singleQuote`: the `@import "…"` lines written here
+ * are `@import '…'` on disk a moment later. So "is it up to date" compares the
+ * two stylesheets with their formatting taken out (`canonical`), never byte
+ * for byte. Byte for byte, `--check` failed in every default app, for ever.
  */
 const { SchematicsException } = require('@angular-devkit/schematics');
 const { posix } = require('node:path');
@@ -54,6 +60,7 @@ const TAILWIND_IMPORT = /^(\s*@import\s+(['"])tailwindcss(\/utilities(?:\.css)?)
 const BROAD_KIT_SOURCE = /^\s*@source\s+(['"])[^'"]*node_modules\/@styloviz(?:-pro)?\/?\1\s*;\s*$/;
 const SOURCE_LINE = /^\s*@source\s+(['"])([^'"]+)\1/;
 const NODE_MODULES = '/node_modules';
+const AT_RULE_WITH_PATH = /^@(?:import|source)\b/;
 
 /** A workspace path in the tree's form: leading slash, no trailing one. */
 function normalize(path) {
@@ -71,6 +78,26 @@ function relativeTo(dir, target) {
   const r = posix.relative(dir, target);
   if (!r) return './';
   return r.startsWith('.') ? r : `./${r}`;
+}
+
+/**
+ * A stylesheet with its formatting taken out: indentation, runs of spaces,
+ * blank lines, the last newline, and which quote an `@import` or `@source`
+ * path sits in. Two stylesheets that differ only in what a formatter decides
+ * have the same canonical text — the test for "nothing to write" and for
+ * `--check` (M-7). Only ever compared, never written.
+ */
+function canonical(css) {
+  return css
+    .split('\n')
+    .map((row) => canonicalRow(row))
+    .filter(Boolean)
+    .join('\n');
+}
+
+function canonicalRow(row) {
+  const r = row.trim().replace(/\s+/g, ' ');
+  return AT_RULE_WITH_PATH.test(r) ? r.replace(/'/g, '"') : r;
 }
 
 function isDir(tree, path) {
@@ -361,22 +388,25 @@ function sources(options = {}) {
     for (const [stylesPath, appNames] of stylesheetsToUpdate(tree, workspace, options)) {
       const css = tree.read(stylesPath).toString('utf8');
       const { lines, kitFiles, note = '', parts } = plannedLines(tree, workspace, appNames, stylesPath, options, context);
-      const next = rewrite(rewriteParts(css, stylesPath, parts), stylesPath, lines, !options.all);
+      const withParts = rewriteParts(css, stylesPath, parts);
+      const next = rewrite(withParts, stylesPath, lines, !options.all);
       const name = stylesPath.slice(1);
       for (const line of wideningLines(next, stylesPath)) {
         context.logger.warn(`! ${name}: ${line.trim()} covers node_modules, so Tailwind still reads each kit package whole. Point it at a narrower folder.`);
       }
-      if (next === css) {
+      // Formatting is not a difference (see `canonical`): a stylesheet only a
+      // formatter has touched is left exactly as the formatter left it.
+      if (canonical(next) === canonical(css)) {
         context.logger.info(`✔ ${name} is up to date`);
         continue;
       }
       if (options.check) {
-        const before = new Set(blockLines(css));
-        const after = new Set(lines);
-        const added = lines.filter((l) => !before.has(l));
+        const before = new Set(blockLines(css).map(canonicalRow).filter(Boolean));
+        const after = new Set(lines.map(canonicalRow));
+        const added = lines.filter((l) => !before.has(canonicalRow(l)));
         const removed = [...before].filter((l) => !after.has(l));
         const detail = [
-          rewriteParts(css, stylesPath, parts) !== css ? 'the kit stylesheet parts change' : '',
+          canonical(withParts) !== canonical(css) ? 'the kit stylesheet parts change' : '',
           added.length ? `${added.length} to add (${added.slice(0, 3).map((l) => l.replace(/^@source\s+|;$/g, '')).join(', ')}${added.length > 3 ? ', …' : ''})` : '',
           removed.length ? `${removed.length} to drop` : '',
         ].filter(Boolean);

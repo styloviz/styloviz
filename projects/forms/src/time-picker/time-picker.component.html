@@ -120,7 +120,7 @@
       <div class="flex divide-x divide-gray-100 dark:divide-gray-800">
 
         <!-- Hours -->
-        <div data-col="hours" role="group" [attr.aria-label]="labels.hour" class="flex h-48 w-14 flex-col overflow-y-auto py-1" style="scrollbar-width:thin">
+        <div data-col="hours" role="group" [attr.aria-label]="labels.hour" class="flex h-48 w-14 flex-col overflow-y-auto overscroll-contain py-1" style="scrollbar-width:thin">
           @for (h of visibleHours(); track h) {
             <button type="button"
               [attr.data-cell]="h"
@@ -144,7 +144,7 @@
         </div>
 
         <!-- Minutes -->
-        <div data-col="minutes" role="group" [attr.aria-label]="labels.minute" class="flex h-48 w-14 flex-col overflow-y-auto py-1" style="scrollbar-width:thin">
+        <div data-col="minutes" role="group" [attr.aria-label]="labels.minute" class="flex h-48 w-14 flex-col overflow-y-auto overscroll-contain py-1" style="scrollbar-width:thin">
           @for (m of visibleMinutes(); track m) {
             <button type="button"
               [attr.data-cell]="m"
@@ -169,7 +169,7 @@
 
         <!-- Seconds (optional) -->
         @if (withSeconds()) {
-          <div data-col="seconds" role="group" [attr.aria-label]="labels.second" class="flex h-48 w-14 flex-col overflow-y-auto py-1" style="scrollbar-width:thin">
+          <div data-col="seconds" role="group" [attr.aria-label]="labels.second" class="flex h-48 w-14 flex-col overflow-y-auto overscroll-contain py-1" style="scrollbar-width:thin">
             @for (s of seconds; track s) {
               <button type="button"
                 [attr.data-cell]="s"

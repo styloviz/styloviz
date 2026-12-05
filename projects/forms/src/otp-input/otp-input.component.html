@@ -1,4 +1,8 @@
-<div class="inline-flex flex-col gap-1.5">
+<!-- ★ `max-w-full` here and on the rows, and cells that may shrink: six 40 px
+     cells with their gaps and the separator are 296 px, and a phone card has
+     about 262. Fixed-width cells ran out past the card (mobile review C-52).
+     A cell keeps its full width wherever there is room for it. -->
+<div class="inline-flex max-w-full flex-col gap-1.5">
 
   @if (label()) {
     <!--
@@ -25,14 +29,14 @@
         an `opacity-0` input is still focusable and still announces, but some
         password managers skip elements they measure as invisible.
     -->
-    <div class="relative inline-flex items-center gap-2">
+    <div class="relative inline-flex max-w-full items-center gap-2" data-sv-otp-cells>
       @for (i of slots(); track i) {
         @if (length() === 6 && i === 3) {
-          <span class="h-0.5 w-2 rounded-full bg-gray-300 dark:bg-gray-600" aria-hidden="true"></span>
+          <span class="h-0.5 w-2 shrink-0 rounded-full bg-gray-300 dark:bg-gray-600" aria-hidden="true"></span>
         }
         <span
           aria-hidden="true"
-          class="flex flex-shrink-0 items-center justify-center font-bold tracking-widest text-gray-900 dark:text-white"
+          class="flex min-w-0 shrink items-center justify-center font-bold tracking-widest text-gray-900 dark:text-white"
           [class]="cellBase() + ' ' + cellVariant() + ' ' + cellColorClass(i) + (caretBox() === i ? ' ring-2 ring-primary-500' : '')"
         >{{ mask() ? (digitAt(i) ? '•' : '') : digitAt(i) }}</span>
       }
@@ -60,7 +64,7 @@
   } @else {
 
   <!-- Digit cells -->
-  <div class="flex items-center gap-2" role="group"
+  <div class="flex max-w-full items-center gap-2" role="group" data-sv-otp-cells
        [attr.aria-labelledby]="label() ? labelId : null"
        [attr.aria-label]="label() ? null : labels.oneTimeCode"
        [attr.aria-invalid]="fieldError.showError() ? 'true' : null"
@@ -68,7 +72,7 @@
     @for (i of slots(); track i) {
       <!-- Separator after position 2 for 6-digit codes -->
       @if (length() === 6 && i === 3) {
-        <span class="h-0.5 w-2 rounded-full bg-gray-300 dark:bg-gray-600" aria-hidden="true"></span>
+        <span class="h-0.5 w-2 shrink-0 rounded-full bg-gray-300 dark:bg-gray-600" aria-hidden="true"></span>
       }
 
       <input #digitInput
@@ -80,7 +84,7 @@
         [disabled]="resolvedDisabled()"
         [attr.aria-invalid]="status() === 'error' || fieldError.showError() || null"
         [value]="mask() ? (digitAt(i) ? '•' : '') : digitAt(i)"
-        class="flex-shrink-0 select-all text-center font-bold tracking-widest
+        class="min-w-0 shrink select-all text-center font-bold tracking-widest
                text-gray-900 caret-primary-500 outline-none transition-all duration-150
                disabled:cursor-not-allowed disabled:opacity-50
                dark:text-white"

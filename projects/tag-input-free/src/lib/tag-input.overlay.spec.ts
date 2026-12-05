@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { render } from '@testing-library/angular';
 import { quietFor, until } from '../../../../src/testing/async';
 import { SvTagInputComponent, type TagOption } from './tag-input.component';
+import { resizeViewportHeight, rotateViewport } from '@testing/viewport-resize';
 
 const OPTIONS = (): TagOption[] => [
   { value: 'ng', label: 'Angular' },
@@ -197,15 +198,23 @@ describe('SvTagInputComponent — dismissal', () => {
   // tag-input has no observable consequence whatsoever, so a test for it could
   // not fail. Mutation-checked: removing the guard leaves this file green.
 
-  it('closes on window resize, and does nothing when already closed', async () => {
+  it('closes when the viewport width changes, and does nothing when already closed', async () => {
     const f = await setup();
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     expect(f.componentInstance.isOpen()).toBe(false);
 
     f.componentInstance.open();
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     expect(f.componentInstance.isOpen()).toBe(false);
     expect(portal()).toBeNull();
+  });
+
+  it('stays open when only the viewport height changes — an address bar or a keyboard', async () => {
+    const f = await setup();
+    f.componentInstance.open();
+    resizeViewportHeight();
+    expect(f.componentInstance.isOpen()).toBe(true);
+    expect(portal()).not.toBeNull();
   });
 
   /** Blur must not close the panel when focus merely moved into the panel. */

@@ -47,7 +47,7 @@ describe('SvAvatarComponent — image failure', () => {
 
     expect(fixture.componentInstance.showImage()).toBe(false);
     expect(img(fixture)).toBeNull();
-    expect(host(fixture).textContent?.trim()).toBe('AL');
+    expect(host(fixture).querySelector('[data-sv-avatar-initials]')!.getAttribute('data-initials')).toBe('AL');
   });
 
   /**
@@ -340,7 +340,12 @@ describe('SvAvatarComponent — how it is announced', () => {
     const { fixture } = await setup({ name: 'Ada Lovelace' });
     const initials = host(fixture).querySelector('[role="img"]') as HTMLElement;
     expect(initials.getAttribute('aria-label')).toBe('Ada Lovelace');
-    expect(initials.textContent?.trim()).toBe('AL');
+    // Drawn by `::before` from `data-initials`, never a text node: axe 4.14
+    // counts any text node as visible words, so a labelled link or button that
+    // wraps the avatar failed label-in-name on the letters (m-76).
+    expect(initials.getAttribute('data-initials')).toBe('AL');
+    expect(initials.textContent).toBe('');
+    expect(initials.className).toContain('before:[content:attr(data-initials)]');
   });
 
   it('prefers an explicit alt over the name for the image', async () => {

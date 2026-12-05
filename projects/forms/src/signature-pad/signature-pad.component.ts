@@ -115,6 +115,7 @@ const EXPORT_INK = '#111827';
   imports: [SvIconComponent],
   templateUrl: './signature-pad.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvSignaturePadComponent {
   /** The glyphs this template draws by name (FL-B4). */

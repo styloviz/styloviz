@@ -6,21 +6,36 @@
  * text; an `aria-label` that says something else ("Edit display name", "Remove
  * all files") replaces the visible words, and the command matches nothing.
  *
- * This is axe-core's `label-content-name-mismatch`, rebuilt for jsdom, which
- * has no layout and no accessibility tree:
+ * This is axe-core's `label-content-name-mismatch` as axe 4.14 runs it,
+ * rebuilt for jsdom, which has no layout and no accessibility tree:
  *
  * - only elements named by `aria-label` / `aria-labelledby` are checked — a
  *   name taken from content contains its content by construction;
  * - only widget roles that take their name from content (button, link, tab,
  *   option, …), explicit or implicit from the tag;
- * - the visible text skips `aria-hidden` subtrees, `hidden` elements, the
- *   `.sr-only` class (visually hidden, so not visible text) and icons, and a
- *   `role="img"` with an `aria-label` counts as that label (initials, flags);
- * - both strings are compared the way axe compares them: lower-cased, with
- *   everything that is not a letter or a digit removed, and the visible text
- *   must be CONTAINED in the name. Text that is not human-interpretable — no
- *   letter or digit, or the single icon-ligature letters `x` and `i` — is out
- *   of scope, as it is in axe.
+ * - the visible text is what is ON SCREEN: it skips `hidden` elements, the
+ *   `.sr-only` class (visually hidden) and icons, but NOT `aria-hidden` text —
+ *   hiding a word from the name does not hide it from the eye, and a voice
+ *   user still says it. Nor does a `role="img"` label replace the letters it
+ *   draws: initials "JO" are the visible text "JO", whatever the image is
+ *   called;
+ * - the text of neighbouring elements is joined WITH NOTHING BETWEEN, as axe
+ *   joins it (only `<br>` is a space). Angular drops the whitespace between
+ *   elements, so `<span>Retro</span><span>09:00</span>` is the visible word
+ *   "Retro09" — which no name contains. A chip that shows two pieces of text
+ *   needs a real space between them (live-user test m-76: this helper put
+ *   one in, and passed what axe 4.14 failed on every scheduler chip);
+ * - both strings are compared the way axe 4.14 compares them: as WORDS —
+ *   lower-cased, parentheticals dropped, everything that is not a letter or a
+ *   digit a word break — and the visible words must appear in the name as a
+ *   run, in order. "Align" is not in "Text alignment", and "on" is not in
+ *   "Personal data", though both are as letters (live-user test m-64: this
+ *   helper compared letters, as axe 4.12 did, and passed both).
+ * - a switch, checkbox, radio or checkable menu item may show its value
+ *   ("on", "off") beside a name that is its label; axe reports that for
+ *   review, not as a failure, and so does this helper.
+ * - Text that is not human-interpretable — no letter or digit, or the single
+ *   icon-ligature letters `x` and `i` — is out of scope, as it is in axe.
  */
 
 /** The widget roles whose name can come from their content (ARIA 1.2). */
@@ -38,6 +53,9 @@ const NAME_FROM_CONTENT = new Set([
   'tab',
   'treeitem',
 ]);
+
+/** Roles whose visible text may be their value, not their name (axe's `valueTextRoles`). */
+const VALUE_TEXT = new Set(['switch', 'checkbox', 'radio', 'menuitemcheckbox', 'menuitemradio']);
 
 /** One control whose accessible name does not contain its visible text. */
 export interface LabelInNameViolation {
@@ -68,12 +86,10 @@ function visibleText(node: Node): string {
   if (node.nodeType === 3) return node.textContent ?? '';
   if (node.nodeType !== 1) return '';
   const el = node as Element;
-  if (el.getAttribute('aria-hidden') === 'true' || el.hasAttribute('hidden')) return '';
+  if (el.hasAttribute('hidden')) return '';
   if (el.classList.contains('sr-only') || isIcon(el)) return '';
-  // A labelled image inside the control contributes its label, as in axe:
-  // initials drawn as `role="img" aria-label="James Okafor"` read as the name.
-  if (el.getAttribute('role') === 'img' && el.hasAttribute('aria-label')) return el.getAttribute('aria-label') ?? '';
-  return Array.from(el.childNodes, visibleText).join(' ');
+  if (el.tagName.toLowerCase() === 'br') return ' ';
+  return Array.from(el.childNodes, visibleText).join('');
 }
 
 /** The name `aria-labelledby` or `aria-label` gives `el` — `null` when neither does. */
@@ -92,12 +108,26 @@ function authoredName(el: Element): string | null {
   return el.getAttribute('aria-label');
 }
 
-/** axe's `curateString`: lower case, letters and digits only. */
-function curate(text: string): string {
-  return text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+/** axe's `curateTokens`: the words, lower-cased, parentheticals dropped, anything else a break. */
+function words(text: string): string[] {
+  let t = text.normalize('NFKD').toLowerCase();
+  for (let prev = ''; prev !== t; ) [prev, t] = [t, t.replace(/\([^()]*\)/g, '')];
+  t = t.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  if (!t) return [];
+  return Array.from(new Intl.Segmenter(undefined, { granularity: 'word' }).segment(t), (s) => s.segment.trim()).filter(Boolean);
 }
 
-function interpretable(curated: string): boolean {
+/** axe's `isContiguousSubsequence`: `needle` appears in `haystack` as a run, in order. */
+function containsRun(haystack: readonly string[], needle: readonly string[]): boolean {
+  for (let i = 0; i + needle.length <= haystack.length; i++) {
+    if (needle.every((word, j) => word === haystack[i + j])) return true;
+  }
+  return false;
+}
+
+/** axe's `isHumanInterpretable`: some letter or digit, and not a lone icon-ligature letter. */
+function interpretable(text: string): boolean {
+  const curated = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
   return curated.length > 0 && curated !== 'x' && curated !== 'i';
 }
 
@@ -116,10 +146,11 @@ export function labelInNameViolations(root: Element): LabelInNameViolation[] {
     const name = authoredName(el);
     if (name === null) continue;
     const visible = visibleText(el).replace(/\s+/g, ' ').trim();
-    const shown = curate(visible);
-    const named = curate(name);
-    if (!interpretable(shown) || !interpretable(named)) continue;
-    if (!named.includes(shown)) out.push({ role, visible, name });
+    if (!interpretable(visible) || !interpretable(name)) continue;
+    const shown = words(visible);
+    if (!shown.length || containsRun(words(name), shown)) continue;
+    if (VALUE_TEXT.has(role)) continue;
+    out.push({ role, visible, name });
   }
   return out;
 }

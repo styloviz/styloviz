@@ -77,7 +77,7 @@ export class DemoComponent {}
 | `shape` | `ButtonShape` | `'rounded'` | Corner style: rounded, pill or square. |
 | `block` | `boolean` | `false` | Stretch to 100% width. |
 | `elevated` | `boolean` | `false` | Add drop shadow. |
-| `label` | `string` | `''` | Button text. Omit when projecting custom content. |
+| `label` | `string` | `''` | Button text. Omit it to project your own content instead — `<sv-button>Save</sv-button>` — which then names the button. When both are given, the label is shown and the content is not. |
 | `icon` | `string` | `''` | Icon-library NAME for the built-in leading/trailing icon — e.g. `'plus'`. Ignored when `iconTemplate` is set. A raw SVG `d` string is not a name and renders no icon. |
 | `trailingIcon` | `string` | `''` | Icon-library NAME for the secondary/dual trailing icon. Ignored when `trailingIconTemplate` is set. Was `trailingIconPath`. |
 | `iconTemplate` | `ButtonIconTemplate` | `null` | Custom template for the primary icon — use this to render a third-party icon component (e.g. lucide-angular, ngx-heroicons), an `<img>`, an icon font `<i>`, or arbitrary custom SVG instead of the built-in `icon`. Positioned per `iconPosition()`. Takes precedence over `icon` when set. |

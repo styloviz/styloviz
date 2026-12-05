@@ -273,3 +273,75 @@ describe('provenance in every variant that shows a confidence', () => {
     expect(text(row('c').querySelector('[data-sv-confidence-basis]'))).toContain('no method or model recorded');
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-6 and C-7. Chrome, the kit's stylesheet, a 262 px
+ * card: the confidence ring sat at 209–305 px and "6 insights remaining" at
+ * 246–350 px before; both inside after, the ring under the title. Unchanged at
+ * 640 px. jsdom lays nothing out — these pin the classes that did it.
+ */
+describe('SvAiInsightCardsComponent — the panel in a narrow box', () => {
+  async function panel() {
+    TestBed.resetTestingModule();
+    const { fixture } = await render(SvAiInsightCardsComponent, { inputs: { variant: 'panel', insights: DEMO_INSIGHTS } });
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('wraps the header and gives the title block a floor, so the ring drops under it', async () => {
+    const header = (await panel()).querySelector<HTMLElement>('[data-sv-insight-panel-header]')!;
+    expect(header.classList.contains('flex-wrap')).toBe(true);
+    const [title, ring] = [...header.children] as HTMLElement[];
+    expect(title.classList.contains('min-w-[min(14rem,100%)]')).toBe(true);
+    expect(title.classList.contains('flex-1')).toBe(true);
+    expect((title.lastElementChild as HTMLElement).classList.contains('min-w-0')).toBe(true);
+    expect(ring.classList.contains('h-24')).toBe(true);
+    expect(ring.classList.contains('shrink-0')).toBe(true);
+  });
+
+  it('wraps the action bar and the buttons inside it', async () => {
+    const bar = (await panel()).querySelector<HTMLElement>('[data-sv-insight-panel-actions]')!;
+    expect(bar.classList.contains('flex-wrap')).toBe(true);
+    expect((bar.firstElementChild as HTMLElement).classList.contains('flex-wrap')).toBe(true);
+  });
+});
+
+/**
+ * Mobile review 2026-12-01, C-4 and C-5 — the feed card's footer and the inline
+ * card. Both measured in headless Chrome at 262 px and wide; jsdom lays nothing
+ * out, so these pin the classes that carry the behaviour.
+ */
+describe('SvAiInsightCardsComponent — feed and inline cards in a narrow box', () => {
+  async function view(variant: 'feed' | 'inline') {
+    TestBed.resetTestingModule();
+    const { fixture } = await render(SvAiInsightCardsComponent, { inputs: { variant, insights: DEMO_INSIGHTS } });
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('feed: the footer wraps and the meta block has a floor (C-4)', async () => {
+    const el = await view('feed');
+    const footer = el.querySelector<HTMLElement>('[data-sv-insight-card-footer]')!;
+    const meta = footer.querySelector<HTMLElement>('[data-sv-insight-card-meta]')!;
+    expect(footer.classList.contains('flex-wrap')).toBe(true);
+    expect(meta.parentElement).toBe(footer);
+    expect(meta.classList.contains('min-w-[min(14rem,100%)]')).toBe(true);
+  });
+
+  it('inline: the row wraps and the text has a floor, so text and actions drop to their own rows (C-5)', async () => {
+    const el = await view('inline');
+    const card = el.querySelector<HTMLElement>('[data-sv-insight-inline]')!;
+    const text = card.querySelector<HTMLElement>('[data-sv-insight-inline-text]')!;
+    const actions = card.querySelector<HTMLElement>('[data-sv-insight-inline-actions]')!;
+    expect(text.parentElement!.classList.contains('flex-wrap')).toBe(true);
+    expect(text.classList.contains('min-w-[min(16rem,100%)]')).toBe(true);
+    expect(text.classList.contains('flex-1')).toBe(true);
+    expect(actions.classList.contains('ms-auto')).toBe(true);
+    expect(actions.classList.contains('max-w-full')).toBe(true);
+    // ★ Not a query container: that gave the card no intrinsic width, and in a
+    //   centring flex parent it was 0 px wide (measured in headless Chrome).
+    expect(card.classList.contains('@container')).toBe(false);
+    // Reading order is unchanged: icon, text, actions.
+    expect(text.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});

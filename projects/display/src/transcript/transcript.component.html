@@ -20,7 +20,11 @@
         }
 
         @if (searchable()) {
-          <div role="search" class="flex min-w-0 flex-1 items-center gap-1">
+          <!-- ★ The floor is what makes the toolbar wrap. With `flex-1` alone the
+               search asked for nothing and got it: beside Copy / TXT / VTT on a
+               phone the field was 40 px, the typed text under its own icon
+               (mobile review C-36). The actions take a second row there. -->
+          <div role="search" class="flex min-w-[min(12rem,100%)] flex-1 items-center gap-1" data-sv-transcript-search>
             <label class="relative flex min-w-0 flex-1 items-center">
               <span class="sr-only">{{ text().transcriptSearch }}</span>
               <sv-icon name="search" [size]="16" cssClass="pointer-events-none absolute start-2.5 text-gray-500 dark:text-gray-400" />
@@ -89,7 +93,7 @@
                 data-sv-transcript-download="text"
                 class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-200 dark:hover:bg-gray-800"
                 [disabled]="!canExport()"
-                [attr.aria-label]="text().transcriptDownloadText"
+                [attr.aria-label]="downloadNames().text"
                 [attr.title]="text().transcriptDownloadText"
                 (click)="download('text')">
                 <sv-icon name="download" [size]="16" />
@@ -102,7 +106,7 @@
                 data-sv-transcript-download="vtt"
                 class="inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-200 dark:hover:bg-gray-800"
                 [disabled]="!canExport()"
-                [attr.aria-label]="text().transcriptDownloadVtt"
+                [attr.aria-label]="downloadNames().vtt"
                 [attr.title]="text().transcriptDownloadVtt"
                 (click)="download('vtt')">
                 <sv-icon name="download" [size]="16" />

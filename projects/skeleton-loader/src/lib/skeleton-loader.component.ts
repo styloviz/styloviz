@@ -118,7 +118,7 @@ export type SkeletonPreset =
     //   moved the bone's contrast by 1.08:1 — invisible — while the dark one
     //   was already 1.2:1. 0.5 brings light to 1.11:1, inside the same "seen,
     //   not dazzling" band (`skeleton-loader.contrast.spec.ts`).
-    class: '[--sv-skeleton-sheen:rgb(255_255_255/0.5)] dark:[--sv-skeleton-sheen:rgb(255_255_255/0.06)]',
+    class: '[--sv-skeleton-sheen:rgb(255_255_255/0.5)] dark:[--sv-skeleton-sheen:rgb(255_255_255/0.06)] block empty:hidden',
   },
 })
 export class SvSkeletonLoaderComponent {

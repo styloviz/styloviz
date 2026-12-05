@@ -320,6 +320,34 @@ describe('SvMediaPlayerComponent', () => {
     expect(seeks).toHaveLength(0);
   });
 
+  it('the current playlist row is the play button again: same glyph, same action', async () => {
+    // Phone check 2026-12-02: paused, the transport showed ▶ and the row ⏸ —
+    // the row drew the STATE while the button drew the ACTION — and a tap on
+    // the row did nothing.
+    const { f, clock } = await ready();
+    const row = () => el(f).querySelector<HTMLButtonElement>('ol button[aria-current="true"]')!;
+    const mark = () => row().querySelector('[data-sv-media-row-action]')!.getAttribute('data-sv-media-row-action');
+
+    expect(clock.paused).toBe(true);
+    expect(control(f, 'play')!.getAttribute('aria-label')).toBe('Play');
+    expect(mark()).toBe('play');
+    expect(row().textContent).toContain('Play');
+
+    row().click();
+    await f.whenStable();
+    f.detectChanges();
+    expect(clock.paused).toBe(false);
+    expect(control(f, 'play')!.getAttribute('aria-label')).toBe('Pause');
+    expect(mark()).toBe('pause');
+
+    row().click();
+    f.detectChanges();
+    expect(clock.paused).toBe(true);
+    expect(mark()).toBe('play');
+    // It toggled playback; it did not change the item.
+    expect(f.componentInstance.index()).toBe(0);
+  });
+
   it('marks the current playlist entry and moves on select, next and at the end', async () => {
     const f = await mount();
     const changes: SvMediaTrackChange[] = [];

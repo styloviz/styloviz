@@ -65,7 +65,7 @@
     <sv-select-dropdown
       [label]="text().audioDeviceInput"
       [options]="inputOptions()"
-      [value]="deviceId()"
+      [value]="deviceId() || defaultKey"
       [size]="size()"
       [disabled]="disabled() || permission() === 'checking' || permission() === 'denied'"
       (selectionChange)="onInputSelect($event)" />
@@ -119,7 +119,7 @@
         <sv-select-dropdown
           [label]="text().audioDeviceOutput"
           [options]="outputOptions()"
-          [value]="outputDeviceId()"
+          [value]="outputDeviceId() || defaultKey"
           [size]="size()"
           [disabled]="disabled() || permission() === 'checking'"
           (selectionChange)="onOutputSelect($event)" />

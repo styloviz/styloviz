@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { render } from '@testing-library/angular';
 import { SvColorPickerComponent } from './color-picker.component';
 import { until } from '../../../../src/testing/async';
+import { resizeViewportHeight, rotateViewport } from '@testing/viewport-resize';
 
 /**
  * Pointer dragging, the colour maths at its awkward inputs, and the panel's
@@ -396,12 +397,20 @@ describe('SvColorPickerComponent — where the panel goes', () => {
     expect(f.componentInstance.panelStyle()).toBe(frozen);
   });
 
-  it('closes on a window resize', async () => {
+  it('closes when the viewport width changes', async () => {
     const f = await setup();
     await open(f);
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     f.detectChanges();
     expect(portal()).toBeNull();
+  });
+
+  it('stays open when only the viewport height changes — an address bar or a keyboard', async () => {
+    const f = await setup();
+    await open(f);
+    resizeViewportHeight();
+    f.detectChanges();
+    expect(portal()).not.toBeNull();
   });
 
   it('ignores a resize and an outside click while it is shut', async () => {

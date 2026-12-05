@@ -4,6 +4,7 @@ import { render, screen, type ComponentInput } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { afterEach, vi } from 'vitest';
 import { SvTimePickerComponent } from './time-picker.component';
+import { rotateViewport } from '@testing/viewport-resize';
 
 /**
  * The panel is portalled into `<body>`, which is the source of most of what is
@@ -146,7 +147,7 @@ describe('SvTimePickerComponent — opening and closing', () => {
     try {
       await open(fixture);
       elsewhere.focus();
-      window.dispatchEvent(new Event('resize'));
+      rotateViewport();
       fixture.detectChanges();
       expect(panel()).toBeNull();
       expect(document.activeElement).toBe(elsewhere);

@@ -90,7 +90,7 @@ export interface InputOption {
   //   could not shrink below its input's intrinsic width, so a row like "promo code
   //   + Apply" pushed the page sideways on a 320 px phone. The input inside already
   //   shrinks (`min-w-0 flex-1`); the host was the floor.
-  host: { class: 'min-w-0' },
+  host: { class: 'block min-w-0' },
   imports: [SvAutosizeDirective, NgClass, SvIconComponent, SvSpinnerArcComponent, SvAutofillDirective],
   templateUrl: './input-field.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { render } from '@testing-library/angular';
 import { resetSheetViewport, stubSheetViewport } from '@testing/sheet-viewport';
 import { SvSelectDropdownComponent } from './select-dropdown.component';
+import { rotateViewport } from '@testing/viewport-resize';
 
 /**
  * `FL-J3-FI-05` / `FI-23-M4` — `sheetOnNarrow`: below 640px the panel is a
@@ -69,7 +70,7 @@ describe('sv-select-dropdown — sheetOnNarrow', () => {
     stubSheetViewport(false);
     const { c } = await setup(true);
     expect(c.asSheet()).toBe(false);
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     expect(c.isOpen()).toBe(false);
   });
 });

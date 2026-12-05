@@ -1,6 +1,6 @@
 # Adding the Styloviz Errors Template to an existing app
 
-Version: **2.1.0**
+Version: **2.2.0**
 
 > **Just want to run it?** You don't need this file. This download is a complete
 > Angular project — see **README.md** (`npm install && npm start`).

@@ -21,7 +21,7 @@ import {
 import { svIsRtl, svUniqueId } from '@styloviz/core/a11y';
 import { svCheckStyles } from '@styloviz/core/dev';
 import { SvLabelPipe, injectSvLabels, svFormatLabel, svLocale } from '@styloviz/core/i18n';
-import { svInlineAnchor, svStackedPopup } from '@styloviz/core/overlay';
+import { createViewportResizeWatch, svInlineAnchor, svStackedPopup } from '@styloviz/core/overlay';
 import { SV_DISPLAY_LABELS } from '@styloviz/display/labels';
 
 
@@ -643,9 +643,19 @@ export class SvItemsWithMoreComponent implements OnInit, AfterViewInit, OnDestro
     this.close();
   }
 
+  /** Tells a rotation (close) from an address bar or a keyboard (re-anchor). */
+  private readonly _viewport = createViewportResizeWatch();
+
   @HostListener('window:resize')
   onWindowResize(): void {
-    if (this.open()) this.close();
+    const verdict = this._viewport.verdict();
+    if (this.open()) {
+      // ★ Only a change of WIDTH closes. On a phone the address bar collapsing and
+      //   the keyboard opening are both `resize` events, and closing on them shut
+      //   the panel on the gesture meant to use it (`createViewportResizeWatch`).
+      if (verdict === 'close') this.close();
+      else this._scrollHandler();
+    }
     if (this.autoOverflow()) {
       this.ngZone.runOutsideAngular(() => {
         if (this._calcRaf !== null) return;

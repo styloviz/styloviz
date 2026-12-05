@@ -1,4 +1,4 @@
-import { svHoverUnavailable, svOnHoverAvailabilityChange } from './coarse-pointer';
+import { svHoverUnavailable, svOnHoverAvailabilityChange, svTouchKeyboardLikely } from './coarse-pointer';
 
 /**
  * These two functions decide whether a component may use hover as an *input*
@@ -127,5 +127,44 @@ describe('svOnHoverAvailabilityChange', () => {
     const off = svOnHoverAvailabilityChange(() => calls++);
     expect(() => off()).not.toThrow();
     expect(calls).toBe(0);
+  });
+});
+
+
+/**
+ * H-10 — a different question from the one above, and so a different query:
+ * "is the PRIMARY input a finger?", which decides whether focusing a text field
+ * puts a keyboard on the screen.
+ */
+describe('svTouchKeyboardLikely', () => {
+  const real = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+  afterEach(() => {
+    if (real) Object.defineProperty(window, 'matchMedia', real);
+    else delete (window as unknown as Record<string, unknown>)['matchMedia'];
+  });
+  const stub = (answer: (query: string) => boolean): string[] => {
+    const asked: string[] = [];
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: (query: string) => { asked.push(query); return { matches: answer(query) }; },
+    });
+    return asked;
+  };
+
+  it('asks about the primary pointer, not about hover', () => {
+    const asked = stub(() => true);
+    expect(svTouchKeyboardLikely()).toBe(true);
+    expect(asked).toEqual(['(pointer: coarse)']);
+  });
+
+  it('is false for a mouse', () => {
+    stub(() => false);
+    expect(svTouchKeyboardLikely()).toBe(false);
+  });
+
+  it('reads as a desktop where there is no matchMedia, instead of throwing', () => {
+    delete (window as unknown as Record<string, unknown>)['matchMedia'];
+    expect(svTouchKeyboardLikely()).toBe(false);
   });
 });

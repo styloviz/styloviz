@@ -94,6 +94,7 @@ const PALETTE = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
   ],
   templateUrl: './live-stream-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvLiveStreamChartComponent implements OnInit, OnDestroy {
   /** @internal Accessible names — English unless `provideSvLabels({ charts })` says otherwise. */

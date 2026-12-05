@@ -1,6 +1,15 @@
 @if (loading()) {
+  <!--
+    ★ The skeleton is a FLEX ITEM here, and a component host has no width of its
+      own: left alone it shrank to the width of its nine bars' gaps — a 64 px
+      sliver at the left edge of every chart that was loading. `min-w-0 flex-1`
+      gives it the row.
+    ★ `chartHeight` is the height of the BARS; the skeleton draws an axis bone
+      under them. Handing it the whole frame made it 22 px taller than the box
+      it sits in, so it takes the frame less that footer.
+  -->
   <div [style.height]="heightPx()" class="flex items-center" data-sv-state="loading">
-    <sv-skeleton-shell variant="chart" [chartHeight]="heightPx()" [ariaLabel]="labels.loadingChart" />
+    <sv-skeleton-shell class="min-w-0 flex-1" variant="chart" [chartHeight]="skeletonPlotHeight()" [ariaLabel]="labels.loadingChart" />
   </div>
 } @else if (error()) {
   <div [style.min-height]="heightPx()" class="flex items-center justify-center" data-sv-state="error">

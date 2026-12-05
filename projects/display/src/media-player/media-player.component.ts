@@ -628,6 +628,16 @@ export class SvMediaPlayerComponent {
     if (index !== this.currentIndex() && index >= 0 && index < this.items().length) this.goTo(index, 'select', true);
   }
 
+  /**
+   * @internal A tap on a playlist row. Another item is selected and played; the
+   * CURRENT one is the transport's play button again — it shows the same glyph,
+   * so it does the same thing.
+   */
+  protected onRowClick(index: number): void {
+    if (index === this.currentIndex()) this.togglePlay();
+    else this.select(index);
+  }
+
   // ── Controls ──────────────────────────────────────────────────────────────
 
   protected toggleMute(): void {

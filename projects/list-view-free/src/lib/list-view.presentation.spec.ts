@@ -413,3 +413,24 @@ describe('SvListViewComponent — icons come from the library', () => {
     }
   });
 });
+
+/**
+ * Mobile review 2026-12-01, C-34. Beside a meta that kept its width, the title
+ * was the part cut ("Sofia Ande…"). The meta drops to its own line when the
+ * title needs the row. Measured in headless Chrome: title 75 px -> 106 px in a
+ * 106 px row; one line, unchanged, at 300 px.
+ */
+describe('SvListViewComponent — a title longer than its row', () => {
+  it('lets the meta wrap under the title, and keeps the whole title to read', async () => {
+    const fixture = await setup({ items: [{ id: 1, title: 'Sofia Andersson', meta: 'Berlin' }] as ListViewItem[] });
+    const row = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-sv-list-title-row]')!;
+    expect(row.classList.contains('flex-wrap')).toBe(true);
+    const [title, meta] = [...row.children] as HTMLElement[];
+    expect(title.textContent).toBe('Sofia Andersson');
+    expect(title.getAttribute('title')).toBe('Sofia Andersson');
+    expect(title.classList.contains('max-w-full')).toBe(true);
+    expect(title.classList.contains('min-w-0')).toBe(true);
+    expect(meta.textContent).toBe('Berlin');
+    expect(meta.classList.contains('max-w-full')).toBe(true);
+  });
+});

@@ -7,6 +7,7 @@ import { svResetWarnOnce } from '@styloviz/core/dev';
 import { until } from '@testing/async';
 import { SvToolbarComponent } from './toolbar.component';
 import type { ToolbarAction, ToolbarGroup } from './toolbar.component';
+import { resizeViewportHeight, rotateViewport } from '@testing/viewport-resize';
 
 /**
  * `sv-toolbar` — the overflow menu's edges: where the panel goes when the More
@@ -203,14 +204,22 @@ describe('SvToolbarComponent — what opens and closes the menu', () => {
     expect(menu()).toBeTruthy();
   });
 
-  it('closes on a window resize, without stealing focus back', async () => {
+  it('closes when the viewport width changes, without stealing focus back', async () => {
     const f = await setup();
     await open(f);
     outside(f).focus();
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     f.detectChanges();
     expect(menu()).toBeNull();
     expect(document.activeElement).toBe(outside(f));
+  });
+
+  it('stays open when only the viewport height changes — an address bar or a keyboard', async () => {
+    const f = await setup();
+    await open(f);
+    resizeViewportHeight();
+    f.detectChanges();
+    expect(menu()).not.toBeNull();
   });
 
   it('a resize with the menu shut changes nothing', async () => {

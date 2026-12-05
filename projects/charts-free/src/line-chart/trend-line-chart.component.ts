@@ -216,6 +216,7 @@ interface TrendFit {
   templateUrl: './trend-line-chart.component.html',
   styleUrl: './trend-line-chart.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvTrendLineChartComponent {
   /** @internal Accessible names — English unless `provideSvLabels({ charts })` says otherwise. */

@@ -89,7 +89,7 @@ export class DemoComponent {}
 | `variant` | `TableVariant` | `'default'` | Table style variant. |
 | `density` | `TableDensity` | `'comfortable'` | Row density: comfortable, compact, etc. |
 | `maxHeight` | `string \| null` | `null` | Max body height (CSS length) before the table scrolls. |
-| `showScrollHint` | `boolean` | `true` | Show a hint when the table is horizontally scrollable. |
+| `showScrollHint` | `boolean` | `true` | Fade each side of the table that still hides columns, as a hint that it scrolls sideways; never over a pinned column. |
 | `rowClassFn` | `((row: T) => string) \| null` | `null` | Callback returning extra Tailwind classes for a given row. |
 | `showToolbar` | `boolean \| undefined` | `undefined` | Show the toolbar strip. Left unset it is derived from whether the toolbar has anything to put in it: a `tableTitle`, or any control it holds — `searchable`, `showDensityToggle`, `showColumnToggle` or `exportable`. Set it explicitly to force the strip on (an empty bar as a spacer) or off (a title used only as the accessible name, or the controls dropped). |
 | `tableTitle` | `string` | `''` | Title shown in the toolbar. |

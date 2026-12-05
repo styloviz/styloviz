@@ -195,6 +195,7 @@ interface GroupView {
   imports: [SvIconComponent, SvRevealFocusDirective],
   templateUrl: './pricing-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block empty:hidden' }, // sv-i18n-ignore: Tailwind classes
 })
 export class SvPricingTableComponent {
   /** The glyphs this template draws by name (FL-B4). */

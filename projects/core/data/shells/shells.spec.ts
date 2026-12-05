@@ -83,6 +83,23 @@ describe('SvErrorShellComponent', () => {
     expect(fixture.nativeElement.textContent?.trim()).toBe('');
   });
 
+  // ★ The host is a block box so a `space-y-*` stack can put a margin on it
+  //   (an inline host ignores vertical margins — mobile review H-3). A block box
+  //   with nothing in it would still take that margin, so the idle shell must
+  //   be truly empty: that is what lets `empty:hidden` remove it from the flow.
+  it('is a block box that leaves the flow entirely while there is no error', async () => {
+    const { fixture } = await setup(SvErrorShellComponent, { error: null });
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.classList.contains('block')).toBe(true);
+    expect(host.classList.contains('empty:hidden')).toBe(true);
+    expect(host.matches(':empty')).toBe(true);
+  });
+
+  it('is no longer empty once there is an error to show', async () => {
+    const { fixture } = await setup(SvErrorShellComponent, { error: 'Boom' });
+    expect((fixture.nativeElement as HTMLElement).matches(':empty')).toBe(false);
+  });
+
   it('announces the failure through role="alert"', async () => {
     await setup(SvErrorShellComponent, { error: { message: 'Could not load orders.' } });
     expect(screen.getByRole('alert').textContent).toContain('Could not load orders.');
@@ -338,5 +355,38 @@ describe('shell state hooks', () => {
       error: { message: 'Not found', status: 404, retryable: false },
     });
     expect(notFound.fixture.nativeElement.getAttribute('data-sv-retryable')).toBe('false');
+  });
+});
+
+/**
+ * Mobile review 2026-12-01, C-28. The compact row of both shells had `flex-1`
+ * text beside a rigid action, so in a narrow box the text was the only part
+ * that gave way: one word per line, with the slot picker's "Next free day"
+ * link over it. jsdom lays nothing out; this pins the wrap and the floor.
+ */
+describe('the compact shells in a narrow box', () => {
+  it('empty: the row wraps and the text has a floor', async () => {
+    const { fixture } = await setup(SvEmptyShellComponent, { compact: true, actionLabel: 'Add one' });
+    const row = (fixture.nativeElement as HTMLElement).firstElementChild as HTMLElement;
+    const text = row.querySelector<HTMLElement>('[data-sv-shell-text]')!;
+    expect(row.classList.contains('flex-wrap')).toBe(true);
+    expect(text.parentElement).toBe(row);
+    expect(text.classList.contains('min-w-[min(12rem,100%)]')).toBe(true);
+    expect(text.classList.contains('flex-1')).toBe(true);
+  });
+
+  it('error: the row wraps and the message has a floor', async () => {
+    const { fixture } = await setup(SvErrorShellComponent, { compact: true, error: 'Nope' });
+    const row = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[role="alert"]')!;
+    const text = row.querySelector<HTMLElement>('[data-sv-shell-text]')!;
+    expect(row.classList.contains('flex-wrap')).toBe(true);
+    expect(text.classList.contains('min-w-[min(12rem,100%)]')).toBe(true);
+  });
+
+  it('leaves the full-size shells a centred column, with no floor', async () => {
+    const { fixture } = await setup(SvEmptyShellComponent);
+    const row = (fixture.nativeElement as HTMLElement).firstElementChild as HTMLElement;
+    expect(row.classList.contains('flex-col')).toBe(true);
+    expect(row.querySelector('[data-sv-shell-text]')!.className).not.toContain('min-w-');
   });
 });

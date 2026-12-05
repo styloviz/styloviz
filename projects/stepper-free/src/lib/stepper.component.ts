@@ -43,6 +43,7 @@ import {
 /** This component's selector, for the one dev warning it can emit. */
 const SELECTOR = 'sv-stepper';
 import { NgClass } from '@angular/common';
+import { svStepperNarrow } from './stepper.narrow';
 import { SvIconComponent } from '@styloviz/icons/core';
 import { SV_STEPPER_LABELS } from './stepper-free.labels';
 
@@ -338,6 +339,7 @@ export interface StepperChangeRequest {
   templateUrl: './stepper.component.html',
   styleUrl: './stepper.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block [:where(&)]:min-w-0 [:where(&)]:max-w-full' }, // sv-i18n-ignore: Tailwind classes — zero-specificity guards, see `SvStepperNarrowClasses.box`
 })
 export class SvStepperComponent {
   /** The glyphs this template draws by name (FL-B4). */
@@ -419,7 +421,6 @@ export class SvStepperComponent {
   progressLabel = input<string>(this.labels.progress);
   /** Navigation mode: standard sequence, or branch (conditional paths via `activeBranch`). @default 'standard' */
   mode = input<StepperMode>('standard');
-
 
   /** Whether users can click steps to navigate. */
   interactive = input<boolean>(true);
@@ -1681,7 +1682,10 @@ export class SvStepperComponent {
       segment: this.segmentClass(step),
     })));
 
-  /** The current step's view, for the progress bar's heading. */
+  /** Label and caption classes for a box too narrow for one label per step (C-64, `./stepper.narrow`). */
+  protected readonly narrow = computed(() => svStepperNarrow(this.normalizedSteps().length));
+
+  /** The current step's view, for the progress bar's heading and the narrow caption. */
   readonly currentView = computed<StepperStepView | null>(() =>
     this.stepViews().find((v) => v.current) ?? null);
 
@@ -1883,16 +1887,8 @@ export class SvStepperComponent {
     return base.join(' ');
   }
 
-  descriptionClass(step: NormalizedStep): string {
-    const base = [this.descriptionSizeClass(), 'mt-1 leading-relaxed'];
-
-    if (step.state === 'disabled') {
-      base.push('text-gray-500 dark:text-gray-400');
-    } else {
-      base.push('text-gray-500 dark:text-gray-400');
-    }
-
-    return base.join(' ');
+  descriptionClass(_step: NormalizedStep): string {
+    return [this.descriptionSizeClass(), 'mt-1 leading-relaxed text-gray-500 dark:text-gray-400'].join(' ');
   }
 
   private shapeClass(variant: StepperVariant): string {

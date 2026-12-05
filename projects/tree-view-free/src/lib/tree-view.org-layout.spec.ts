@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { render } from '@testing-library/angular';
 import { flush } from '@testing/async';
+import { labelInNameViolations } from '@testing/label-in-name';
 import { SvTreeViewComponent, type TreeNode } from './tree-view.component';
 
 /**
@@ -11,8 +12,11 @@ import { SvTreeViewComponent, type TreeNode } from './tree-view.component';
  * The org layout is a PICTURE of the same tree, not a second widget. So this
  * file pins two things at once:
  *
- *   • the picture's structure — nested `role="group"`s under each box, a
- *     connector on every box below the root, logical sides only (RTL);
+ *   • the picture's structure — boxes nested under their manager in the
+ *     LAYOUT (li / ul, role="none"), a connector on every box below the root,
+ *     logical sides only (RTL) — while the TREE is flat: each card is a
+ *     treeitem on its own (m-76: a treeitem holding its reports showed their
+ *     text as its own, and axe 4.14's label-in-name failed every manager);
  *   • that the tree model did NOT change — the same roles, levels, set sizes,
  *     the same one tab stop, and the APG keys walking the same depth-first
  *     order the list layout walks, even though children now sit below their
@@ -65,6 +69,8 @@ type Fixture = Awaited<ReturnType<typeof setup>>;
 const el = (f: Fixture) => f.nativeElement as HTMLElement;
 const item = (f: Fixture, id: string) =>
   el(f).querySelector<HTMLElement>(`[role="treeitem"][data-tree-id="${id}"]`);
+/** The layout box around a card: the role="none" li that carries its connector, stem and reports. */
+const box = (f: Fixture, id: string) => item(f, id)!.closest('li')!;
 const ids = (f: Fixture) =>
   Array.from(el(f).querySelectorAll<HTMLElement>('[role="treeitem"]')).map((n) => n.dataset['treeId']);
 
@@ -93,12 +99,38 @@ describe('SvTreeViewComponent — org layout: the tree', () => {
     expect(el(f).querySelector('[data-sv-tree-layout="org"]')!.getAttribute('aria-label')).toBe('Org chart');
   });
 
-  it('nests each box’s children in a role="group" inside its treeitem', async () => {
+  it('is a flat tree: each card is a treeitem, and the li / ul that lay it out are role="none"', async () => {
     const f = await setup();
-    const ceo = item(f, 'ceo')!;
-    const reports = ceo.querySelectorAll(':scope > [role="group"] > [role="treeitem"]');
-    expect(Array.from(reports).map((n) => (n as HTMLElement).dataset['treeId'])).toEqual(['eng', 'design', 'sales']);
-    expect(item(f, 'eng')!.querySelector(':scope > [role="group"] > [data-tree-id="fe"]')).not.toBeNull();
+    // The layout still nests the reports under their manager…
+    const under = (id: string) =>
+      Array.from(box(f, id).querySelectorAll(':scope > ul > li > [role="treeitem"]')).map((n) => (n as HTMLElement).dataset['treeId']);
+    expect(under('ceo')).toEqual(['eng', 'design', 'sales']);
+    expect(under('eng')).toEqual(['fe']);
+    // …but no treeitem holds another, and nothing between them has a role.
+    expect(el(f).querySelector('[role="group"]')).toBeNull();
+    for (const card of Array.from(el(f).querySelectorAll('[role="treeitem"]'))) {
+      expect(card.hasAttribute('data-sv-org-card')).toBe(true);
+      expect(card.querySelector('[role="treeitem"]')).toBeNull();
+    }
+    const tree = el(f).querySelector('[role="tree"]')!;
+    for (const n of Array.from(tree.querySelectorAll('li, ul'))) expect(n.getAttribute('role')).toBe('none');
+  });
+
+  it('every box holds the words it shows in its name (WCAG 2.5.3, m-76)', async () => {
+    // Failed on the nested tree (a manager "showed" every report's text), on
+    // name and title joined into one word ("Sarah ChenChief"), and on the
+    // initials and the folded-away count, which were text.
+    const f = await setup();
+    expect(labelInNameViolations(el(f))).toEqual([]);
+    await press(f, 'ArrowLeft', 'ceo');
+    expect(labelInNameViolations(el(f))).toEqual([]);
+  });
+
+  it('draws the initials from data-initials, so they are no text node', async () => {
+    const f = await setup();
+    const initials = item(f, 'ceo')!.querySelector('[data-sv-org-initials]')!;
+    expect(initials.getAttribute('data-initials')).toBe('SC');
+    expect(initials.textContent).toBe('');
   });
 
   it('publishes level, set size and position for every box', async () => {
@@ -132,18 +164,18 @@ describe('SvTreeViewComponent — org layout: the tree', () => {
 
 describe('SvTreeViewComponent — org layout: connectors', () => {
   const halves = (f: Fixture, id: string) => {
-    const c = item(f, id)!.querySelector(':scope > [data-sv-org-connector]')!;
+    const c = box(f, id).querySelector(':scope > [data-sv-org-connector]')!;
     const [start, end] = Array.from(c.children) as HTMLElement[];
     return { start: start.className, end: end.className };
   };
 
   it('hangs every box below the root from a connector, and the root from none', async () => {
     const f = await setup();
-    expect(item(f, 'ceo')!.querySelector(':scope > [data-sv-org-connector]')).toBeNull();
+    expect(box(f, 'ceo').querySelector(':scope > [data-sv-org-connector]')).toBeNull();
     for (const id of ['eng', 'design', 'sales', 'fe']) {
-      expect(item(f, id)!.querySelector(':scope > [data-sv-org-connector]')).not.toBeNull();
+      expect(box(f, id).querySelector(':scope > [data-sv-org-connector]')).not.toBeNull();
     }
-    expect(item(f, 'ceo')!.querySelector(':scope > [data-sv-org-stem]')).not.toBeNull();
+    expect(box(f, 'ceo').querySelector(':scope > [data-sv-org-stem]')).not.toBeNull();
   });
 
   it('draws the sibling bar between first and last child, and only the drop for an only child', async () => {
@@ -198,8 +230,9 @@ describe('SvTreeViewComponent — org layout: the APG keys, unchanged', () => {
 
   it('answers on the focused box only — the key does not bubble into its ancestors', async () => {
     const f = await setup();
-    // `fe` sits inside `eng`, inside `ceo`. Were their handlers to run too, the
-    // outermost (ceo → eng) would win and focus would land back on `eng`.
+    // `fe`'s box sits inside `eng`'s, inside `ceo`'s. Were their handlers to
+    // run too, the outermost (ceo → eng) would win and focus would land back
+    // on `eng`.
     await press(f, 'ArrowDown', 'fe');
     expect(f.componentInstance.activeId()).toBe('design');
     expect(document.activeElement).toBe(item(f, 'design'));
@@ -223,8 +256,8 @@ describe('SvTreeViewComponent — org layout: the APG keys, unchanged', () => {
     await press(f, 'ArrowLeft', 'eng');
     expect(item(f, 'eng')!.getAttribute('aria-expanded')).toBe('false');
     expect(item(f, 'fe')).toBeNull();
-    expect(item(f, 'eng')!.querySelector('[role="group"]')).toBeNull();
-    expect(item(f, 'eng')!.querySelector('[data-sv-org-stem]')).toBeNull();
+    expect(box(f, 'eng').querySelector(':scope > ul')).toBeNull();
+    expect(box(f, 'eng').querySelector(':scope > [data-sv-org-stem]')).toBeNull();
   });
 
   it('Home and End go to the first and last visible box', async () => {
@@ -250,7 +283,7 @@ describe('SvTreeViewComponent — org layout: pointer', () => {
     const f = await setup();
     const picked: string[] = [];
     f.componentInstance.nodeSelect.subscribe((n: TreeNode) => picked.push(n.id));
-    item(f, 'fe')!.querySelector<HTMLElement>(':scope > [data-sv-org-card]')!.click();
+    item(f, 'fe')!.click();
     f.detectChanges();
     expect(picked).toEqual(['fe']);
   });
@@ -259,7 +292,7 @@ describe('SvTreeViewComponent — org layout: pointer', () => {
     const f = await setup();
     const picked: string[] = [];
     f.componentInstance.nodeSelect.subscribe((n: TreeNode) => picked.push(n.id));
-    item(f, 'ceo')!.querySelector<HTMLElement>(':scope > [role="group"]')!.click();
+    box(f, 'ceo').querySelector<HTMLElement>(':scope > ul')!.click();
     f.detectChanges();
     expect(picked).toEqual([]);
   });
@@ -268,7 +301,7 @@ describe('SvTreeViewComponent — org layout: pointer', () => {
 describe('SvTreeViewComponent — org layout: collapse', () => {
   it('the toggle folds the subtree away and says how many boxes it hides', async () => {
     const f = await setup();
-    const toggle = item(f, 'ceo')!.querySelector<HTMLButtonElement>(':scope > [data-sv-org-card] [data-sv-org-toggle]')!;
+    const toggle = item(f, 'ceo')!.querySelector<HTMLButtonElement>('[data-sv-org-toggle]')!;
     expect(toggle.getAttribute('aria-label')).toBe('Collapse Sarah Chen');
     toggle.click();
     f.detectChanges();
@@ -276,7 +309,10 @@ describe('SvTreeViewComponent — org layout: collapse', () => {
     expect(item(f, 'ceo')!.getAttribute('aria-expanded')).toBe('false');
     const again = item(f, 'ceo')!.querySelector<HTMLButtonElement>('[data-sv-org-toggle]')!;
     expect(again.getAttribute('aria-label')).toBe('Expand Sarah Chen');
-    expect(again.textContent?.trim()).toBe('3');
+    // Drawn from data-count, not written: the count is in the card, and as
+    // text it was a word its name did not hold (m-76).
+    expect(again.querySelector('[data-sv-org-count]')!.getAttribute('data-count')).toBe('3');
+    expect(again.textContent?.trim()).toBe('');
   });
 
   it('a leaf has no toggle', async () => {

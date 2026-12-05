@@ -482,6 +482,21 @@
   :root {
     --sv-kit: 1;
   }
+  /* ★ Dark mode tells the browser too (live-user test m-63). The kit drew its
+     components dark and left the page to the app; an app that set no page
+     background stayed white under class="dark", and text written for dark mode
+     (`dark:text-white`) was white on white. `color-scheme: dark` makes the
+     browser paint the page, its scrollbars and its own form controls dark.
+     It follows the same scopes as `dark:` — a `.dark` region in a light page,
+     and an `.sv-force-light` region (a light sidebar or menu) in a dark one, so
+     a light region keeps light scrollbars and controls. `:where` keeps it at
+     zero specificity: a background or color-scheme the app sets still wins. */
+  :where(.dark) {
+    color-scheme: dark;
+  }
+  :where(.sv-force-light) {
+    color-scheme: light;
+  }
 }
 
 /* ============================================================

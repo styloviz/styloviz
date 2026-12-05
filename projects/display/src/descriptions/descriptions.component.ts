@@ -147,6 +147,7 @@ export interface DescriptionItem {
   ],
   templateUrl: './descriptions.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block' },
 })
 export class SvDescriptionsComponent {
   /** @internal English unless `provideSvLabels({ display })` says otherwise; first, because input defaults read it. */

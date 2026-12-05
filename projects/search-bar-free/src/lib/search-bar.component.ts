@@ -26,7 +26,7 @@ import { SvErrorShellComponent, SvStaleDirective, type SvDataError, type SvEmpty
 import { svCheckStyles } from '@styloviz/core/dev';
 import { SvSpinnerArcComponent } from '@styloviz/core/feedback';
 import { svFormatCount, svLocale, injectSvLabels, SvLabelPipe, svFormatLabel } from '@styloviz/core/i18n';
-import { createPortalHost, type SvPortalHost } from '@styloviz/core/overlay';
+import { createViewportResizeWatch, createPortalHost, type SvPortalHost } from '@styloviz/core/overlay';
 import { svHighlightSegments } from '@styloviz/core/security';
 import { isPlatformBrowser, NgClass } from '@angular/common';
 import { SvIconComponent } from '@styloviz/icons/core';
@@ -125,6 +125,7 @@ const PANEL_PREFERRED_HEIGHT = 288;
     SvStaleDirective, SvLabelPipe],
   templateUrl: './search-bar.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block [:where(&)]:min-w-0' }, // sv-i18n-ignore: Tailwind classes — as a flex item it may shrink below its input's intrinsic width (C-54); zero specificity, so a consumer's class wins
 })
 export class SvSearchBarComponent implements OnInit, OnDestroy {
   /** The glyphs this template draws by name (FL-B4). */
@@ -525,9 +526,19 @@ export class SvSearchBarComponent implements OnInit, OnDestroy {
       ? 'ring-2 ring-primary-500/30 border-primary-500 dark:border-primary-400'
       : 'hover:border-gray-400 dark:hover:border-gray-500';
 
+    // ★ With filter chips the track wraps, so its height is a MINIMUM. As a
+    //   fixed height, whatever wrapped onto a second line was drawn below the
+    //   field's own border — the clear button sat under the box (C-54).
+    const wrappedMap: Record<SearchBarSize, string> = {
+      sm: 'min-h-8  text-xs',
+      md: 'min-h-10 text-sm',
+      lg: 'min-h-12 text-base',
+    };
+    const wraps = this.filters().length > 0;
+
     return [
       'relative flex w-full items-center gap-1.5 rounded-md transition-all duration-150',
-      sizeMap[this.size()],
+      (wraps ? wrappedMap : sizeMap)[this.size()],
       variantMap[this.variant()],
       this.disabled() ? 'cursor-not-allowed opacity-60' : focusRing,
       this.filters().length > 0 ? 'flex-wrap py-1' : '',
@@ -697,12 +708,21 @@ export class SvSearchBarComponent implements OnInit, OnDestroy {
     this.inputRef()?.nativeElement.focus();
   }
 
+  /** Tells a rotation (close) from an address bar or a keyboard (re-anchor). */
+  private readonly _viewport = createViewportResizeWatch();
+
   @HostListener('window:resize')
   onWindowResize(): void {
-    // Viewport resize invalidates the layout — close rather than reposition
-    // with now-stale coordinates (docs/dropdown-instruction.md §8). Reopens
-    // naturally on the next focus/input.
-    if (this.showDropdown()) this.resizeSuppressed.set(true);
+    const verdict = this._viewport.verdict();
+    if (!this.showDropdown()) return;
+    // ★ Only a change of WIDTH closes. On a phone the address bar collapsing and
+    //   the keyboard opening are both `resize` events, and closing on them shut
+    //   the panel on the gesture meant to use it (`createViewportResizeWatch`).
+    //   A search bar is the worst case: focusing it always raises the keyboard.
+    // A change of width does invalidate the layout — the panel is suppressed
+    // and reopens naturally on the next focus/input.
+    if (verdict === 'close') { this.resizeSuppressed.set(true); return; }
+    this._scrollHandler();
   }
 
   private _calcPos(): void {

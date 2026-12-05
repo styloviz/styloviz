@@ -45,6 +45,17 @@
         }
       </span>
     }
+    <!-- ★ The input and the field's own controls wrap as ONE item. As two, the
+         input's floor pushed the clear button and the chevron onto a line of
+         their own under the chips — an empty row with two icons at the end of
+         it (mobile review C-48). The floor is on the pair now, so the input
+         gives way first and the controls stay beside it.
+         ★ The floor is what the entry has to SHOW. Empty, that is the
+           placeholder (9rem). With tags there is no placeholder — only room
+           to type beside the two controls (5rem) — and holding the 9rem floor
+           there dropped the entry to a line of its own under two chips that
+           had 120 px free beside them on a phone. -->
+    <span class="flex flex-1 items-center" [class]="values().length === 0 ? 'min-w-[min(9rem,100%)]' : 'min-w-[min(5rem,100%)]'" data-sv-tag-entry>
     <input #inputEl type="text" autocomplete="off" spellcheck="false"
       role="combobox" aria-haspopup="listbox" aria-autocomplete="list"
       [attr.aria-describedby]="describedBy()"
@@ -55,9 +66,9 @@
       [attr.aria-labelledby]="label() ? labelId : null"
           [attr.aria-label]="label() ? null : accessibleName()"
       [placeholder]="values().length === 0 ? placeholder() : ''" [disabled]="resolvedDisabled()" [value]="query()"
-      [class]="['flex-1 min-w-[120px] bg-transparent text-gray-900 placeholder-gray-500 outline-none dark:text-gray-100 dark:placeholder-gray-400', inputTextClass()].join(' ')"
+      [class]="['min-w-0 flex-1 bg-transparent text-gray-900 placeholder-gray-500 outline-none dark:text-gray-100 dark:placeholder-gray-400', inputTextClass()].join(' ')"
       (input)="onInput($event)" (paste)="onPaste($event)" (keydown)="onKeydown($event)" (focus)="onInputFocus()" (blur)="onInputBlur()" />
-    <span class="ms-auto flex shrink-0 items-center gap-1 self-center ps-1">
+    <span class="flex shrink-0 items-center gap-1 ps-1">
       @if (values().length > 0 && !resolvedDisabled()) {
         <button type="button" [attr.aria-label]="labels.clearAll"
           class="sv-target flex h-5 w-5 items-center justify-center rounded-full text-gray-300 hover:bg-gray-100 hover:text-gray-500 dark:hover:bg-gray-800 dark:hover:text-gray-400 transition-colors"
@@ -70,6 +81,7 @@
                  cssClass="h-4 w-4 text-gray-500 transition-transform duration-200 dark:text-gray-400"
                  [strokeWidth]="2" />
       </span>
+    </span>
     </span>
   </div>
   <!-- What a partial paste did — `role="status"`: a consequence of the user's

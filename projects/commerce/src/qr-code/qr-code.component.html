@@ -1,6 +1,11 @@
+<!-- ★ `size` is the width it WANTS, not one it insists on: `max-w-full` lets a
+     260 px code fit a 230 px card instead of running out of it (mobile review
+     C-35). The canvas keeps its bitmap and is scaled by CSS; it stays square
+     through `aspect-square`, since a height in pixels would not follow. -->
 <div
-  class="inline-flex flex-col items-center gap-3"
+  class="inline-flex max-w-full flex-col items-center gap-3"
   [style.width.px]="size()"
+  data-sv-qr
 >
   <!--
     ★★★ AN OVER-LONG PAYLOAD IS THE ONE FAILURE THAT REFUSES TO DRAW. The
@@ -10,11 +15,11 @@
         the wrong answer, so there is nothing honest to render.
   -->
   @if (overCapacity()) {
-    <div class="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed
+    <div class="flex max-w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed
                 border-danger-300 bg-danger-50 p-4 text-center dark:border-danger-700
                 dark:bg-danger-950/40"
          [style.width.px]="size()"
-         [style.height.px]="size()"
+         [style.min-height.px]="size()"
          role="img"
          [attr.aria-label]="labels.cannotEncode | svLabel: { size: payloadLabel() }">
       <p class="text-[11px] font-semibold text-danger-800 dark:text-danger-200">{{ labels.payloadTooLong }}</p>
@@ -25,9 +30,8 @@
       #canvas
       role="img"
       [attr.aria-label]="resolvedAriaLabel()"
-      class="rounded-lg"
+      class="aspect-square h-auto max-w-full rounded-lg"
       [style.width.px]="size()"
-      [style.height.px]="size()"
     ></canvas>
   }
 

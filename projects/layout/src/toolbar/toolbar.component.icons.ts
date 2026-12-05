@@ -2,10 +2,11 @@
 // run `npm run icons:register`.
 import { registerSvIcons, type SvIconDef } from '@styloviz/icons/core';
 import { checkIcon } from '@styloviz/icons/glyph/check';
+import { closeIcon } from '@styloviz/icons/glyph/close';
 import { loaderIcon } from '@styloviz/icons/glyph/loader';
 import { menuIcon } from '@styloviz/icons/glyph/menu';
 import { moreHorizontalIcon } from '@styloviz/icons/glyph/more-horizontal';
 
 /** Registers the glyphs this component draws by name (FL-B4). Call in a field initializer. */
 export const registerToolbarIcons = (): readonly SvIconDef[] =>
-  registerSvIcons([checkIcon, loaderIcon, menuIcon, moreHorizontalIcon]);
+  registerSvIcons([checkIcon, closeIcon, loaderIcon, menuIcon, moreHorizontalIcon]);

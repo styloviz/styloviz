@@ -55,6 +55,7 @@
         role="listitem"
         [attr.aria-posinset]="index + 1"
         [attr.aria-setsize]="setsize"
+        [attr.aria-disabled]="item.disabled ? 'true' : null"
         class="relative overflow-hidden"
         [attr.data-lv-swipe-row]="item.id"
         [style.height.px]="isVirtualized() && !isNested() && !isGrouped() ? rowHeightOf(item) : null"
@@ -195,6 +196,7 @@
         role="listitem"
         [attr.aria-posinset]="index + 1"
         [attr.aria-setsize]="setsize"
+        [attr.aria-disabled]="item.disabled ? 'true' : null"
         [ngClass]="[
           rowPadding(),
           'flex flex-wrap items-start gap-3',
@@ -266,10 +268,14 @@
         [disabled]="item.disabled"
         (click)="onItemActivate(item)"
       >
-        <div class="flex items-center justify-between gap-2">
-          <p class="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{{ item.title }}</p>
+        <!-- ★ The meta drops to its own line when the title needs the row. Side
+             by side, the meta kept its width and the title was the part cut —
+             "Sofia Ande…" beside a city nobody was looking for (mobile review
+             C-34). A row where both fit is one line, as before. -->
+        <div class="flex flex-wrap items-baseline justify-between gap-x-2" data-sv-list-title-row>
+          <p class="min-w-0 max-w-full truncate text-sm font-semibold text-gray-900 dark:text-gray-100" [attr.title]="item.title">{{ item.title }}</p>
           @if (item.meta || item.timestamp) {
-            <span class="shrink-0 text-xs text-gray-500 dark:text-gray-400">{{ item.meta || item.timestamp }}</span>
+            <span class="max-w-full shrink-0 truncate text-xs text-gray-500 dark:text-gray-400">{{ item.meta || item.timestamp }}</span>
           }
         </div>
 
@@ -452,6 +458,7 @@
               [attr.aria-level]="node.depth + 1"
               [attr.aria-posinset]="node.posinset"
               [attr.aria-setsize]="node.setsize"
+              [attr.aria-disabled]="node.item.disabled ? 'true' : null"
               class="flex items-start gap-2"
               [ngClass]="[
                 rowPadding(),

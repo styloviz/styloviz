@@ -10,6 +10,7 @@ import {
 } from './select-dropdown.component';
 import { renderSelect } from '@testing/select-host';
 import { SvSelectSearchDirective } from './select-search.directive';
+import { resizeViewportHeight, rotateViewport } from '@testing/viewport-resize';
 
 const FEATURES = { search: SvSelectSearchDirective };
 
@@ -194,18 +195,25 @@ describe('SvSelectDropdownComponent — outside interaction', () => {
   });
 
   /** Resize invalidates the captured coordinates, so close rather than drift. */
-  it('closes on window resize, and does nothing when already closed', async () => {
+  it('closes when the viewport width changes, and does nothing when already closed', async () => {
     const f = await setup();
     let closed = 0;
     f.componentInstance.dropdownClose.subscribe(() => closed++);
 
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     expect(closed).toBe(0);
 
     f.componentInstance.openDropdown();
-    window.dispatchEvent(new Event('resize'));
+    rotateViewport();
     expect(f.componentInstance.isOpen()).toBe(false);
     expect(closed).toBe(1);
+  });
+
+  it('stays open when only the viewport height changes — an address bar or a keyboard', async () => {
+    const f = await setup();
+    f.componentInstance.openDropdown();
+    resizeViewportHeight();
+    expect(f.componentInstance.isOpen()).toBe(true);
   });
 });
 
@@ -262,13 +270,43 @@ describe('SvSelectDropdownComponent — chip overflow measurement', () => {
     expect(f.componentInstance.visibleChipCount()).toBe(0);
   });
 
-  /** With maxSelected set the count is the fixed legacy cap, not a measurement. */
-  it('does not measure at all when maxSelected caps the strip', async () => {
-    const f = await setup({ multiple: true, maxSelected: 6, options: MANY(), value: ['a', 'b'] });
+  /**
+   * Mobile review 2026-12-01, C-56. `maxSelected` used to switch measuring off
+   * and show three chips whatever the width, so in a phone-width field the
+   * second chip was simply cut mid-word ("Marcus Web"). The cap of three still
+   * holds; it is a ceiling on what was measured, not a replacement for it.
+   */
+  it('measures with maxSelected too: no more chips than fit', async () => {
+    const f = await setup({ multiple: true, maxSelected: 6, options: MANY(), value: ['a'] });
     f.detectChanges();
     await flush();
-    expect(f.componentInstance.visibleChipCount()).toBe(999);
-    expect(f.componentInstance.visibleChips()).toHaveLength(2);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: Element) {
+        const base = { top: 0, left: 0, bottom: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) };
+        if (this.hasAttribute('data-chip')) {
+          const i = Array.from(this.parentElement!.children).indexOf(this);
+          return { ...base, right: 100 * (i + 1) } as DOMRect;
+        }
+        // 260 px of strip: the third of the three capped chips (ending at 300) does not fit.
+        if (this.querySelector('[data-chip]')) return { ...base, right: 260 } as DOMRect;
+        return { ...base, right: 0 } as DOMRect;
+      },
+    );
+    f.componentInstance.value.set(['a', 'b', 'c', 'd']);
+    f.detectChanges();
+    await flush();
+    f.detectChanges();
+    expect(f.componentInstance.visibleChips().map((o) => o.value)).toEqual(['a', 'b']);
+    expect(f.componentInstance.overflowCount()).toBe(2);
+  });
+
+  it('still shows at most three chips with maxSelected, however many fit', async () => {
+    const f = await setup({ multiple: true, maxSelected: 6, options: MANY(), value: ['a', 'b', 'c', 'd', 'e'] });
+    f.detectChanges();
+    await flush();
+    f.detectChanges();
+    expect(f.componentInstance.visibleChips()).toHaveLength(3);
+    expect(f.componentInstance.overflowCount()).toBe(2);
   });
 });
 
