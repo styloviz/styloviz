@@ -11,6 +11,35 @@ Every package in the kit shares one version, sourced from `packages.json`.
 
 ---
 
+## [2.2.1] — 2026-12-06
+
+### Fixed — uploads failing when `resumeStore` and the resume sample share one store
+
+- `sv-file-upload-pro` (`@styloviz-pro/file-upload`): binding `[resumeStore]`
+  and keeping your transport's upload URL in the same store — the docs'
+  "Resume across a page reload" — made every upload fail with "Not Found". The
+  component's own bookmark carried the file's key where the address goes, and
+  `svCanResume` accepted it; and the offset it saves every second was written
+  from the record captured before the upload began, putting the bookmark back
+  over the URL your `probe` had stored. Now the component's bookmark is marked
+  (`bookmark: true` on `SvResumeRecord`) and `svCanResume` refuses it, the
+  offset is merged into the record as it is stored now, and a re-added file
+  still shows where its interrupted upload got to. One store serves both, as
+  the sample now shows.
+- The stored record is version 2. A version-1 record whose address is its own
+  key (a 2.2.0 bookmark) is read as the component's bookmark, so an upload
+  interrupted before the upgrade is not sent to the key; any other address is
+  kept.
+
+### Changed — "Open in StackBlitz" switched off on the site
+
+- The demo blocks on `/components` and `/docs` no longer offer "Open in
+  StackBlitz". The button wrapped a page's code fragment in guessed stubs, and
+  more than half of the projects it opened did not run. It comes back once each
+  project is built from a whole, compiling example and every one is checked the
+  way StackBlitz runs it. The live demos, the code view and Copy are unchanged;
+  the playground stays the place to change a component's inputs.
+
 ## [2.2.0] — 2026-12-03
 
 ### Fixed — time picker writing an old time back after a pick

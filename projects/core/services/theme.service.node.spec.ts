@@ -34,6 +34,26 @@ function build(config: { colorScheme?: 'light' | 'dark' } | null = null) {
   return { service: get<ThemeService>(ThemeService), tick };
 }
 
+/**
+ * Whether there is a `localStorage` this process could actually read and write.
+ *
+ * ★ NOT `typeof localStorage === 'undefined'`. That was the assertion, and it
+ *   is true only of Node 22 and 24. Node defines the global itself from 25 on,
+ *   and with no `--localstorage-file` it is an empty object on 25 and, from
+ *   26.0, an accessor that THROWS a `DOMException` when read — `typeof`
+ *   included, exactly as a browser with site data blocked does. On Node 26 the
+ *   old line was the crash, not a check. What the guard below needs to know is
+ *   the same on every version: jsdom hands back a working `Storage`, a server
+ *   has none.
+ */
+function usableLocalStorage(): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && typeof localStorage.getItem === 'function';
+  } catch {
+    return false;
+  }
+}
+
 describe('ThemeService — server-side rendering', () => {
   /**
    * ★ Guard the guard. If the `ssr` project's `include` glob ever stops
@@ -44,7 +64,7 @@ describe('ThemeService — server-side rendering', () => {
   it('runs with no window, document or localStorage, which is the point', () => {
     expect(typeof window).toBe('undefined');
     expect(typeof document).toBe('undefined');
-    expect(typeof localStorage).toBe('undefined');
+    expect(usableLocalStorage()).toBe(false);
   });
 
   it('renders light on a server, without asking localStorage or the OS', () => {

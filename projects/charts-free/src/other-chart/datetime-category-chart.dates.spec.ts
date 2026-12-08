@@ -61,7 +61,17 @@ describe('date-only categories', () => {
       series: SERIES,
       options: { zoom: 'month' },
     });
-    expect(c.xLabels()).toEqual(['Jan 26', 'Feb 26', 'Mar 26']);
+    // ★ Built, not typed: the words come from the runtime's locale data, and
+    //   that changed under this test — CLDR 48 prints "Jan 26", CLDR 49 added
+    //   an English pattern for a short month with a two-digit year and prints
+    //   "Jan ’26". Both are right. What this test guards is WHICH month and
+    //   year, so the expectation is the same format applied to the local
+    //   calendar day, and the regex pins January 2026 — the UTC reading it
+    //   exists to catch is December 2025.
+    const label = (month: number) =>
+      new Date(2026, month, 1).toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+    expect(c.xLabels()).toEqual([label(0), label(1), label(2)]);
+    expect(c.xLabels()[0]).toMatch(/^Jan\b.*26$/);
   });
 
   it('keeps the year on 1 January', async () => {
